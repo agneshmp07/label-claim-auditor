@@ -1,8 +1,14 @@
 # Label Claim Auditor
 
-Checks front-of-pack claims on Indian packaged food against the pack's own ingredient list and FSSAI rules. Node.js with TypeScript.
+A shopper photographs an Indian packaged food and gets three answers on one phone screen:
 
-Status: **end-to-end pipeline built, with the parts that need human input still gated off.** A photo goes through the vision model, then the deterministic checks, then the web page or command line. Several rules and portion limits stay disabled until people supply the regulation text and dietitian-signed values. See [RISKS.md](RISKS.md).
+1. **Claim Check**: does the front claim ("100% Milk") agree with the pack's own ingredient list? Conflicts show the evidence, cite the FSSAI rule and offer copy-ready complaint text.
+2. **Food Facts**: what one serving gives, the good and the watch-outs in plain words, and each serving's share of a day's sugar, saturated fat and sodium.
+3. **Eat-it-Smart**: a portion that fits within general daily limits, with a short screening first and refusals when it isn't sensible to suggest one.
+
+Node.js with TypeScript, no front-end framework. Works for biscuits and milk drinks.
+
+Status: **portfolio build, end to end.** The daily limits come from the project brief and the benefit and con wording from public UK and EU references, all marked not dietitian-reviewed. The clause citation is marked awaiting legal review. See [RISKS.md](RISKS.md) for what a production version needs.
 
 ## Design rules
 1. A vision model only **reads** the pack and returns JSON that is validated against `src/schema.ts`. It never decides a flag, verdict or portion.
@@ -16,22 +22,23 @@ Status: **end-to-end pipeline built, with the parts that need human input still 
 npm install
 ```
 
-Reading a photo calls the Anthropic API, so set a key first:
-```powershell
-$env:ANTHROPIC_API_KEY = "your-key-here"
+Reading a photo calls the Gemini API (or the Anthropic API if only that key is set). Put the key in a `.env` file in the project folder (git-ignored), or set it in the shell:
 ```
+GEMINI_API_KEY=your-key-here
+```
+Without a key the page still works with its built-in example pack.
 
 ## Run it
 ```bash
 npm run serve                          # web page at http://127.0.0.1:3000 (phone-friendly)
-npm run audit -- path/to/photo.jpg     # command line, from a photo
-npm run audit -- --json pack.json --age 30   # command line, from pack JSON (no API key needed)
+npm run audit -- front.jpg back.jpg    # command line, up to 4 photos of one pack
+npm run audit -- --json pack.json --age 30   # command line, from already-read pack JSON (no API key needed)
 npm test          # unit tests (Vitest)
 npm run eval      # golden rule cases; exits non-zero on any failure
 npm run typecheck
 ```
 
-Portion guidance needs `--age` (or the age field on the page). It is refused for under-18s, pregnancy and listed conditions, and for every pack until the daily limits in `config/reference_values.yaml` are verified.
+Portion guidance needs an age. Following the brief, servings = (daily limit × 25%) ÷ amount per serving, for sugar, saturated fat and sodium; the smallest wins and is rounded down. It is refused for under-18s, pregnancy or breastfeeding, listed conditions, a matching allergen, and labels whose numbers don't reconcile.
 
 ## Layout
 ```
@@ -42,7 +49,8 @@ src/rules/claimParser.ts   parses claims like "100% Atta"
 src/rules/descriptors.ts   restricted-word and "100%" detectors (M2, disabled)
 src/rules/engine.ts        deterministic rule engine and flag wording
 src/nutrition/normalise.ts per-100 g conversion and energy consistency (M3)
-src/screening/portion.ts   portion guidance and refusals (M4)
+src/screening/portion.ts   Eat-it-Smart portion, screening, allergen warnings (M4)
+src/nutrition/facts.ts     Food Facts benefits and cons from config/nutrient_facts.yaml
 src/audit.ts               runs all checks; only enabled categories
 src/pipeline.ts            photo or JSON -> audit, shared by CLI and web page
 src/complaint.ts           drafts a complaint for a person to review (M6)
@@ -65,8 +73,8 @@ Biscuits is the demo category. Juices, chips and protein powders are planned and
 - [x] M1 Extraction from a photo to the strict schema (needs an API key to run live; not yet run live)
 - [~] M2 More rules: the detectors for restricted words and "100%" are built and disabled. Nutrient-claim thresholds are not built; they need the numbers from the regulation.
 - [~] M3 Nutrition normalisation: built. Food Facts lookup is not built (no barcode is read from the pack yet).
-- [x] M4 Screening and portion logic with refusals (portion values stay refused until limits are verified)
-- [x] M5 Web page (phone layout, paste-JSON option for testing without a key)
+- [x] M4 Screening and portion logic with refusals (limits from the brief, not dietitian-reviewed)
+- [x] M5 Mobile web page: photo capture, result card with three tabs, retake flow, example pack
 - [x] M6 Complaint helper: drafts only, marked DRAFT until its clause is verified. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
 - [~] M8 Hardening: 51 unit tests and 5 golden cases pass; the Vitest run is blocked on this machine (see RISKS.md)

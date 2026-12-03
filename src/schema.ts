@@ -37,9 +37,22 @@ export const NutritionPanel = z.object({
   sodiumMg: nullableNumber,
   /** The "% reference intake" figures printed on the pack, if any. Printed values only. */
   percentRI: z.record(z.string(), nullableNumber).nullish(),
+  /** Vitamins and minerals as printed, on the same basis as the table. */
+  micronutrients: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        amount: nullableNumber,
+        unit: z.string().nullish(),
+        percentRI: nullableNumber.nullish(),
+      }),
+    )
+    .nullish(),
 });
 
 export const ExtractedPack = z.object({
+  /** Brand and product name as printed on the front, if readable. */
+  productName: z.string().nullish(),
   category: z.string().min(1),
   claims: z.array(Claim),
   ingredients: z.array(IngredientEntry),

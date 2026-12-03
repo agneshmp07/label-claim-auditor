@@ -55,9 +55,16 @@ describe('auditPack', () => {
     expect(report.nutrition.note).toContain('serving size');
   });
 
-  it('refuses portion guidance when a profile is given but the limits are unverified', () => {
+  it('refuses portion guidance when no nutrition table was read', () => {
     const report = auditPack(biscuit(), { profile: { ageYears: 30 } });
     expect(report.portion?.status).toBe('refused');
+  });
+
+  it('carries the product name, every claim and a complaint draft on each flag', () => {
+    const report = auditPack(biscuit({ productName: 'Test Biscuit', claims: [{ text: '100% Atta' }, { text: 'Crunchy' }] }));
+    expect(report.productName).toBe('Test Biscuit');
+    expect(report.claims).toEqual(['100% Atta', 'Crunchy']);
+    expect(report.flags[0]?.complaint).toContain('Test Biscuit');
   });
 
   it('reads a printed ml serving and says it is treated as grams', () => {
@@ -83,8 +90,9 @@ describe('auditPack', () => {
     );
     expect(report.nutrition.note).toContain('treated as grams');
     expect(report.nutrition.issues).toHaveLength(0);
-    // Limits are still unverified, so portion stays refused even with the serving read.
-    expect(report.portion?.status).toBe('refused');
+    expect(report.nutrition.serving).toEqual({ size: 180, unit: 'ml' });
+    // Added sugar 6.9 g/100 ml x 180 ml = 12.42 g; a quarter of 50 g is 12.5 g, so 1 serving.
+    expect(report.portion).toMatchObject({ status: 'ok', servingsPerDay: 1, limiting: 'sugarG' });
   });
 
   it('gives no portion when no profile is given', () => {
@@ -93,17 +101,22 @@ describe('auditPack', () => {
 });
 
 describe('draftComplaint', () => {
-  it('marks the draft as unsendable while the clause is unverified', () => {
+  it('names the product, quotes the claim and uses the conflict wording', () => {
     const flag = evaluatePack(biscuit())[0]!;
     const text = draftComplaint(flag, 'Test Biscuit');
-    expect(text.startsWith('DRAFT:')).toBe(true);
+    expect(text).toContain('Test Biscuit');
     expect(text).toContain('"100% Atta"');
     expect(text).toContain(describeFlag(flag));
+    expect(text).not.toMatch(/lying|fraud|cheat/i);
   });
+});
 
-  it('has no draft warning once the clause is verified', () => {
-    const flag = { ...evaluatePack(biscuit())[0]!, clause: 'Clause 1', clauseVerified: true };
-    expect(draftComplaint(flag, 'Test Biscuit').startsWith('DRAFT:')).toBe(false);
+describe('runPipeline logging', () => {
+  it('does not log a pack that was sent as JSON (sample or re-check)', async () => {
+    let logged = 0;
+    const result = await runPipeline({ pack: biscuit() }, { log: () => (logged += 1) });
+    expect(result.status).toBe('done');
+    expect(logged).toBe(0);
   });
 });
 

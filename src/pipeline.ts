@@ -22,7 +22,8 @@ export interface PipelineInput {
 
 export type PipelineResult =
   | { status: 'retake' | 'invalid'; reason: string }
-  | { status: 'done'; report: AuditReport };
+  /** pack is returned so the page can re-check a portion without reading the photos again. */
+  | { status: 'done'; report: AuditReport; pack: ExtractedPack };
 
 export interface PipelineDeps {
   send?: Sender;
@@ -49,9 +50,10 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps = {})
       if (input.images.length > MAX_PHOTOS) {
         return { status: 'invalid', reason: `Send up to ${MAX_PHOTOS} photos of one pack.` };
       }
+      // Read all photos at once: a shopper waits for the slowest photo, not the sum.
+      const results = await Promise.all(input.images.map((image) => extractFromImage(image.data, image.mediaType, deps.send)));
       const packs: ExtractedPack[] = [];
-      for (const [i, image] of input.images.entries()) {
-        const result = await extractFromImage(image.data, image.mediaType, deps.send);
+      for (const [i, result] of results.entries()) {
         if (result.status === 'retake') {
           const which = input.images.length > 1 ? `Photo ${i + 1}: ` : '';
           return { status: 'retake', reason: which + result.reason };
@@ -68,6 +70,8 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps = {})
   }
 
   const report = auditPack(pack, { profile });
-  if (report.flags.length > 0) (deps.log ?? appendFlagLog)(report);
-  return { status: 'done', report };
+  // Log fresh photo reads only, so re-checks and the sample pack do not repeat entries.
+  const fromPhotos = input.pack === undefined;
+  if (fromPhotos && report.flags.length > 0) (deps.log ?? appendFlagLog)(report);
+  return { status: 'done', report, pack };
 }

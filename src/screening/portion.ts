@@ -1,84 +1,137 @@
 import { z } from 'zod';
 import { loadReferenceValues, type ReferenceValues } from '../config';
 import type { Per100g } from '../nutrition/normalise';
+import type { IngredientEntry } from '../schema';
+
+export const ALLERGENS = ['milk', 'gluten', 'nuts', 'peanuts', 'soy', 'egg', 'sesame'] as const;
 
 export const ProfileSchema = z.object({
   ageYears: z.number().int().min(0).max(120).optional(),
   pregnant: z.boolean().optional(),
+  breastfeeding: z.boolean().optional(),
   conditions: z.array(z.string()).optional(),
+  allergens: z.array(z.enum(ALLERGENS)).optional(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 
+type LimitKey = 'sugarG' | 'satFatG' | 'sodiumMg';
+
 export type PortionResult =
-  | { status: 'refused'; reason: string }
+  | { status: 'refused'; reason: string; allergenWarnings?: string[] }
   | {
       status: 'ok';
-      shares: Array<{ limit: 'sugarG' | 'satFatG' | 'sodiumMg'; percentOfDailyLimit: number; overAllowance: boolean }>;
+      /** Whole servings a day that fit the allowance, rounded down. */
+      servingsPerDay: number;
+      limiting: LimitKey;
+      headline: string;
+      maths: Array<{ limit: LimitKey; dailyLimit: number; share: number; perServing: number; servingsAllowed: number }>;
+      tips: string[];
       allowance: number;
       note: string;
+      allergenWarnings: string[];
     };
 
-const LIMIT_TO_NUTRIENT = [
-  { limit: 'sugarG', nutrient: 'sugarsG' },
-  { limit: 'satFatG', nutrient: 'satFatG' },
-  { limit: 'sodiumMg', nutrient: 'sodiumMg' },
-] as const;
+/** Ingredient words that signal each allergen. shortcut: plain substring match on English names; extend for regional names. */
+const ALLERGEN_WORDS: Record<(typeof ALLERGENS)[number], string[]> = {
+  milk: ['milk', 'whey', 'casein', 'lactose', 'butter', 'cream', 'cheese', 'ghee', 'curd', 'paneer'],
+  gluten: ['wheat', 'atta', 'maida', 'barley', 'rye', 'oat', 'semolina', 'sooji', 'gluten'],
+  nuts: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'nut'],
+  peanuts: ['peanut', 'groundnut'],
+  soy: ['soy', 'soya'],
+  egg: ['egg'],
+  sesame: ['sesame', 'til'],
+};
+
+export function findAllergens(ingredients: IngredientEntry[], allergens: Profile['allergens'] = []): string[] {
+  const warnings: string[] = [];
+  for (const allergen of allergens) {
+    const hits = ingredients.filter((i) => ALLERGEN_WORDS[allergen].some((w) => new RegExp(`\\b${w}`, 'i').test(i.name)));
+    if (hits.length > 0) {
+      warnings.push(`Contains ${allergen}: the ingredient list includes ${hits.map((h) => h.name).join(', ')}.`);
+    }
+  }
+  return warnings;
+}
+
+const LABEL: Record<LimitKey, string> = { sugarG: 'sugar', satFatG: 'saturated fat', sodiumMg: 'sodium' };
+
+const TIPS: Record<LimitKey, string[]> = {
+  sugarG: ['Skip it on days you have other sweets.', 'Pair it with protein or fibre, such as nuts or fruit.'],
+  satFatG: ['Keep the rest of the day lower in fried and creamy foods.'],
+  sodiumMg: ['Balance it with low-salt meals that day.'],
+};
 
 /**
- * General portion guidance. Refuses (never guesses) when a person is excluded,
- * when the profile is incomplete, when the daily limits are unverified, or when data is missing.
+ * Eat-it-Smart: a portion that fits within general daily limits, as set out in the brief.
+ * servings_n = (DAILY_LIMIT[n] * ALLOWANCE) / per_serving[n]; servings = floor(min(servings_n)).
+ * Refuses (never guesses) for people it must not advise and for data it cannot trust.
  */
 export function portionGuidance(
   per100g: Per100g,
   servingG: number | null,
   profile: Profile,
   ref: ReferenceValues = loadReferenceValues(),
+  opts: { dataIssues?: string[]; ingredients?: IngredientEntry[] } = {},
 ): PortionResult {
-  if (profile.ageYears === undefined) {
-    return { status: 'refused', reason: 'Age is needed before portion guidance can be shown.' };
-  }
-  if (profile.ageYears < 18) {
-    return { status: 'refused', reason: 'Portion guidance is not shown for under-18s.' };
-  }
-  if (profile.pregnant) {
-    return { status: 'refused', reason: 'Portion guidance is not shown during pregnancy.' };
+  const allergenWarnings = findAllergens(opts.ingredients ?? [], profile.allergens);
+  const refuse = (reason: string): PortionResult => ({ status: 'refused', reason, allergenWarnings });
+
+  if (profile.ageYears === undefined) return refuse('Add your age to see a portion.');
+  if (profile.ageYears < 18) return refuse('Portions are not suggested for under-18s. Please ask a doctor or dietitian.');
+  if (profile.pregnant || profile.breastfeeding) {
+    return refuse('Portions are not suggested during pregnancy or breastfeeding. Please ask a doctor or dietitian.');
   }
   if (profile.conditions && profile.conditions.length > 0) {
-    return { status: 'refused', reason: 'Portion guidance is not shown for listed health conditions.' };
+    return refuse('Portions are not suggested when you have a health condition. Please ask a doctor or dietitian.');
   }
-  if (servingG === null || servingG <= 0) {
-    return { status: 'refused', reason: 'The serving size is missing, so a portion cannot be worked out.' };
+  if (allergenWarnings.length > 0) return refuse('This pack lists an ingredient you are allergic to, so no portion is suggested.');
+  if (opts.dataIssues && opts.dataIssues.length > 0) {
+    return refuse("The label's numbers don't add up, so a portion can't be trusted.");
+  }
+  if (servingG === null || servingG <= 0) return refuse('The pack prints no serving size, so a portion cannot be worked out.');
+
+  // Use added sugars where printed; otherwise total sugars, which errs on the safe side.
+  const sugarPer100 = per100g.addedSugarsG ?? per100g.sugarsG;
+  const amounts: Record<LimitKey, number | null> = { sugarG: sugarPer100, satFatG: per100g.satFatG, sodiumMg: per100g.sodiumMg };
+  if (Object.values(amounts).some((v) => v === null)) {
+    return refuse('The nutrition table is missing sugar, saturated fat or sodium, so a portion cannot be worked out.');
   }
   const limits = ref.dailyLimits;
-  if (Object.values(limits).every((v) => v === null)) {
-    return {
-      status: 'refused',
-      reason: 'Daily reference limits have not been verified yet, so no portion guidance is shown.',
-    };
+  if (limits.sugarG === null || limits.satFatG === null || limits.sodiumMg === null) {
+    return refuse('Daily limits are not set, so no portion is shown.');
   }
 
   const allowance = ref.allowance.value;
-  const shares: Array<{ limit: 'sugarG' | 'satFatG' | 'sodiumMg'; percentOfDailyLimit: number; overAllowance: boolean }> = [];
-  for (const { limit, nutrient } of LIMIT_TO_NUTRIENT) {
-    const limitValue = limits[limit];
-    const per100 = per100g[nutrient];
-    if (limitValue === null || limitValue <= 0 || per100 === null) continue;
-    const eaten = (per100 * servingG) / 100;
-    const share = eaten / limitValue;
-    shares.push({
-      limit,
-      percentOfDailyLimit: Math.round(share * 1000) / 10,
-      overAllowance: share > allowance,
-    });
+  const maths = (Object.keys(amounts) as LimitKey[]).map((limit) => {
+    const dailyLimit = limits[limit]!;
+    const share = dailyLimit * allowance;
+    const perServing = Math.round(((amounts[limit]! * servingG) / 100) * 100) / 100;
+    const servingsAllowed = perServing > 0 ? Math.round((share / perServing) * 100) / 100 : Infinity;
+    return { limit, dailyLimit, share, perServing, servingsAllowed };
+  });
+  const worst = maths.reduce((a, b) => (b.servingsAllowed < a.servingsAllowed ? b : a));
+  const servingsPerDay = Number.isFinite(worst.servingsAllowed) ? Math.floor(worst.servingsAllowed) : 3;
+
+  const name = LABEL[worst.limit];
+  let headline: string;
+  if (servingsPerDay === 0) {
+    headline = `Less than one serving a day: one serving uses more than a quarter of a day's ${name} limit. Best as an occasional treat, or share it.`;
+  } else if (servingsPerDay >= 3) {
+    headline = `Even 3 servings stay within a quarter of the day's limits for sugar, saturated fat and sodium.`;
+  } else {
+    headline = `Up to ${servingsPerDay} serving${servingsPerDay > 1 ? 's' : ''} a day, limited by ${name}.`;
   }
 
-  if (shares.length === 0) {
-    return { status: 'refused', reason: 'The nutrition values needed for a portion are missing.' };
-  }
   return {
     status: 'ok',
-    shares,
+    servingsPerDay: Math.min(servingsPerDay, 3),
+    limiting: worst.limit,
+    headline,
+    maths,
+    tips: servingsPerDay >= 3 ? [] : TIPS[worst.limit],
     allowance,
-    note: `Allowance of ${allowance} of a day's limit is an unverified assumption. General guidance, not medical advice.`,
+    note:
+      "A general guide from population limits, not medical advice. It can't see the rest of your day, your activity or your medication. Limits are not yet reviewed by a dietitian.",
+    allergenWarnings,
   };
 }

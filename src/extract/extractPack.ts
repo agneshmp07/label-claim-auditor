@@ -21,10 +21,11 @@ export const EXTRACTION_PROMPT = `You read the front and back of an Indian packa
 Your only job is to READ what is printed. Do not judge, verify or flag any claim.
 Return ONLY one JSON object, with no prose, with exactly these keys:
 {
+  "productName": string | null, the brand and product name printed on the front,
   "category": "biscuits" | "dairy_drinks" | "juices" | "chips" | "protein_powders" | "other",
   "claims": [{"text": string, "location": "front" | "back" | "side" | "unknown"}],
   "ingredients": [{"name": string, "declaredPercent": number | null, "order": integer starting at 0}],
-  "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}},
+  "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}, "micronutrients": null or [{"name": string, "amount": number | null, "unit": string, "percentRI": number | null}]},
   "ocrConfidence": number from 0 to 1, how sure you are that you read the text correctly
 }
 Rules:
@@ -33,6 +34,7 @@ Rules:
 - Use "per_100g" as the basis for any table printed per 100 g or per 100 ml. Use "per_serving" only when the table is printed per serving or per pack.
 - percentRI holds only the printed "% RI" or "% reference intake" figures, as plain numbers. Use null for any that are not printed.
 - servingSizeG is the serving size printed on the pack ("1 pack (180 ml)" gives 180). Set servingUnit to "ml" when the printed unit is ml, otherwise "g". Use null if no serving size is printed.
+- micronutrients lists only vitamins and minerals printed in the table (for example Calcium 120 mg), on the same basis as the table. Use null if none are printed.
 - Use null for anything you cannot read clearly. Do not guess numbers.
 - If the text is blurred, cut off or unreadable, lower ocrConfidence.`;
 

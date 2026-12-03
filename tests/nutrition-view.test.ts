@@ -21,6 +21,20 @@ describe('buildNutritionView', () => {
     expect(row(rows, 'sugars').perServing).toBe(16.74);
   });
 
+  it('shows one serving as a share of the daily limit for sugar, saturated fat and sodium only', () => {
+    const rows = buildNutritionView(values, 180, null, undefined, { sugarG: 50, satFatG: 22, sodiumMg: 2000 });
+    // 16.74 g of a 50 g limit is about 33%.
+    expect(row(rows, 'sugars').percentOfDailyLimit).toBe(33);
+    expect(row(rows, 'energy').percentOfDailyLimit).toBeNull();
+  });
+
+  it('moves the sugar share to added sugars when the pack prints them', () => {
+    const limits = { sugarG: 50, satFatG: 22, sodiumMg: 2000 };
+    const rows = buildNutritionView({ ...values, addedSugarsG: 5 }, 200, null, undefined, limits);
+    expect(row(rows, 'sugars').percentOfDailyLimit).toBeNull();
+    expect(row(rows, 'addedSugars').percentOfDailyLimit).toBe(20);
+  });
+
   it('leaves the per-serving figure empty when no serving size is printed', () => {
     expect(row(buildNutritionView(values, null, null), 'energy').perServing).toBeNull();
   });

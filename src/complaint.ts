@@ -2,17 +2,12 @@ import type { Flag } from './rules/engine';
 import { describeFlag } from './rules/engine';
 
 /**
- * Drafts a complaint for a person to review. Nothing is sent from here.
+ * Drafts a complaint for a person to review and copy. Nothing is sent from here.
  * The draft uses the same conflict wording as the flag, never an accusation.
+ * When flag.clauseVerified is false the page tells the reader to check the citation first.
  */
 export function draftComplaint(flag: Flag, productName: string): string {
   const lines: string[] = [];
-  if (!flag.clauseVerified) {
-    lines.push(
-      'DRAFT: the clause for this rule has not been verified. Do not send until a person has checked it.',
-      '',
-    );
-  }
   lines.push(
     'To whom it may concern,',
     '',

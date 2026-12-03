@@ -77,45 +77,55 @@ describe('checkConsistency', () => {
 });
 
 describe('portionGuidance', () => {
-  const per = blank({ sugarsG: 20, satFatG: 5, sodiumMg: 400 });
+  // The brief's worked example: a 30 g serving with 8 g sugar, 3 g saturated fat and 120 mg sodium.
+  const per = blank({ sugarsG: 80 / 3, satFatG: 10, sodiumMg: 400 });
+  const adult = { ageYears: 30 };
+
+  it("matches the brief's worked example: 1 serving a day, limited by sugar", () => {
+    const result = portionGuidance(per, 30, adult, ref({ satFatG: 22 }));
+    expect(result).toMatchObject({ status: 'ok', servingsPerDay: 1, limiting: 'sugarG' });
+    if (result.status !== 'ok') return;
+    expect(result.headline).toContain('Up to 1 serving a day');
+    expect(result.maths.find((m) => m.limit === 'sugarG')?.servingsAllowed).toBe(1.56);
+    expect(result.maths.find((m) => m.limit === 'satFatG')?.servingsAllowed).toBe(1.83);
+  });
+
+  it('says less than one serving when one serving is over the allowance', () => {
+    const result = portionGuidance(blank({ sugarsG: 100, satFatG: 1, sodiumMg: 10 }), 100, adult, ref());
+    expect(result).toMatchObject({ status: 'ok', servingsPerDay: 0 });
+    if (result.status === 'ok') expect(result.headline).toContain('Less than one serving');
+  });
 
   it('refuses when age is not given', () => {
     expect(portionGuidance(per, 30, {}, ref()).status).toBe('refused');
   });
 
-  it('refuses for under-18s, pregnancy and listed conditions', () => {
+  it('refuses for under-18s, pregnancy, breastfeeding and listed conditions', () => {
     expect(portionGuidance(per, 30, { ageYears: 16 }, ref())).toMatchObject({ status: 'refused' });
     expect(portionGuidance(per, 30, { ageYears: 30, pregnant: true }, ref())).toMatchObject({ status: 'refused' });
-    expect(
-      portionGuidance(per, 30, { ageYears: 30, conditions: ['diabetes'] }, ref()),
-    ).toMatchObject({ status: 'refused' });
+    expect(portionGuidance(per, 30, { ageYears: 30, breastfeeding: true }, ref())).toMatchObject({ status: 'refused' });
+    expect(portionGuidance(per, 30, { ageYears: 30, conditions: ['diabetes'] }, ref())).toMatchObject({ status: 'refused' });
   });
 
-  it('refuses while the shipped daily limits are unverified (all null)', () => {
-    const shipped: ReferenceValues = ref({ sugarG: null, satFatG: null, sodiumMg: null });
-    const result = portionGuidance(per, 30, { ageYears: 30 }, shipped);
+  it('refuses and warns when an allergen is in the ingredient list', () => {
+    const ingredients = [{ name: 'Wheat flour (Atta)', declaredPercent: null, order: 0 }];
+    const result = portionGuidance(per, 30, { ageYears: 30, allergens: ['gluten'] }, ref(), { ingredients });
+    expect(result.status).toBe('refused');
+    expect(result.allergenWarnings?.[0]).toContain('Wheat flour');
+  });
+
+  it("refuses when the label's numbers don't add up", () => {
+    const result = portionGuidance(per, 30, adult, ref(), { dataIssues: ['Declared energy does not match.'] });
+    expect(result.status).toBe('refused');
+  });
+
+  it('refuses when daily limits are not set', () => {
+    const result = portionGuidance(per, 30, adult, ref({ sugarG: null, satFatG: null, sodiumMg: null }));
     expect(result).toMatchObject({ status: 'refused' });
-    if (result.status === 'refused') expect(result.reason).toContain('not been verified');
   });
 
-  it('refuses when the serving size is missing', () => {
-    expect(portionGuidance(per, null, { ageYears: 30 }, ref())).toMatchObject({ status: 'refused' });
-  });
-
-  it('works out the share of each daily limit for an adult', () => {
-    const result = portionGuidance(per, 30, { ageYears: 30 }, ref());
-    expect(result.status).toBe('ok');
-    if (result.status !== 'ok') return;
-    const sugar = result.shares.find((s) => s.limit === 'sugarG');
-    // 20 g per 100 g over 30 g = 6 g; 6 / 50 g = 12%
-    expect(sugar?.percentOfDailyLimit).toBe(12);
-    expect(sugar?.overAllowance).toBe(false);
-  });
-
-  it('marks a share above the allowance', () => {
-    const heavy = blank({ sugarsG: 100 });
-    const result = portionGuidance(heavy, 100, { ageYears: 30 }, ref());
-    if (result.status !== 'ok') throw new Error('expected ok');
-    expect(result.shares[0]?.overAllowance).toBe(true);
+  it('refuses when the serving size or a needed nutrient is missing', () => {
+    expect(portionGuidance(per, null, adult, ref())).toMatchObject({ status: 'refused' });
+    expect(portionGuidance(blank({ sugarsG: 10, satFatG: 1 }), 30, adult, ref())).toMatchObject({ status: 'refused' });
   });
 });

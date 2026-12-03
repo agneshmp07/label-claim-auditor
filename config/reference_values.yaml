@@ -1,11 +1,14 @@
-# Daily reference limits for the portion feature (milestone M4).
-# NOT VERIFIED. Leave null until a person fills these in from a cited source
-# (for example ICMR-NIN or WHO guidance) and a dietitian signs them off.
-status: NEEDS_HUMAN_VERIFICATION
+# Daily reference limits for the portion feature (Eat-it-Smart).
+# Values are the adult defaults given in the project brief (WHO-style):
+#   free sugars under 10% of energy (50 g a day at 2,000 kcal),
+#   saturated fat under 10% of energy (about 22 g), sodium under 2,000 mg.
+# Portfolio build: NOT reviewed by a dietitian. A dietitian must sign these off before real use.
+status: BRIEF_DEFAULT_NOT_DIETITIAN_REVIEWED
+source: Project brief, section "Making the safe-portion feature fail safe" (WHO guidance on free sugars, saturated fat and sodium)
 dailyLimits:
-  sugarG: null
-  satFatG: null
-  sodiumMg: null
+  sugarG: 50
+  satFatG: 22
+  sodiumMg: 2000
 allowance:
   value: 0.25
   status: ASSUMPTION

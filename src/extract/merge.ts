@@ -4,10 +4,10 @@ export class MergeConflictError extends Error {}
 
 /** A table with at least this many printed values counts as a full nutrition table. */
 const FULL_TABLE_MIN_VALUES = 5;
-const NON_VALUE_KEYS = new Set(['basis', 'servingSizeG', 'servingUnit', 'percentRI']);
+const NON_VALUE_KEYS = new Set(['basis', 'servingSizeG', 'servingUnit', 'percentRI', 'micronutrients']);
 
-/** Printed % RI is not part of the table that must agree between photos. */
-const withoutRI = (n: NutritionPanel): string => JSON.stringify({ ...n, percentRI: undefined });
+/** Printed % RI and vitamins are not part of the table that must agree between photos. */
+const withoutRI = (n: NutritionPanel): string => JSON.stringify({ ...n, percentRI: undefined, micronutrients: undefined });
 
 function countNutrients(n: NutritionPanel): number {
   return Object.entries(n).filter(
@@ -43,12 +43,14 @@ export function mergePacks(packs: ExtractedPack[]): ExtractedPack {
   }
   const chosen = fullTables[0] ?? [...reads].sort((a, b) => countNutrients(b) - countNutrients(a))[0] ?? null;
   const percentRI = reads.find((n) => n.percentRI)?.percentRI ?? null;
-  const nutrition = chosen ? { ...chosen, percentRI } : null;
+  const micronutrients = reads.map((n) => n.micronutrients ?? []).sort((a, b) => b.length - a.length)[0] ?? [];
+  const nutrition = chosen ? { ...chosen, percentRI, micronutrients } : null;
 
   const claims: Claim[] = packs.flatMap((p) => p.claims);
   const ingredients: IngredientEntry[] = withIngredients[0]?.ingredients ?? [];
 
   return ExtractedPack.parse({
+    productName: packs.find((p) => p.productName)?.productName ?? null,
     category: categories[0] ?? packs[0]!.category,
     claims,
     ingredients,

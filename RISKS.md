@@ -20,7 +20,9 @@ Things that are uncertain, unverified or assumed. Update this file whenever some
 - Source links point to FSSAI documents and one law-firm article found through web search. None has been read in full here.
 
 ## Assumptions
-- `config/reference_values.yaml`: all daily limits are `null`, so portion guidance is refused for every pack. The 0.25 allowance is an ASSUMPTION. A dietitian must set both before the portion feature ships.
+- `config/reference_values.yaml`: daily limits are the adult defaults from the project brief (50 g added sugar, 22 g saturated fat, 2,000 mg sodium, WHO-style), marked `BRIEF_DEFAULT_NOT_DIETITIAN_REVIEWED`. The 0.25 allowance is an ASSUMPTION. Portfolio build only: a dietitian must sign off both, and review 15 to 20 products, before real use.
+- Eat-it-Smart refuses for: no age, under 18, pregnancy or breastfeeding, any listed condition, an allergen found in the ingredients, numbers that don't reconcile, no serving size, or missing sugar, saturated fat or sodium. Allergen matching is a plain English word list (`src/screening/portion.ts`); it misses regional names and "may contain" notes. The page says to check the pack.
+- The page stores the shopper's answers in the browser's localStorage only. They are sent to the local server with each check and not stored there.
 - `extraction.minOcrConfidence: 0.7` is a software choice, not a regulatory value, marked ASSUMPTION. Tune it on real photos.
 - **Rounding margin for ingredient percentages** is half a unit of the last printed decimal (`roundingMargin` in `src/rules/engine.ts`). No rule we have checked sets this. A claim is flagged only when the whole range is below the claim. Otherwise it is listed as "not settled by rounding" and not flagged. Trailing zeros cannot be seen in a number, so the margin is only ever too wide, which errs towards not flagging. Whole-number percentages rarely change the result, because a declared 99 or lower is already flagged. The margin matters for decimal figures.
 - Energy check uses 4/4/9 kcal per gram for protein, total carbohydrate and fat. Fibre is treated as not contributing energy, and alcohol and polyols are ignored. Labels that use other factors will show a false "does not match". A labeller or dietitian should confirm the approach.
@@ -37,13 +39,19 @@ Things that are uncertain, unverified or assumed. Update this file whenever some
 - Only categories with status `demo` are audited. Other categories return "not enabled" even when the photo reads correctly.
 - The complaint helper produces a text draft only. It never sends anything. Drafts are marked DRAFT while their clause is unverified.
 
-## Nutrition view (neutral)
-- "What the table says" shows each printed figure per 100 g, per serving (worked out from the printed serving size) and the pack's printed % reference intake. Definitions are in `config/nutrient_glossary.yaml`. They describe the measure only. A test blocks obvious health-effect wording, but a person should read every definition.
-- The app does not say what a food does for a person's body, or what that person gains. That content needs a dietitian's review, cited sources and a decision on labelling. It is not built.
+## Food Facts
+- The table shows each printed figure per 100 g or ml, per serving, the pack's printed % RI, and for sugar, saturated fat and sodium one serving as a share of the daily limit. Definitions in `config/nutrient_glossary.yaml` describe the measure only.
+- Benefits and cons come from a lookup table, `config/nutrient_facts.yaml`, never from free text. Cons use the UK FSA front-of-pack "high" thresholds (food and drink). Benefits use the EU "source of" thresholds and EU authorised health-claim wording. These are foreign references used as a stand-in, written from general knowledge and not re-checked against the source documents here. They are marked not dietitian-reviewed. India has no settled equivalent that was checked.
+- On the live Choco Mocha pack, the computed daily shares (25% added sugar, 9% saturated fat, 6% sodium per serving) matched the shares printed on the pack.
 - Salt is worked out from sodium × 2.5. Per-serving figures use the printed serving size, with ml treated as grams.
+- Vitamins and minerals are shown as printed, on the table's own basis (per 100 or per serving), and are not converted.
+
+## Complaint helper
+- The page offers copy-ready complaint text for each flag. Nothing is sent. The text no longer carries a "DRAFT" header; instead the page says the citation is awaiting legal review while `clauseVerified` is false. The FSSAI app is named, but whether it accepts this text has not been tried.
 
 ## Product risks
 - A false flag against a brand is the most costly error. Keep the brand view internal-only until the false-flag rate is near zero and a person reviews every public flag.
 - The internal flag log (`internal/flag-log.jsonl`) records flags with brand-level claim text. It is git-ignored; do not share it.
 - Portion guidance is general, not medical advice, and must be hidden for under-18s, pregnancy and listed conditions. Those refusals are coded, but the condition list is free text typed by the user and is not checked.
-- The photo is sent to the Anthropic API for reading. Do not use the photo path for a pack you are not allowed to send to a third party.
+- Photos are sent to the Gemini API (or the Anthropic API if only that key is set) for reading. The page shrinks them to at most 2,000 px first. Do not use the photo path for a pack you are not allowed to send to a third party.
+- The example pack on the page ("Sunny Farm") is made up. It is sent as already-read JSON, so it uses no photo reading and is not written to the flag log.

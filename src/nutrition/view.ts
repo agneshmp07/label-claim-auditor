@@ -1,4 +1,4 @@
-import { loadYaml } from '../config';
+import { loadReferenceValues, loadYaml, type ReferenceValues } from '../config';
 import type { Per100g } from './normalise';
 
 /**
@@ -15,8 +15,12 @@ export interface NutritionRow {
   perServing: number | null;
   /** The "% reference intake" printed on the pack, if the pack prints one for this row. */
   printedRI: number | null;
+  /** One serving as a % of the general daily limit (sugar, saturated fat, sodium only). */
+  percentOfDailyLimit: number | null;
   definition: string;
 }
+
+type Limits = ReferenceValues['dailyLimits'];
 
 interface Glossary {
   nutrients: Record<string, { label: string; unit: string; definition: string }>;
@@ -24,16 +28,17 @@ interface Glossary {
 
 type PrintedRI = Record<string, number | null | undefined> | null | undefined;
 
-const ROWS: Array<{ key: string; field: keyof Per100g | 'salt'; riKey?: string }> = [
+const ROWS: Array<{ key: string; field: keyof Per100g | 'salt'; riKey?: string; limitKey?: keyof Limits }> = [
   { key: 'energy', field: 'energyKcal', riKey: 'energy' },
   { key: 'protein', field: 'proteinG', riKey: 'protein' },
   { key: 'carbohydrate', field: 'carbsG' },
-  { key: 'sugars', field: 'sugarsG', riKey: 'sugars' },
-  { key: 'addedSugars', field: 'addedSugarsG' },
+  // The sugar limit is for added (free) sugars; total sugars stand in when added sugars are not printed.
+  { key: 'sugars', field: 'sugarsG', riKey: 'sugars', limitKey: 'sugarG' },
+  { key: 'addedSugars', field: 'addedSugarsG', limitKey: 'sugarG' },
   { key: 'fat', field: 'fatG', riKey: 'fat' },
-  { key: 'saturates', field: 'satFatG', riKey: 'saturates' },
+  { key: 'saturates', field: 'satFatG', riKey: 'saturates', limitKey: 'satFatG' },
   { key: 'fibre', field: 'fibreG' },
-  { key: 'sodium', field: 'sodiumMg' },
+  { key: 'sodium', field: 'sodiumMg', limitKey: 'sodiumMg' },
   { key: 'salt', field: 'salt', riKey: 'salt' },
 ];
 
@@ -49,19 +54,24 @@ export function buildNutritionView(
   servingG: number | null,
   printedRI: PrintedRI,
   glossary: Glossary = loadYaml<Glossary>('config/nutrient_glossary.yaml'),
+  limits: Limits = loadReferenceValues().dailyLimits,
 ): NutritionRow[] {
-  return ROWS.map(({ key, field, riKey }) => {
+  return ROWS.map(({ key, field, riKey, limitKey }) => {
     const def = glossary.nutrients[key];
     if (!def) throw new Error(`No glossary definition for ${key}`);
     const value = field === 'salt' ? saltGramsPer100(per100) : per100[field];
     const ri = riKey ? printedRI?.[riKey] : undefined;
+    const perServing = value === null || servingG === null || servingG <= 0 ? null : round2((value * servingG) / 100);
+    const sugarStandIn = key === 'sugars' && per100.addedSugarsG !== null;
+    const limit = limitKey && !sugarStandIn ? limits[limitKey] : null;
     return {
       key,
       label: def.label,
       unit: def.unit,
       per100: value,
-      perServing: value === null || servingG === null || servingG <= 0 ? null : round2((value * servingG) / 100),
+      perServing,
       printedRI: ri ?? null,
+      percentOfDailyLimit: perServing === null || !limit ? null : Math.round((perServing / limit) * 100),
       definition: def.definition,
     };
   });

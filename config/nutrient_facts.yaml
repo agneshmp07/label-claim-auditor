@@ -1,0 +1,45 @@
+# Food Facts lookup table: benefits and cons in plain words.
+# Portfolio build: wording and thresholds come from the public sources below and are
+# NOT reviewed by a dietitian. The brief asks for one dietitian review before real use.
+status: REFERENCE_WORDING_NOT_DIETITIAN_REVIEWED
+sources:
+  cons: UK Food Standards Agency front-of-pack guidance, "high" thresholds per 100 g (food) and per 100 ml (drinks)
+  benefits: EU Regulation 1924/2006 Annex ("source of" thresholds) and the EU Register of authorised health claims (wording)
+
+# A con is shown when the per-100 value is ABOVE the threshold.
+cons:
+  sugarsG:   { food: 22.5, drink: 11.25, unit: g, title: High in sugar }
+  satFatG:   { food: 5,    drink: 2.5,   unit: g, title: High in saturated fat }
+  fatG:      { food: 17.5, drink: 8.75,  unit: g, title: High in fat }
+  saltG:     { food: 1.5,  drink: 0.75,  unit: g, title: High in salt }
+
+# Ingredient words that mean sugar was added. Shown as a con when any appear.
+addedSugarWords: [sugar, glucose, fructose, syrup, dextrose, maltodextrin, jaggery, honey, sucrose, invert]
+
+benefits:
+  protein:
+    # EU "source of protein": at least 12% of the energy comes from protein.
+    minPercentEnergy: 12
+    title: Source of protein
+    text: Protein contributes to the maintenance of muscle mass and normal bones.
+  fibre:
+    # EU "source of fibre": at least 3 g per 100 g.
+    minPer100: 3
+    title: Source of fibre
+    text: Fibre supports normal digestion.
+
+# A vitamin or mineral is shown as a benefit when the pack prints at least this % RI.
+micronutrients:
+  minPercentRI: 15
+  text:
+    calcium: Calcium is needed for the maintenance of normal bones and teeth.
+    iron: Iron contributes to the normal formation of red blood cells and haemoglobin.
+    vitamin d: Vitamin D contributes to the maintenance of normal bones.
+    vitamin b12: Vitamin B12 contributes to normal red blood cell formation.
+    vitamin c: Vitamin C contributes to the normal function of the immune system.
+    vitamin a: Vitamin A contributes to the maintenance of normal vision.
+    zinc: Zinc contributes to the normal function of the immune system.
+    magnesium: Magnesium contributes to normal muscle function.
+    potassium: Potassium contributes to the maintenance of normal blood pressure.
+    folic acid: Folate contributes to normal blood formation.
+    folate: Folate contributes to normal blood formation.

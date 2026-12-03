@@ -79,15 +79,17 @@ async function main() {
       console.log(`  ${r.label}: ${r.per100 ?? '-'} ${r.unit} per 100${serving}${ri}. ${r.definition}`);
     }
   }
+  if (report.facts) {
+    for (const b of report.facts.benefits) console.log(`Benefit: ${b.title}. ${b.text}`);
+    for (const c of report.facts.cons) console.log(`Con: ${c.title}. ${c.text}`);
+  }
   if (report.portion) {
+    for (const w of report.portion.allergenWarnings ?? []) console.log(`Allergy warning: ${w}`);
     if (report.portion.status === 'refused') {
-      console.log(`Portion: refused. ${report.portion.reason}`);
+      console.log(`Portion: not shown. ${report.portion.reason}`);
     } else {
-      for (const s of report.portion.shares) {
-        console.log(
-          `Portion: ${s.limit} is ${s.percentOfDailyLimit}% of the daily limit${s.overAllowance ? ' (above allowance)' : ''}`,
-        );
-      }
+      console.log(`Portion: ${report.portion.headline}`);
+      for (const tip of report.portion.tips) console.log(`  Tip: ${tip}`);
       console.log(report.portion.note);
     }
   }
