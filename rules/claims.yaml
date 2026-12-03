@@ -51,15 +51,31 @@ rules:
     terms: [natural, fresh, pure, original, traditional, authentic, genuine, real]
 
   - id: R-NUTRIENT-CLAIM-THRESHOLDS
-    type: nutrient-claim-threshold
-    status: NEEDS_HUMAN_VERIFICATION
+    type: nutrient-content-claim
+    status: active
     description: >-
-      Nutrient claims such as "no added sugar", "low fat" and "high protein"
-      checked against the numeric thresholds in the regulation. Thresholds must
-      be supplied by a human.
-    clause: null
+      Nutrient content claims ("low calorie", "low fat", "sugar free", "low
+      sodium", "high fibre"...) checked against the limits in Schedule I. The
+      limits are in rules/nutrient_claims.yaml. Protein and vitamin claims are
+      not checked: they need RDA values the compendium does not give.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 5(3) and Schedule I"
+    clauseSource: "Official compendium, version II (16.11.2021): regulation 5(3) on page 4; Schedule I as substituted (operational from 26.10.2021) on pages 11 to 14. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: "2021-10-26"
+    version: 2
+
+  - id: R-NO-ADDED-SUGAR
+    type: no-added-sugar
+    status: active
+    description: >-
+      "No added sugar" claims: flagged when the ingredient list names a sugar
+      or a sugar-containing ingredient, or the table declares added sugars.
+      What a label cannot show (reconstituted concentrate, the "contains
+      naturally occurring sugars" line) is reported, never flagged.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 6(1)"
+    clauseSource: "Official compendium, version II (16.11.2021), regulation 6(1) on page 5. Text read from the PDF; awaiting human review."
     clauseVerified: false
     sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
     effectiveDate: null
     version: 1
-    thresholds: null

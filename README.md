@@ -48,6 +48,7 @@ src/extract/extractPack.ts photo -> vision model -> schema check -> retake gate 
 src/rules/claimParser.ts   parses claims like "100% Atta"
 src/rules/descriptors.ts   restricted-word and "100%" detectors (M2, disabled)
 src/rules/engine.ts        deterministic rule engine and flag wording
+src/rules/nutrientClaims.ts nutrient content claims (Schedule I) and "no added sugar" (reg. 6(1))
 src/nutrition/normalise.ts per-100 g conversion and energy consistency (M3)
 src/screening/portion.ts   Eat-it-Smart portion, screening, allergen warnings (M4)
 src/nutrition/facts.ts     Food Facts benefits and cons from config/nutrient_facts.yaml
@@ -58,6 +59,7 @@ src/log/flagLog.ts         internal-only flag log, git-ignored (M7)
 src/server.ts, public/     local web page and JSON API (M5)
 src/cli.ts                 command-line audit
 rules/claims.yaml          rules as data (one entry per clause)
+rules/nutrient_claims.yaml Schedule I limits and claim wordings
 config/                    categories, aliases, reference values (unverified)
 eval/golden/               golden rule cases
 eval/run.ts                eval runner
@@ -66,16 +68,16 @@ RISKS.md                   everything uncertain or assumed
 ```
 
 ## Categories
-Biscuits is the demo category. Juices, chips and protein powders are planned and listed in `config/categories.yaml`. Only categories with status `demo` are audited. Enable one at a time, only after its golden cases pass.
+Biscuits, dairy drinks and juices are enabled. Chips and protein powders are planned and listed in `config/categories.yaml`. Only categories with status `demo` are audited. Enable one at a time, only after its golden cases pass.
 
 ## Milestones
 - [x] M0 Scaffold, config, eval harness
 - [x] M1 Extraction from a photo to the strict schema (needs an API key to run live; not yet run live)
-- [~] M2 More rules: the detectors for restricted words and "100%" are built and disabled. Nutrient-claim thresholds are not built; they need the numbers from the regulation.
+- [~] M2 More rules: the detectors for restricted words and "100%" are built and disabled. Nutrient content claims ("low calorie", "low fat", "sugar free", "high fibre"...) and "no added sugar" are checked against Schedule I and regulation 6(1); claims that hold are shown as checked.
 - [~] M3 Nutrition normalisation: built. Food Facts lookup is not built (no barcode is read from the pack yet).
 - [x] M4 Screening and portion logic with refusals (limits from the brief, not dietitian-reviewed)
 - [x] M5 Mobile web page: photo capture, result card with three tabs, retake flow, example pack
-- [x] M6 Complaint helper: drafts only, marked DRAFT until its clause is verified. Nothing is sent.
+- [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
 - [~] M8 Hardening: 51 unit tests and 5 golden cases pass; the Vitest run is blocked on this machine (see RISKS.md)
 

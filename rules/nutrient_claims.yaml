@@ -1,0 +1,104 @@
+# Nutrient content claims: Schedule I of the Food Safety and Standards (Advertising and Claims)
+# Regulations, 2018, as substituted (operational from 26 October 2021).
+# Numbers copied from the official FSSAI compendium, version II (16.11.2021), pages 11 to 14:
+# https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+# Regulation 5(3), page 4: a nutrient content claim "or any synonymous claim" must meet these conditions.
+#
+# Values are per 100 g for solids and per 100 ml for liquids. A limit missing for a state means
+# the Schedule sets none, and the claim is not checked for that state.
+# Only rows that need no RDA value are here. Protein and vitamin/mineral claims need RDA
+# figures the compendium does not give, so they are not checked.
+# Patterns are matched in order and the first match wins, so specific wordings come first.
+schedule: Schedule I (as substituted w.e.f. 26.10.2021)
+claims:
+  - id: energy-free
+    label: energy free
+    patterns: ['\b(calorie|energy)[\s-]?free\b', '\bzero[\s-]?(calorie|calories|kcal)\b']
+    nutrient: energyKcal
+    unit: kcal
+    max: { liquid: 4 }
+  - id: low-energy
+    label: low energy
+    patterns: ['\blow[\s-]?(calorie|calories|energy|kcal|cal)\b']
+    nutrient: energyKcal
+    unit: kcal
+    max: { solid: 40, liquid: 20 }
+  - id: saturated-fat-free
+    label: saturated fat free
+    patterns: ['\bsaturated[\s-]?fat[\s-]?free\b']
+    nutrient: satFatG
+    unit: g
+    max: { solid: 0.1, liquid: 0.1 }
+  - id: low-saturated-fat
+    label: low saturated fat
+    patterns: ['\blow[\s-]?(in[\s-])?saturated[\s-]?fats?\b', '\blow[\s-]?sat(urates)?\b']
+    nutrient: satFatG
+    unit: g
+    max: { solid: 1.5, liquid: 0.75 }
+    # "and in either case must provide not more than 10% of energy from saturated fat" (9 kcal per g)
+    maxEnergyPercent: { percent: 10, kcalPerGram: 9 }
+  - id: fat-free
+    label: fat free
+    patterns: ['(?<!saturated[\s-])(?<!trans[\s-])\bfat[\s-]?free\b', '\bzero[\s-]?fat\b']
+    nutrient: fatG
+    unit: g
+    max: { solid: 0.5, liquid: 0.5 }
+  - id: low-fat
+    label: low fat
+    patterns: ['\blow[\s-]?fat\b']
+    nutrient: fatG
+    unit: g
+    max: { solid: 3, liquid: 1.5 }
+  - id: sugar-free
+    label: sugar free
+    patterns: ['\bsugars?[\s-]?free\b', '\bzero[\s-]?sugars?\b']
+    nutrient: sugarsG
+    unit: g
+    max: { solid: 0.5, liquid: 0.5 }
+  - id: low-sugar
+    label: low sugars
+    patterns: ['\blow[\s-]?(in[\s-])?sugars?\b']
+    nutrient: sugarsG
+    unit: g
+    max: { solid: 6, liquid: 2.5 }
+  - id: sodium-free
+    label: sodium free
+    patterns: ['\b(sodium|salt)[\s-]?free\b']
+    nutrient: sodiumMg
+    unit: mg
+    max: { solid: 5, liquid: 5 }
+  - id: very-low-sodium
+    label: very low sodium
+    patterns: ['\bvery[\s-]?low[\s-]?(sodium|salt)\b']
+    nutrient: sodiumMg
+    unit: mg
+    max: { solid: 40, liquid: 40 }
+  - id: low-sodium
+    label: low sodium
+    patterns: ['\blow[\s-]?(sodium|salt)\b']
+    nutrient: sodiumMg
+    unit: mg
+    max: { solid: 120, liquid: 120 }
+  - id: high-fibre
+    label: high in fibre
+    patterns: ['\b(high|rich)[\s-]?(in[\s-])?fib(re|er)\b']
+    nutrient: fibreG
+    unit: g
+    # Met if ANY of these holds: per 100 g (solid), per 100 ml (liquid), or per 100 kcal.
+    min: { solid: 6, liquid: 3, per100kcal: 3 }
+  - id: source-of-fibre
+    label: source of fibre
+    patterns: ['\bsource[\s-]of[\s-]fib(re|er)\b']
+    nutrient: fibreG
+    unit: g
+    min: { solid: 3, liquid: 1.5, per100kcal: 1.5 }
+
+# Regulation 6(1), page 5: non-addition of sugars.
+noAddedSugar:
+  patterns: ['\bno[\s-]added[\s-]sugars?\b', '\bno[\s-]sugars?[\s-]added\b', '\bwithout[\s-]added[\s-]sugars?\b']
+  # 6(1)(a)(i): "no sugars of any type have been added (Examples: sucrose, glucose, honey, molasses, corn syrup, etc.)"
+  sugarIngredients: ['sugar', 'sucrose', 'glucose', 'dextrose', 'fructose', 'honey', 'molasses', 'jaggery', 'corn syrup', 'invert syrup', 'golden syrup', 'maple syrup', 'gur']
+  # 6(1)(a)(ii): "no ingredients that contain sugars as an ingredient (Examples: jams, jellies, sweetened chocolate, sweetened fruit pieces, etc.)"
+  sugarContainingIngredients: ['jam', 'jelly', 'jellies', 'sweetened']
+  # 6(1)(b): where sugars are naturally present, the label must also say this.
+  naturalSugarsStatement: '\bnaturally[\s-]occur+ing[\s-]sugars?\b'

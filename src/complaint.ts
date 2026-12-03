@@ -15,7 +15,7 @@ export function draftComplaint(flag: Flag, productName: string): string {
     describeFlag(flag),
     `Source of the rule: ${flag.sourceUrl}`,
     '',
-    'I ask that the claim be reviewed against the listed ingredients.',
+    `I ask that the claim be reviewed against ${flag.against === 'nutrition table' ? "the pack's nutrition table" : 'the listed ingredients'}.`,
     '',
     'Name: [your name]',
     'Contact: [your contact details]',

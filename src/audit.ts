@@ -3,7 +3,8 @@ import { categoryStatus } from './config';
 import { buildFoodFacts, type FoodFacts } from './nutrition/facts';
 import { checkConsistency, toPer100g, type Per100g } from './nutrition/normalise';
 import { buildNutritionView, type NutritionRow } from './nutrition/view';
-import { describeFlag, evaluateNotSettled, evaluatePack, type Flag, type NotSettled } from './rules/engine';
+import { describeFlag, evaluateNotSettled, evaluatePack, evaluatePassed, type Flag, type NotSettled } from './rules/engine';
+import { isLiquid } from './rules/nutrientClaims';
 import type { ExtractedPack, NutritionPanel } from './schema';
 import { portionGuidance, type PortionResult, type Profile } from './screening/portion';
 
@@ -17,6 +18,8 @@ export interface AuditReport {
   flags: Array<Flag & { description: string; complaint: string }>;
   /** Claims the rounding on the pack cannot settle. Shown to the reader, never flagged. */
   notSettled: NotSettled[];
+  /** Claims a rule checked and found to hold, with the evidence. */
+  passed: NotSettled[];
   /** What the table says, on a shared basis. Null when no table was read. */
   nutritionView: NutritionRow[] | null;
   /** Benefits and cons from the lookup table. Null when no table was read. */
@@ -49,6 +52,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       claims,
       flags: [],
       notSettled: [],
+      passed: [],
       nutritionView: null,
       facts: null,
       micronutrients: null,
@@ -63,12 +67,13 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     complaint: draftComplaint(flag, productName ?? 'this product'),
   }));
   const notSettled = evaluateNotSettled(pack);
+  const passed = evaluatePassed(pack);
 
   let per100g: Per100g | null = null;
   let issues: string[] = [];
   let note: string | null = null;
   const servingG: number | null = pack.nutrition?.servingSizeG ?? null;
-  const isDrink = pack.nutrition?.servingUnit === 'ml' || pack.category === 'dairy_drinks' || pack.category === 'juices';
+  const isDrink = isLiquid(pack);
 
   if (pack.nutrition) {
     const normalised = toPer100g(pack.nutrition);
@@ -100,6 +105,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     claims,
     flags,
     notSettled,
+    passed,
     nutritionView: per100g === null ? null : buildNutritionView(per100g, servingG, pack.nutrition?.percentRI),
     facts: per100g === null ? null : buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: micros }),
     micronutrients: pack.nutrition && micros.length > 0 ? { basis: pack.nutrition.basis, items: micros } : null,

@@ -2,6 +2,7 @@ import { loadYaml } from '../config';
 import type { ExtractedPack } from '../schema';
 import { parsePercentClaim } from './claimParser';
 import { findRestrictedDescriptors, findUnqualifiedHundred } from './descriptors';
+import { noAddedSugarResults, nutrientClaimResults } from './nutrientClaims';
 
 export type RuleStatus = 'active' | 'NEEDS_HUMAN_VERIFICATION';
 
@@ -31,6 +32,8 @@ export interface Flag {
   clause: string | null;
   clauseVerified: boolean;
   sourceUrl: string;
+  /** What on the pack the claim conflicts with. Defaults to the ingredient list. */
+  against?: 'ingredients' | 'nutrition table';
 }
 
 /** A claim the rules looked at but the printed figures cannot settle. Never a flag. */
@@ -71,7 +74,7 @@ export type PercentVerdict = 'supported' | 'contradicted' | 'within_rounding' | 
  * added back ("Concentrated Coconut Water (9%)" can make 99.99% reconstituted coconut water).
  * Comparing the two would be a false flag, so such claims are never settled from the label.
  */
-const CONCENTRATE = /concentrat|\bconc\b/i;
+export const CONCENTRATE = /concentrat|\bconc\b/i;
 
 /**
  * supported: the printed figure meets the claim.
@@ -155,6 +158,10 @@ export function evaluatePack(
           sourceUrl: rule.sourceUrl,
         });
       }
+    } else if (rule.type === 'nutrient-content-claim') {
+      flags.push(...nutrientClaimResults(pack, rule).flags);
+    } else if (rule.type === 'no-added-sugar') {
+      flags.push(...noAddedSugarResults(pack, rule).flags);
     } else if (rule.type === 'unqualified-hundred-percent') {
       for (const claimText of findUnqualifiedHundred(claimTexts)) {
         flags.push({
@@ -180,7 +187,10 @@ export function evaluateNotSettled(
 ): NotSettled[] {
   const out: NotSettled[] = [];
   for (const rule of rules) {
-    if (rule.status !== 'active' || rule.type !== 'percent-claim-contradiction') continue;
+    if (rule.status !== 'active') continue;
+    if (rule.type === 'nutrient-content-claim') out.push(...nutrientClaimResults(pack, rule).notSettled);
+    if (rule.type === 'no-added-sugar') out.push(...noAddedSugarResults(pack, rule).notSettled);
+    if (rule.type !== 'percent-claim-contradiction') continue;
     for (const m of percentMatches(pack, aliases)) {
       if (m.verdict === 'within_rounding') {
         out.push({
@@ -200,8 +210,31 @@ export function evaluateNotSettled(
   return out;
 }
 
+/** Claims a rule checked and found to hold, with the figures that show it. */
+export function evaluatePassed(
+  pack: ExtractedPack,
+  rules: Rule[] = loadRules(),
+  aliases: Record<string, string[]> = loadAliases(),
+): NotSettled[] {
+  const out: NotSettled[] = [];
+  for (const rule of rules) {
+    if (rule.status !== 'active') continue;
+    if (rule.type === 'nutrient-content-claim') out.push(...nutrientClaimResults(pack, rule).passed);
+    if (rule.type === 'no-added-sugar') out.push(...noAddedSugarResults(pack, rule).passed);
+    if (rule.type === 'percent-claim-contradiction') {
+      for (const m of percentMatches(pack, aliases)) {
+        if (m.verdict === 'supported') {
+          out.push({ ruleId: rule.id, claimText: m.claimText, evidence: `The ingredient list declares "${m.ingredientName}" at ${m.declared}%.` });
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /** Required wording: a conflict between claim and listed values, never an accusation. */
 export function describeFlag(flag: Flag): string {
   const clause = flag.clause ?? 'a clause that is pending verification';
-  return `This claim conflicts with the listed ingredients per ${clause}. ${flag.evidence}`;
+  const what = flag.against === 'nutrition table' ? "the pack's nutrition table" : 'the listed ingredients';
+  return `This claim conflicts with ${what} per ${clause}. ${flag.evidence}`;
 }

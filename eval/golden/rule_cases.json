@@ -170,6 +170,93 @@
         "ocrConfidence": 0.95
       },
       "expectedFlags": []
+    },
+    {
+      "id": "coconut-water-nutrient-claims-hold",
+      "description": "Real pack: 'LOW CALORIE JUICE' at 20 kcal/100 ml (limit 20) and 'NO ADDED SUGARS+' with the naturally-occurring line: no flags.",
+      "pack": {
+        "category": "juices",
+        "claims": [{ "text": "LOW CALORIE JUICE", "location": "front" }, { "text": "NO ADDED SUGARS+", "location": "front" }, { "text": "+Contains naturally occurring sugars", "location": "front" }],
+        "ingredients": [
+          { "name": "Water", "declaredPercent": null, "order": 0 },
+          { "name": "Concentrated Coconut Water", "declaredPercent": 9, "order": 1 }
+        ],
+        "nutrition": { "basis": "per_100g", "servingSizeG": 200, "servingUnit": "ml", "energyKcal": 20, "proteinG": 0, "carbsG": 4.8, "sugarsG": 4.6, "addedSugarsG": 0, "fatG": 0, "satFatG": null, "fibreG": null, "sodiumMg": 55 },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "low-calorie-drink-over-limit",
+      "description": "'Low Calorie' drink at 25 kcal/100 ml; the liquid limit is 20 kcal: flagged.",
+      "pack": {
+        "category": "juices",
+        "claims": [{ "text": "Low Calorie", "location": "front" }],
+        "ingredients": [{ "name": "Water", "declaredPercent": null, "order": 0 }],
+        "nutrition": { "basis": "per_100g", "servingSizeG": 200, "servingUnit": "ml", "energyKcal": 25, "proteinG": null, "carbsG": null, "sugarsG": null, "addedSugarsG": null, "fatG": null, "satFatG": null, "fibreG": null, "sodiumMg": null },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [{ "ruleId": "R-NUTRIENT-CLAIM-THRESHOLDS", "claimText": "Low Calorie" }]
+    },
+    {
+      "id": "no-added-sugar-with-sugar-listed",
+      "description": "'No Added Sugar' with Sugar in the ingredient list: flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "No Added Sugar", "location": "front" }],
+        "ingredients": [{ "name": "Oats", "declaredPercent": null, "order": 0 }, { "name": "Sugar", "declaredPercent": null, "order": 1 }],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [{ "ruleId": "R-NO-ADDED-SUGAR", "claimText": "No Added Sugar" }]
+    },
+    {
+      "id": "low-fat-over-limit",
+      "description": "'Low Fat' biscuit at 3.4 g/100 g; the solid limit is 3 g: flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "Low Fat", "location": "front" }],
+        "ingredients": [{ "name": "Wheat flour", "declaredPercent": null, "order": 0 }],
+        "nutrition": { "basis": "per_100g", "servingSizeG": null, "servingUnit": null, "energyKcal": null, "proteinG": null, "carbsG": null, "sugarsG": null, "addedSugarsG": null, "fatG": 3.4, "satFatG": null, "fibreG": null, "sodiumMg": null },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [{ "ruleId": "R-NUTRIENT-CLAIM-THRESHOLDS", "claimText": "Low Fat" }]
+    },
+    {
+      "id": "low-fat-at-limit-not-flagged",
+      "description": "'Low Fat' biscuit at exactly 3 g/100 g: within the limit, not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "Low Fat", "location": "front" }],
+        "ingredients": [{ "name": "Wheat flour", "declaredPercent": null, "order": 0 }],
+        "nutrition": { "basis": "per_100g", "servingSizeG": null, "servingUnit": null, "energyKcal": null, "proteinG": null, "carbsG": null, "sugarsG": null, "addedSugarsG": null, "fatG": 3, "satFatG": null, "fibreG": null, "sodiumMg": null },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "low-sugar-amended-limit-not-flagged",
+      "description": "'Low Sugar' biscuit at 5.8 g/100 g: under the amended 6 g limit (the old 5 g limit would have been a false flag).",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "Low Sugar", "location": "front" }],
+        "ingredients": [{ "name": "Wheat flour", "declaredPercent": null, "order": 0 }],
+        "nutrition": { "basis": "per_100g", "servingSizeG": null, "servingUnit": null, "energyKcal": null, "proteinG": null, "carbsG": null, "sugarsG": 5.8, "addedSugarsG": null, "fatG": null, "satFatG": null, "fibreG": null, "sodiumMg": null },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "no-added-sugar-sugar-alcohol-not-flagged",
+      "description": "'No Added Sugar' with 'Sugar alcohol (maltitol)': a polyol, not an added sugar, so not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "No Added Sugar", "location": "front" }],
+        "ingredients": [{ "name": "Wheat flour", "declaredPercent": null, "order": 0 }, { "name": "Sugar alcohol (maltitol)", "declaredPercent": null, "order": 1 }],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
     }
   ]
 }

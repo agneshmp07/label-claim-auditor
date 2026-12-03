@@ -87,6 +87,7 @@
     .claim { border-left: 4px solid var(--line); }
     .claim.bad { border-left-color: var(--bad); }
     .claim.warn { border-left-color: var(--warn); }
+    .claim.good { border-left-color: var(--good); }
     .claim .quote { font-size: 1.2rem; font-weight: 700; margin: 8px 0 6px; letter-spacing: -.01em; }
     .rule { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -253,7 +254,7 @@
     const SAMPLE_PACK = {
       productName: 'Sunny Farm Chocolate Milk (example)',
       category: 'dairy_drinks',
-      claims: [{ text: '100% Milk', location: 'front' }, { text: 'Rich in Calcium', location: 'front' }, { text: 'No preservatives', location: 'front' }],
+      claims: [{ text: '100% Milk', location: 'front' }, { text: 'Rich in Calcium', location: 'front' }, { text: 'Low Sodium', location: 'front' }, { text: 'No preservatives', location: 'front' }],
       ingredients: [
         { name: 'Toned milk', declaredPercent: 93.5, order: 0 },
         { name: 'Sugar', declaredPercent: null, order: 1 },
@@ -474,15 +475,18 @@
       if (r.flags.length) {
         v.className = 'verdict bad'; $('verdictDot').textContent = '!';
         $('verdictTitle').textContent = r.flags.length === 1 ? "1 claim doesn't match the label" : `${r.flags.length} claims don't match the label`;
-        $('verdictText').textContent = "The pack's own ingredient list says otherwise. See the evidence below.";
+        $('verdictText').textContent = "The pack's own label says otherwise. See the evidence below.";
       } else if (r.notSettled.length) {
         v.className = 'verdict warn'; $('verdictDot').textContent = '~';
         $('verdictTitle').textContent = "A claim can't be settled from the label";
         $('verdictText').textContent = "The pack's own figures neither confirm nor contradict it. See why below.";
       } else {
         v.className = 'verdict good'; $('verdictDot').textContent = '✓';
-        $('verdictTitle').textContent = r.claims.length ? 'No conflicts found' : 'No claims to check';
-        $('verdictText').textContent = r.claims.length ? "The claims we can check agree with the pack's ingredient list." : 'We did not find any front-of-pack claims in these photos.';
+        const n = (r.passed || []).length;
+        $('verdictTitle').textContent = n ? (n === 1 ? '1 claim checked: it holds up' : `${n} claims checked: they hold up`) : r.claims.length ? 'No conflicts found' : 'No claims to check';
+        $('verdictText').textContent = n
+          ? "Checked against FSSAI rules and the pack's own ingredient list and nutrition table."
+          : r.claims.length ? 'None of the claims on this pack has a rule we can check yet.' : 'We did not find any front-of-pack claims in these photos.';
       }
 
       renderClaims(r);
@@ -500,7 +504,7 @@
 
       for (const f of r.flags) {
         const card = el('div', { className: 'card claim bad' },
-          el('span', { className: 'pill bad', text: "Doesn't match the ingredients" }),
+          el('span', { className: 'pill bad', text: f.against === 'nutrition table' ? "Doesn't match the nutrition table" : "Doesn't match the ingredients" }),
           el('p', { className: 'quote', text: `“${f.claimText}”` }),
           el('p', { text: f.evidence }),
           el('p', { className: 'rule', text: `Checked against: ${f.clause || 'FSSAI claims rules'}${f.clauseVerified ? '' : ' · citation awaiting legal review'}` }),
@@ -528,11 +532,22 @@
         ));
       }
 
-      const others = r.claims.filter((c) => !flagged.has(c) && !close.has(c));
+      const passed = new Set();
+      for (const p of r.passed || []) {
+        if (flagged.has(p.claimText) || close.has(p.claimText)) continue;
+        passed.add(p.claimText);
+        panel.append(el('div', { className: 'card claim good' },
+          el('span', { className: 'pill good', text: 'Checked: holds up' }),
+          el('p', { className: 'quote', text: `“${p.claimText}”` }),
+          el('p', { text: p.evidence }),
+        ));
+      }
+
+      const others = r.claims.filter((c) => !flagged.has(c) && !close.has(c) && !passed.has(c));
       if (others.length) {
         panel.append(el('div', { className: 'card' },
           el('h3', { text: 'Other claims on the pack' }),
-          el('p', { className: 'small muted', text: 'Our checks found no conflict with the ingredient list. Not every claim can be checked from a label.' }),
+          el('p', { className: 'small muted', text: 'Not checked: there is no rule for these yet, or they cannot be checked from a label.' }),
           el('div', { className: 'chips' }, ...others.map((c) => el('span', { className: 'chip', text: c }))),
         ));
       }
