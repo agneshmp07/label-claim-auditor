@@ -68,7 +68,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
   let issues: string[] = [];
   let note: string | null = null;
   const servingG: number | null = pack.nutrition?.servingSizeG ?? null;
-  const isDrink = pack.nutrition?.servingUnit === 'ml' || pack.category === 'dairy_drinks';
+  const isDrink = pack.nutrition?.servingUnit === 'ml' || pack.category === 'dairy_drinks' || pack.category === 'juices';
 
   if (pack.nutrition) {
     const normalised = toPer100g(pack.nutrition);

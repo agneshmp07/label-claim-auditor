@@ -124,6 +124,13 @@ describe('portionGuidance', () => {
     expect(result).toMatchObject({ status: 'refused' });
   });
 
+  it('treats saturated fat as 0 when the pack prints 0 g total fat and no saturated-fat row', () => {
+    // Real coconut water pack: 150 ml, 4.6 g sugars (0 added), 0 g fat, 25 mg sodium per 100 ml.
+    const coconut = blank({ sugarsG: 4.6, addedSugarsG: 0, fatG: 0, sodiumMg: 25 });
+    const result = portionGuidance(coconut, 150, adult, ref());
+    expect(result).toMatchObject({ status: 'ok', servingsPerDay: 3 });
+  });
+
   it('refuses when the serving size or a needed nutrient is missing', () => {
     expect(portionGuidance(per, null, adult, ref())).toMatchObject({ status: 'refused' });
     expect(portionGuidance(blank({ sugarsG: 10, satFatG: 1 }), 30, adult, ref())).toMatchObject({ status: 'refused' });

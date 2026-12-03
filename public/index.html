@@ -158,7 +158,7 @@
         <button class="btn-primary" id="check" disabled>Check this pack</button>
         <button class="btn-ghost" id="sample">No pack handy? See an example</button>
       </div>
-      <p class="small muted center">Works today for <strong>biscuits</strong> and <strong>milk drinks</strong>.</p>
+      <p class="small muted center">Works today for <strong>biscuits</strong>, <strong>milk drinks</strong> and <strong>juices</strong>.</p>
 
       <div class="features">
         <div class="feature"><span class="n">1</span><div><h3>Claim Check</h3><p class="muted small">Does "100% Atta" really mean 100%? We compare the claim with the percentages on the back and cite the FSSAI rule.</p></div></div>
@@ -458,7 +458,7 @@
       const r = data.report;
       if (r.status === 'unsupported_category') {
         const what = CATEGORY_LABELS[r.category] || 'this kind of product';
-        return problem(`We can't check ${what.toLowerCase()} yet`, 'Right now we check biscuits and milk drinks. More categories are coming.', []);
+        return problem(`We can't check ${what.toLowerCase()} yet`, 'Right now we check biscuits, milk drinks and juices. More categories are coming.', []);
       }
       renderResult(r);
     }
@@ -477,8 +477,8 @@
         $('verdictText').textContent = "The pack's own ingredient list says otherwise. See the evidence below.";
       } else if (r.notSettled.length) {
         v.className = 'verdict warn'; $('verdictDot').textContent = '~';
-        $('verdictTitle').textContent = 'Too close to call';
-        $('verdictText').textContent = 'A claim is within the rounding on the pack, so we cannot say it is wrong.';
+        $('verdictTitle').textContent = "A claim can't be settled from the label";
+        $('verdictText').textContent = "The pack's own figures neither confirm nor contradict it. See why below.";
       } else {
         v.className = 'verdict good'; $('verdictDot').textContent = '✓';
         $('verdictTitle').textContent = r.claims.length ? 'No conflicts found' : 'No claims to check';
@@ -522,7 +522,7 @@
 
       for (const n of r.notSettled) {
         panel.append(el('div', { className: 'card claim warn' },
-          el('span', { className: 'pill warn', text: 'Too close to call' }),
+          el('span', { className: 'pill warn', text: "Can't be settled from the label" }),
           el('p', { className: 'quote', text: `“${n.claimText}”` }),
           el('p', { text: n.evidence }),
         ));

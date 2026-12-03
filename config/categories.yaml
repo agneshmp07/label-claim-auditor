@@ -4,8 +4,8 @@ categories:
     status: demo
     notes: Primary demo category. Has a real FSSAI-cited seed case.
   juices:
-    status: planned
-    notes: Next candidate. "100%" juice claims are checkable against declared fruit content.
+    status: demo
+    notes: Enabled after the Real Activ coconut water test. A declared concentrate percentage is never compared with a juice claim (it measures the concentrate, not the drink), so those claims are "not settled", not flagged.
   chips:
     status: planned
     notes: Fewer numeric claims, so fewer deterministic checks.

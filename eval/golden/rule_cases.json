@@ -1,6 +1,53 @@
 {
   "cases": [
     {
+      "id": "juice-concentrate-not-flagged",
+      "description": "Real pack (coconut water): a 9% concentrate makes ~100% reconstituted juice. Comparing them would be a false flag.",
+      "pack": {
+        "category": "juices",
+        "claims": [{ "text": "99.99% Coconut Water", "location": "back" }, { "text": "NO ADDED SUGARS+", "location": "front" }],
+        "ingredients": [
+          { "name": "Water", "declaredPercent": null, "order": 0 },
+          { "name": "Concentrated Coconut Water", "declaredPercent": 9, "order": 1 },
+          { "name": "Preservatives (INS 202, INS 224)", "declaredPercent": null, "order": 2 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "juice-orange-from-concentrate-not-flagged",
+      "description": "'100% Orange Juice' made from 'Orange Juice Concentrate (12%)' and water: not comparable, so not flagged.",
+      "pack": {
+        "category": "juices",
+        "claims": [{ "text": "100% Orange Juice", "location": "front" }],
+        "ingredients": [
+          { "name": "Water", "declaredPercent": null, "order": 0 },
+          { "name": "Orange Juice Concentrate", "declaredPercent": 12, "order": 1 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "juice-pulp-contradiction",
+      "description": "'100% Mango' with mango pulp declared at 35% (pulp, not concentrate): flagged.",
+      "pack": {
+        "category": "juices",
+        "claims": [{ "text": "100% Mango", "location": "front" }],
+        "ingredients": [
+          { "name": "Water", "declaredPercent": null, "order": 0 },
+          { "name": "Mango Pulp", "declaredPercent": 35, "order": 1 },
+          { "name": "Sugar", "declaredPercent": null, "order": 2 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [{ "ruleId": "R-PCT-CLAIM-CONTRADICTION", "claimText": "100% Mango" }]
+    },
+    {
       "id": "fssai-pattern-100-atta-contradiction",
       "description": "Pattern from an FSSAI-cited case: front claim '100% Atta', ingredient list declares 72.33% atta.",
       "pack": {

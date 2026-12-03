@@ -28,7 +28,7 @@ describe('auditPack', () => {
   });
 
   it('does not audit a category that is only planned', () => {
-    const report = auditPack(biscuit({ category: 'juices' }));
+    const report = auditPack(biscuit({ category: 'chips' }));
     expect(report.status).toBe('unsupported_category');
     expect(report.flags).toHaveLength(0);
   });
@@ -97,6 +97,32 @@ describe('auditPack', () => {
 
   it('gives no portion when no profile is given', () => {
     expect(auditPack(biscuit()).portion).toBeNull();
+  });
+});
+
+describe('juice from concentrate', () => {
+  const juice = (claim: string) =>
+    biscuit({
+      category: 'juices',
+      claims: [{ text: claim }],
+      ingredients: [
+        { name: 'Water', declaredPercent: null, order: 0 },
+        { name: 'Concentrated Coconut Water', declaredPercent: 9, order: 1 },
+      ],
+    });
+
+  it('never flags a juice claim against a concentrate percentage, and says why', () => {
+    const report = auditPack(juice('99.99% Coconut Water'));
+    expect(report.status).toBe('audited');
+    expect(report.flags).toHaveLength(0);
+    expect(report.notSettled[0]?.evidence).toContain('concentrate before water is added back');
+  });
+
+  it('still flags a juice whose fruit is declared as pulp, not concentrate', () => {
+    const report = auditPack(
+      biscuit({ category: 'juices', claims: [{ text: '100% Mango' }], ingredients: [{ name: 'Mango Pulp', declaredPercent: 35, order: 0 }] }),
+    );
+    expect(report.flags).toHaveLength(1);
   });
 });
 

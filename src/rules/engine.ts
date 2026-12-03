@@ -64,7 +64,14 @@ export function roundingMargin(value: number): number {
   return 0.5 * 10 ** -decimals;
 }
 
-export type PercentVerdict = 'supported' | 'contradicted' | 'within_rounding';
+export type PercentVerdict = 'supported' | 'contradicted' | 'within_rounding' | 'concentrate';
+
+/**
+ * A declared percentage of a concentrate measures the concentrate, not the drink once water is
+ * added back ("Concentrated Coconut Water (9%)" can make 99.99% reconstituted coconut water).
+ * Comparing the two would be a false flag, so such claims are never settled from the label.
+ */
+const CONCENTRATE = /concentrat|\bconc\b/i;
 
 /**
  * supported: the printed figure meets the claim.
@@ -103,7 +110,7 @@ function percentMatches(pack: ExtractedPack, aliases: Record<string, string[]>):
       subject: parsed.subject,
       ingredientName: match.name,
       declared: match.declaredPercent,
-      verdict: percentVerdict(match.declaredPercent, parsed.percent),
+      verdict: CONCENTRATE.test(match.name) ? 'concentrate' : percentVerdict(match.declaredPercent, parsed.percent),
     });
   }
   return out;
@@ -165,7 +172,7 @@ export function evaluatePack(
   return flags;
 }
 
-/** Claims the printed figures cannot settle because of rounding. Reported, never flagged. */
+/** Claims the printed figures cannot settle (rounding, or a concentrate). Reported, never flagged. */
 export function evaluateNotSettled(
   pack: ExtractedPack,
   rules: Rule[] = loadRules(),
@@ -175,12 +182,19 @@ export function evaluateNotSettled(
   for (const rule of rules) {
     if (rule.status !== 'active' || rule.type !== 'percent-claim-contradiction') continue;
     for (const m of percentMatches(pack, aliases)) {
-      if (m.verdict !== 'within_rounding') continue;
-      out.push({
-        ruleId: rule.id,
-        claimText: m.claimText,
-        evidence: `Front claim "${m.claimText}" and the declared ${m.declared}% for "${m.ingredientName}" are within rounding of each other, so the pack's figures neither support nor contradict the claim.`,
-      });
+      if (m.verdict === 'within_rounding') {
+        out.push({
+          ruleId: rule.id,
+          claimText: m.claimText,
+          evidence: `Front claim "${m.claimText}" and the declared ${m.declared}% for "${m.ingredientName}" are within rounding of each other, so the pack's figures neither support nor contradict the claim.`,
+        });
+      } else if (m.verdict === 'concentrate') {
+        out.push({
+          ruleId: rule.id,
+          claimText: m.claimText,
+          evidence: `"${m.ingredientName}" is declared at ${m.declared}%, but that is the concentrate before water is added back, so it cannot be compared with the claim.`,
+        });
+      }
     }
   }
   return out;

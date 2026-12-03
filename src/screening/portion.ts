@@ -92,7 +92,9 @@ export function portionGuidance(
 
   // Use added sugars where printed; otherwise total sugars, which errs on the safe side.
   const sugarPer100 = per100g.addedSugarsG ?? per100g.sugarsG;
-  const amounts: Record<LimitKey, number | null> = { sugarG: sugarPer100, satFatG: per100g.satFatG, sodiumMg: per100g.sodiumMg };
+  // Saturated fat is part of total fat, so a printed 0 g fat with no saturated-fat row means 0 g.
+  const satFat = per100g.satFatG ?? (per100g.fatG === 0 ? 0 : null);
+  const amounts: Record<LimitKey, number | null> = { sugarG: sugarPer100, satFatG: satFat, sodiumMg: per100g.sodiumMg };
   if (Object.values(amounts).some((v) => v === null)) {
     return refuse('The nutrition table is missing sugar, saturated fat or sodium, so a portion cannot be worked out.');
   }
