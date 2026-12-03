@@ -19,6 +19,7 @@ export const Claim = z.object({
 });
 
 const nullableNumber = z.number().nonnegative().nullable();
+const RIBasis = z.enum(['per_100g', 'per_serving']);
 
 export const NutritionPanel = z.object({
   basis: z.enum(['per_100g', 'per_serving']),
@@ -35,8 +36,13 @@ export const NutritionPanel = z.object({
   satFatG: nullableNumber,
   fibreG: nullableNumber,
   sodiumMg: nullableNumber,
+  /** Optional rows: older reads and many packs don't print them. */
+  transFatG: nullableNumber.nullish(),
+  cholesterolMg: nullableNumber.nullish(),
   /** The "% reference intake" figures printed on the pack, if any. Printed values only. */
   percentRI: z.record(z.string(), nullableNumber).nullish(),
+  /** Which column the % RI / % RDA figures are printed in. Null when the pack doesn't make it clear. */
+  percentRIBasis: RIBasis.nullish(),
   /** Vitamins and minerals as printed, on the same basis as the table. */
   micronutrients: z
     .array(
@@ -45,6 +51,7 @@ export const NutritionPanel = z.object({
         amount: nullableNumber,
         unit: z.string().nullish(),
         percentRI: nullableNumber.nullish(),
+        percentRIBasis: RIBasis.nullish(),
       }),
     )
     .nullish(),

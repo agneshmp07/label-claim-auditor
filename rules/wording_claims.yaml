@@ -1,0 +1,123 @@
+# Wording rules from the Food Safety and Standards (Advertising and Claims) Regulations, 2018,
+# official compendium, version II (16.11.2021):
+# https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+# Regulation 6(2) and 6(3) on pages 5-6, 8(3) and 9 on page 7, 10 on page 7, Schedule V on pages 21-23.
+# Lists marked "from the regulation" quote its own examples. Other lists are ours, marked as such,
+# and only ever widen what is REPORTED; flags come from the regulation's own words.
+
+# Regulation 6(2) (substituted): non-addition of sodium salts, including "no added salt".
+noAddedSalt:
+  patterns: ['\bno[\s-]added[\s-](salt|sodium)\b', '\bno[\s-](salt|sodium)[\s-]added\b', '\bwithout[\s-]added[\s-](salt|sodium)\b', '\bunsalted\b']
+  # 6(2)(a) from the regulation: "sodium chloride, sodium tripolyphosphate"; plus names salt is sold under.
+  saltIngredients: ['salt', 'iodised salt', 'iodized salt', 'sodium chloride', 'sea salt', 'rock salt', 'black salt', 'pink salt', 'sendha namak', 'kala namak', 'namak', 'sodium tripolyphosphate']
+  notSalt: '\bsalt[\s-]substitute\b|\bunsalted\b'
+  # 6(2)(b) from the regulation: "sauces, pickles, pepperoni, soya sauce, salted fish, fish sauce".
+  saltContainingIngredients: ['sauce', 'pickle', 'achar', 'pepperoni', 'soya sauce', 'soy sauce', 'salted', 'fish sauce']
+  # 6(2)(c) from the regulation: "including but not limited to seaweed".
+  saltSubstituteIngredients: ['seaweed', 'kelp']
+  # Ours: other sodium compounds (raising agents, preservatives, flavour enhancers). They are sodium
+  # salts, but how far "including but not limited to" reaches needs a person: reported, not flagged.
+  otherSodium: '\b(mono|di|tri)?sodium\b'
+  # INS numbers of sodium compounds: 500 sodium carbonates, 211 sodium benzoate, 621 MSG, 339 sodium
+  # phosphates, 331 sodium citrates, 223 sodium metabisulphite, 401 sodium alginate, 466 sodium CMC,
+  # 481 sodium lactylates.
+  otherSodiumIns: [500, 211, 621, 339, 331, 223, 401, 466, 481]
+
+# Regulation 6(3) (substituted): non-addition of additives. The label can show (a) "has not been
+# added"; it cannot show (b) carried in by another ingredient, (c) or (d).
+# ins: INS numbers of that class. Ours, from the INS numbering: 100-199 colours, and the
+# preservative and synthetic colour numbers listed. Used to recognise "INS 211" with no class word.
+additives:
+  - id: preservatives
+    label: preservatives
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?(chemical[\s-]|artificial[\s-])?preservatives?\b', '\bpreservatives?[\s-]free\b']
+    words: '\bpreservatives?\b|\bclass[\s-]i?i\b'
+    ins: [200, 201, 202, 203, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 234, 235, 239, 242, 249, 250, 251, 252, 280, 281, 282, 283]
+  - id: artificial-colours
+    label: artificial colours
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?(artificial|synthetic)[\s-]colou?rs?\b', '\b(artificial|synthetic)[\s-]colou?rs?[\s-]free\b']
+    words: '\b(artificial|synthetic)[\s-](food[\s-])?colou?r'
+    ins: [102, 110, 122, 123, 124, 127, 129, 132, 133, 143]
+  - id: colours
+    label: added colours
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?colou?rs?\b(?![\s-]added)', '\bno[\s-]colou?rs?[\s-]added\b', '\bcolou?r[\s-]free\b']
+    words: '\bcolou?r(s|ing|ings)?\b'
+    insRange: [100, 199]
+  - id: artificial-flavours
+    label: artificial flavours
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?artificial[\s-]flavou?r(s|ing|ings)?\b', '\bartificial[\s-]flavou?rs?[\s-]free\b']
+    # FSSAI sorts flavourings into natural, nature-identical and artificial: only "artificial" counts.
+    words: '\bartificial[\s-]flavou?r'
+  - id: flavours
+    label: added flavours
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?flavou?r(s|ing|ings)?\b(?![\s-]added)', '\bno[\s-]flavou?rs?[\s-]added\b']
+    words: '\bflavou?r(s|ing|ings)?\b'
+  - id: msg
+    label: MSG
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?(msg|monosodium[\s-]glutamate)\b', '\bmsg[\s-]free\b']
+    words: '\bmsg\b|\bmonosodium[\s-]glutamate\b'
+    ins: [621]
+  - id: artificial-additives
+    label: artificial additives
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?artificial[\s-](additives?|ingredients?)\b']
+    words: '\b(artificial|synthetic)\b'
+    ins: [102, 110, 122, 123, 124, 127, 129, 132, 133, 143]
+  - id: additives
+    label: additives
+    patterns: ['\b(no|zero|without)[\s-](added[\s-])?additives?\b', '\badditives?[\s-]free\b']
+    words: '\b(preservative|colou?r|flavou?r|flavou?ring|emulsifier|stabili[sz]er|thickener|raising[\s-]agent|leavening[\s-]agent|acidity[\s-]regulator|antioxidant|sweetener|humectant|gelling[\s-]agent|anti[\s-]?caking[\s-]agent|firming[\s-]agent|glazing[\s-]agent|improver|flavou?r[\s-]enhancer)s?\b'
+    insRange: [100, 1599]
+
+# Regulation 8(3): foods shall not be described as "healthy". 8(1)-(2): "healthy diet" claims need a
+# statement relating the food to the ICMR dietary guidelines.
+healthy:
+  pattern: '\bhealthy\b'
+  dietPattern: '\b(part\s+of\s+(a\s+)?)?healthy[\s-](diet|lifestyle|eating|living|habits?|breakfast|meal)\b'
+  # "healthy" about a body function is a health claim (regulation 7, Schedule IV item 7 "Zinc supports a
+  # healthy immune system"), not a description of the food.
+  bodyPattern: '\bhealthy[\s-](immune|heart|bones?|skin|hair|gut|digestion|digestive|growth|development|brain|eyes?|vision|teeth|muscles?|blood|nerves?|nervous)'
+
+# Regulation 9(2) and Schedule V.
+scheduleV:
+  # Flagged outright: the regulation's own words.
+  banned:
+    - pattern: '\bnatural[\s-]goodness\b|\bnaturally[\s-]better\b|\bnature''?s[\s-]way\b'
+      text: 'Schedule V, item 1 says claims such as "natural goodness", "naturally better" and "nature''s way" shall not be used.'
+    - pattern: '\bhome[\s-]?(made|cooked)\b'
+      text: 'Regulation 9(2) says words such as "home-made" and "home cooked", which may give an erroneous impression, shall not be used.'
+  # "natural" describing the food itself. Words after it that make it about something else are allowed.
+  natural: '\bnatural\b(?![\s-](occur+ing|flavou?r|colou?r|sweeten|source|identical|ingredients?|fib(re|er)|sugars?|antioxidants?|preservatives?|low|free|high|rich))'
+  naturalAllowed: '\bmade[\s-](from|with)[\s-](all[\s-])?natural\b|\bnature[\s-]identical\b'
+  pure: '\bpure\b(?![\s-]ingredients?)'
+  pureAllowed: '\bmade[\s-](from|with)[\s-]pure\b'
+  freshPacked: '\bfresh(ly)?[\s-](packed|stored|packaged)\b'
+  freshAllowed: '\bfresh(ly)?[\s-]frozen\b|\bfrozen[\s-]from[\s-]fresh\b'
+  fresh: '\bfresh(ly)?\b'
+  # Not checkable from a label: reported with Schedule V's condition.
+  reported:
+    - pattern: '\b(authentic|genuine|real)\b'
+      text: 'Schedule V, item 4 allows "authentic", "genuine" and "real" only if the label also explains how the quality is tangibly justified and why the word is used.'
+    - pattern: '\btraditional\b'
+      text: 'Schedule V, item 5 allows "traditional" only for a recipe or method that has existed, substantially unchanged, for a generation (thirty years).'
+    - pattern: '\boriginal\b'
+      text: 'Schedule V, item 6 allows "original" only for a formulation whose origin can be traced and that has stayed essentially unchanged, with no replacement of major ingredients.'
+  # Words that mark a line as a brand note, not a claim ("Real is only a trademark").
+  brandNote: '\btrade[\s-]?mark\b|\bbrand[\s-]name\b|®|™'
+
+# Regulation 10(1) and 10(2): prohibited claims.
+prohibited:
+  diseaseVerbs: '\b(cures?|curing|treats?|treatment\s+(of|for)|heals?|remed(y|ies)\s+for|prevents?|prevention\s+of|relieves?|alleviates?|fights?|anti[\s-]?)'
+  diseases: '(diabetes|diabetic|cancer|heart\s+disease|hypertension|high\s+blood\s+pressure|obesity|arthritis|ana?emia|osteoporosis|covid|cough|flu|infections?|asthma|thyroid|pcos|kidney\s+stones?|constipation|ulcers?)\b'
+  # "cold" is left out: "treat yourself to a cold coffee" is not a cure claim.
+  # Schedule III allows approved reduction-of-disease-risk claims, so "risk" claims are not treated as cures.
+  riskWording: '\brisk\b'
+  # Schedule IV (health claims for fortified foods) permits these in so many words, e.g. item 5
+  # "Iron fights Anemia" and item 1 "Vitamin A helps against night blindness". Not cure claims.
+  permitted: ['\biron\b[\s\S]*\bana?emia\b', '\bvitamin\s*a\b[\s\S]*\bnight[\s-]blindness\b']
+  suitability: '\b(suitable\s+for\s+diabetics?|diabetic[\s-]friendly|diabetes[\s-]friendly|for\s+diabetics)\b'
+  professionals: '(doctors?|dr\.?|physicians?|dieti(c|t)ians?|nutritionists?|paediatricians?|pediatricians?|cardiologists?|medical\s+(experts?|professionals?|practitioners?)|health\s+(experts?|professionals?)|nutrition\s+experts?)'
+  endorsements: '(recommend(ed)?|approved|prescribed|endorsed|trusted|preferred|choice)'
+
+# FSSAI press release, 30 May 2025: businesses advised not to use "100%" (cites regulations 4(1) and 10(7)).
+hundred:
+  pattern: '\b100\s*%'

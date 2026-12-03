@@ -266,7 +266,7 @@
         basis: 'per_100g', servingSizeG: 200, servingUnit: 'ml',
         energyKcal: 81, proteinG: 3.2, carbsG: 10.4, sugarsG: 9.8, addedSugarsG: 5, fatG: 3, satFatG: 1.9, fibreG: null, sodiumMg: 50,
         percentRI: { energy: 8 },
-        micronutrients: [{ name: 'Calcium', amount: 120, unit: 'mg', percentRI: 15 }],
+        micronutrients: [{ name: 'Calcium', amount: 120, unit: 'mg', percentRI: 15, percentRIBasis: 'per_100g' }],
       },
       ocrConfidence: 0.98,
     };
@@ -475,8 +475,8 @@
       if (r.flags.length) {
         v.className = 'verdict bad'; $('verdictDot').textContent = '!';
         $('verdictTitle').textContent = r.flags.length === 1 ? "1 claim doesn't match the label" : `${r.flags.length} claims don't match the label`;
-        $('verdictText').textContent = "The pack's own label says otherwise. See the evidence below.";
-      } else if (r.notSettled.length) {
+        $('verdictText').textContent = "The pack's own label, or FSSAI's wording rules, say otherwise. See the evidence below.";
+      } else if (r.notSettled.some((n) => !n.advisory)) {
         v.className = 'verdict warn'; $('verdictDot').textContent = '~';
         $('verdictTitle').textContent = "A claim can't be settled from the label";
         $('verdictText').textContent = "The pack's own figures neither confirm nor contradict it. See why below.";
@@ -501,10 +501,11 @@
       panel.replaceChildren();
       const flagged = new Set(r.flags.map((f) => f.claimText));
       const close = new Set(r.notSettled.map((n) => n.claimText));
+      const AGAINST_LABELS = { ingredients: "Doesn't match the ingredients", 'nutrition table': "Doesn't match the nutrition table", 'claim wording': 'Wording not allowed' };
 
       for (const f of r.flags) {
         const card = el('div', { className: 'card claim bad' },
-          el('span', { className: 'pill bad', text: f.against === 'nutrition table' ? "Doesn't match the nutrition table" : "Doesn't match the ingredients" }),
+          el('span', { className: 'pill bad', text: AGAINST_LABELS[f.against] || AGAINST_LABELS.ingredients }),
           el('p', { className: 'quote', text: `“${f.claimText}”` }),
           el('p', { text: f.evidence }),
           el('p', { className: 'rule', text: `Checked against: ${f.clause || 'FSSAI claims rules'}${f.clauseVerified ? '' : ' · citation awaiting legal review'}` }),
@@ -525,8 +526,8 @@
       }
 
       for (const n of r.notSettled) {
-        panel.append(el('div', { className: 'card claim warn' },
-          el('span', { className: 'pill warn', text: "Can't be settled from the label" }),
+        panel.append(el('div', { className: n.advisory ? 'card claim' : 'card claim warn' },
+          el('span', { className: n.advisory ? 'pill grey' : 'pill warn', text: n.advisory ? 'FSSAI advice' : "Can't be settled from the label" }),
           el('p', { className: 'quote', text: `“${n.claimText}”` }),
           el('p', { text: n.evidence }),
         ));
@@ -534,7 +535,6 @@
 
       const passed = new Set();
       for (const p of r.passed || []) {
-        if (flagged.has(p.claimText) || close.has(p.claimText)) continue;
         passed.add(p.claimText);
         panel.append(el('div', { className: 'card claim good' },
           el('span', { className: 'pill good', text: 'Checked: holds up' }),
@@ -590,9 +590,10 @@
       table.append(el('thead', {}, head));
       const body = el('tbody');
       const missing = [];
-      const subRows = new Set(['sugars', 'addedSugars', 'saturates']);
+      const subRows = new Set(['sugars', 'addedSugars', 'saturates', 'transFat']);
+      const optionalRows = new Set(['transFat', 'cholesterol']); // most packs don't print these, so their absence isn't news
       for (const row of r.nutritionView) {
-        if (row.per100 === null) { missing.push(row.label); continue; }
+        if (row.per100 === null) { if (!optionalRows.has(row.key)) missing.push(row.label); continue; }
         let share = '';
         let shareNode;
         if (row.percentOfDailyLimit !== null) {
@@ -620,7 +621,7 @@
         const basis = r.micronutrients.basis === 'per_serving' ? 'per serving' : `per ${per}`;
         panel.append(el('div', { className: 'card' }, el('h3', { text: 'Vitamins and minerals' }),
           el('div', { className: 'chips' }, ...r.micronutrients.items.map((m) =>
-            el('span', { className: 'chip', text: `${m.name} ${fmt(m.amount)} ${m.unit || ''}${m.percentRI != null ? ` · ${m.percentRI}% RI` : ''}` }))),
+            el('span', { className: 'chip', text: `${m.name} ${fmt(m.amount)} ${m.unit || ''}${m.percentRI != null ? ` · ${m.percentRI}% RI${m.percentRIBasis === 'per_serving' ? ' per serving' : ''}` : ''}` }))),
           el('p', { className: 'small muted', attrs: { style: 'margin:8px 0 0' }, text: `As printed, ${basis}.` })));
       }
 

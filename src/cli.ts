@@ -68,7 +68,8 @@ async function main() {
     console.log(`Flags: ${report.flags.length}`);
     for (const flag of report.flags) console.log(`  - [${flag.ruleId}] ${describeFlag(flag)}`);
   }
-  for (const n of report.notSettled) console.log(`Not settled by rounding: ${n.evidence}`);
+  for (const n of report.notSettled) console.log(`${n.advisory ? 'FSSAI advice' : "Can't be settled from the label"}: ${n.evidence}`);
+  for (const p of report.passed) console.log(`Checked, holds up: ${p.evidence}`);
   for (const issue of report.nutrition.issues) console.log(`Nutrition check: ${issue}`);
   if (report.nutrition.note) console.log(`Nutrition note: ${report.nutrition.note}`);
   if (report.nutritionView) {

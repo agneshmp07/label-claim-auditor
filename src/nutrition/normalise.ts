@@ -11,6 +11,8 @@ export const NUTRIENTS = [
   'satFatG',
   'fibreG',
   'sodiumMg',
+  'transFatG',
+  'cholesterolMg',
 ] as const;
 
 export type Per100g = Record<(typeof NUTRIENTS)[number], number | null>;
@@ -23,7 +25,7 @@ function scale(panel: NutritionPanel, factor: number): Per100g {
   const out = {} as Per100g;
   for (const n of NUTRIENTS) {
     const v = panel[n];
-    out[n] = v === null ? null : round2(v * factor);
+    out[n] = v == null ? null : round2(v * factor);
   }
   return out;
 }

@@ -52,7 +52,7 @@ describe('buildNutritionView', () => {
 
   it('shows a row for every nutrient, each with a definition', () => {
     const rows = buildNutritionView(values, null, null);
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(12);
     for (const r of rows) expect(r.definition.length).toBeGreaterThan(0);
   });
 });

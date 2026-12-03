@@ -3,7 +3,7 @@ import { categoryStatus } from './config';
 import { buildFoodFacts, type FoodFacts } from './nutrition/facts';
 import { checkConsistency, toPer100g, type Per100g } from './nutrition/normalise';
 import { buildNutritionView, type NutritionRow } from './nutrition/view';
-import { describeFlag, evaluateNotSettled, evaluatePack, evaluatePassed, type Flag, type NotSettled } from './rules/engine';
+import { describeFlag, evaluateAll, type Flag, type NotSettled } from './rules/engine';
 import { isLiquid } from './rules/nutrientClaims';
 import type { ExtractedPack, NutritionPanel } from './schema';
 import { portionGuidance, type PortionResult, type Profile } from './screening/portion';
@@ -61,13 +61,13 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     };
   }
 
-  const flags = evaluatePack(pack).map((flag) => ({
+  const results = evaluateAll(pack);
+  const flags = results.flags.map((flag) => ({
     ...flag,
     description: describeFlag(flag),
     complaint: draftComplaint(flag, productName ?? 'this product'),
   }));
-  const notSettled = evaluateNotSettled(pack);
-  const passed = evaluatePassed(pack);
+  const { notSettled, passed } = results;
 
   let per100g: Per100g | null = null;
   let issues: string[] = [];

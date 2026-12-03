@@ -55,15 +55,19 @@ describe('evaluatePack', () => {
 
 describe('rules and config', () => {
   it('never runs rules that need human verification', () => {
-    const rules = loadRules();
-    const pending = pendingRules(rules);
-    expect(pending.length).toBeGreaterThan(0);
-    for (const rule of pending) expect(rule.status).toBe('NEEDS_HUMAN_VERIFICATION');
+    const rules = loadRules().map((r) => ({ ...r, status: 'NEEDS_HUMAN_VERIFICATION' as const }));
+    expect(pendingRules(rules)).toHaveLength(rules.length);
+    expect(evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', 72.33), rules)).toHaveLength(0);
+  });
+  it('knows every rule type it ships with', () => {
+    expect(() => evaluatePack(pack('100% Atta', 'Atta', 50), loadRules())).not.toThrow();
+    const odd = { ...loadRules()[0]!, type: 'no-such-type' };
+    expect(() => evaluatePack(pack('100% Atta', 'Atta', 50), [odd])).toThrow(/unknown type/);
   });
   it('has no invented clause numbers: an unverified clause must cite the text it was checked against', () => {
     for (const rule of loadRules()) {
       if (!rule.clauseVerified && rule.clause !== null) {
-        expect(rule.clauseSource ?? '').toMatch(/compendium|gazette|regulation/i);
+        expect(rule.clauseSource ?? '').toMatch(/compendium|gazette|regulation|press release/i);
       }
     }
   });

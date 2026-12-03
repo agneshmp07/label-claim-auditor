@@ -257,6 +257,939 @@
         "ocrConfidence": 0.95
       },
       "expectedFlags": []
+    },
+    {
+      "id": "gluten-free-with-wheat",
+      "description": "'Gluten Free' with wheat flour listed: cannot meet 20 mg/kg, flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Gluten Free",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-NUTRIENT-CLAIM-THRESHOLDS",
+          "claimText": "Gluten Free"
+        }
+      ]
+    },
+    {
+      "id": "no-added-salt-with-salt",
+      "description": "'No added salt' with iodised salt listed: flagged (6(2)).",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "No added salt",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-NO-ADDED-SALT",
+          "claimText": "No added salt"
+        }
+      ]
+    },
+    {
+      "id": "no-added-salt-baking-soda-not-flagged",
+      "description": "'No added salt' with only a sodium raising agent: reported, not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "No added salt",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Oats",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Jaggery",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 2
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "no-preservatives-with-211",
+      "description": "'No preservatives' with sodium benzoate (211): flagged (6(3)).",
+      "pack": {
+        "category": "juices",
+        "claims": [
+          {
+            "text": "No preservatives",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Water",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Mango pulp",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Sodium benzoate (211)",
+            "declaredPercent": null,
+            "order": 2
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-NO-ADDED-ADDITIVES",
+          "claimText": "No preservatives"
+        }
+      ]
+    },
+    {
+      "id": "no-artificial-colours-caramel-not-flagged",
+      "description": "'No artificial colours' with caramel colour: caramel is not a synthetic colour, not flagged.",
+      "pack": {
+        "category": "dairy_drinks",
+        "claims": [
+          {
+            "text": "No artificial colours",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Toned milk",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Caramel colour (150d)",
+            "declaredPercent": null,
+            "order": 2
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "natural-composite-flagged",
+      "description": "'100% Natural' on a biscuit of five ingredients: Schedule V item 1(c), flagged. '100%' itself is only advice.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "100% Natural",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-RESTRICTED-DESCRIPTORS",
+          "claimText": "100% Natural"
+        }
+      ]
+    },
+    {
+      "id": "pure-ghee-not-flagged",
+      "description": "'Pure ghee cookies': 'pure' may describe the ghee, so reported, not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Pure ghee cookies",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Wheat flour",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Ghee",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 2
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "healthy-snack-flagged",
+      "description": "'Healthy snack': regulation 8(3), flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Healthy snack",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-HEALTHY-DESCRIPTOR",
+          "claimText": "Healthy snack"
+        }
+      ]
+    },
+    {
+      "id": "doctor-recommended-flagged",
+      "description": "'Doctor recommended': regulation 10(2), flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Doctor recommended",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-PROHIBITED-CLAIMS",
+          "claimText": "Doctor recommended"
+        }
+      ]
+    },
+    {
+      "id": "iron-fights-anaemia-not-flagged",
+      "description": "'Iron fights anaemia' is Schedule IV wording and the pack gives 25% RDA of iron: not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Iron fights anaemia",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": null,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": null,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null,
+          "micronutrients": [
+            {
+              "name": "Iron",
+              "amount": 5,
+              "unit": "mg",
+              "percentRI": 25,
+              "percentRIBasis": "per_100g"
+            }
+          ]
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "comparative-under-30-flagged",
+      "description": "'20% less sugar' states a difference below the 30% minimum of 5(4)(a): flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "20% less sugar*",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": null,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": 20,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-COMPARATIVE-CLAIM",
+          "claimText": "20% less sugar*"
+        }
+      ]
+    },
+    {
+      "id": "comparative-30-not-flagged",
+      "description": "'30% less sugar than regular': can only be checked against the compared food, reported.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "30% less sugar than regular",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": null,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": 20,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "rich-in-calcium-low-rda",
+      "description": "'Rich in Calcium' milk drink printing 5% RDA per 100 ml (needs 15%): flagged.",
+      "pack": {
+        "category": "dairy_drinks",
+        "claims": [
+          {
+            "text": "Rich in Calcium",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Toned milk",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": 200,
+          "servingUnit": "ml",
+          "energyKcal": null,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": null,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null,
+          "micronutrients": [
+            {
+              "name": "Calcium",
+              "amount": 40,
+              "unit": "mg",
+              "percentRI": 5,
+              "percentRIBasis": "per_100g"
+            }
+          ]
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-NUTRIENT-CLAIM-THRESHOLDS",
+          "claimText": "Rich in Calcium"
+        }
+      ]
+    },
+    {
+      "id": "high-protein-no-rda-not-flagged",
+      "description": "'High Protein' with 25 g protein but no printed %RDA: no RDA of our own is used, so reported, not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "High Protein",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": 400,
+          "proteinG": 25,
+          "carbsG": null,
+          "sugarsG": null,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "rda-basis-unknown-not-flagged",
+      "description": "'Rich in Calcium' printing 5% RDA without saying which column: never guessed, reported.",
+      "pack": {
+        "category": "dairy_drinks",
+        "claims": [
+          {
+            "text": "Rich in Calcium",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Toned milk",
+            "declaredPercent": null,
+            "order": 0
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": null,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": null,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null,
+          "micronutrients": [
+            {
+              "name": "Calcium",
+              "amount": 40,
+              "unit": "mg",
+              "percentRI": 5,
+              "percentRIBasis": null
+            }
+          ]
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "hundred-percent-advice-only",
+      "description": "'100% Atta' with atta at 100%: FSSAI's '100%' advisory is shown, never flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "100% Atta",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Atta (Whole Wheat Flour)",
+            "declaredPercent": 100,
+            "order": 0
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "trans-fat-at-0.2-not-flagged",
+      "description": "'Trans fat free' printing 0.2 g: within rounding of the 'less than 0.2 g' limit, reported.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Trans fat free",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": null,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": null,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": null,
+          "fibreG": null,
+          "sodiumMg": null,
+          "transFatG": 0.2
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "cholesterol-free-high-sat-fat",
+      "description": "'Cholesterol free' with 8 g saturated fat per 100 g (needs 1.5 g or less): flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Cholesterol free",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": null,
+          "servingUnit": null,
+          "energyKcal": 480,
+          "proteinG": null,
+          "carbsG": null,
+          "sugarsG": null,
+          "addedSugarsG": null,
+          "fatG": null,
+          "satFatG": 8,
+          "fibreG": null,
+          "sodiumMg": null,
+          "cholesterolMg": 0
+        },
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-NUTRIENT-CLAIM-THRESHOLDS",
+          "claimText": "Cholesterol free"
+        }
+      ]
+    },
+    {
+      "id": "cure-claim-flagged",
+      "description": "'Helps cure diabetes': regulation 10(1), flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "Helps cure diabetes",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Refined wheat flour (maida)",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Sugar",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Palm oil",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Iodised salt",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Raising agent (500(ii))",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-PROHIBITED-CLAIMS",
+          "claimText": "Helps cure diabetes"
+        }
+      ]
+    },
+    {
+      "id": "honey-flavour-not-sugar",
+      "description": "'No added sugar' with a honey flavouring: a flavouring is not honey, not flagged.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "No added sugar",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Oats",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Nature identical honey flavour",
+            "declaredPercent": null,
+            "order": 1
+          }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
     }
   ]
 }

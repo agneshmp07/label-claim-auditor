@@ -100,7 +100,116 @@ describe('nutrient content claims (Schedule I)', () => {
   });
 });
 
+describe('Schedule I rows added from the text: trans fat, cholesterol, protein, vitamins and minerals', () => {
+  it('checks "trans fat free" as strictly less than 0.2 g, and reports a printed 0.2', () => {
+    expect(result(pack(['0g Trans Fat'], { transFatG: 0 })).passed).toEqual(['0g Trans Fat']);
+    expect(result(pack(['Trans fat free'], { transFatG: 0.3 })).flags).toEqual(['Trans fat free']);
+    expect(result(pack(['Trans fat free'], { transFatG: 0.2 })).notSettled).toEqual(['Trans fat free']);
+  });
+
+  it('needs low saturated fat as well for "cholesterol free"', () => {
+    expect(result(pack(['Cholesterol free'], { cholesterolMg: 0, satFatG: 8, energyKcal: 480 })).flags).toEqual(['Cholesterol free']);
+    expect(result(pack(['Cholesterol free'], { cholesterolMg: 0, satFatG: 1, energyKcal: 400 })).passed).toEqual(['Cholesterol free']);
+    // No cholesterol row printed: reported, never assumed.
+    expect(result(pack(['Zero cholesterol'], { satFatG: 1, energyKcal: 400 })).notSettled).toEqual(['Zero cholesterol']);
+  });
+
+  it('checks protein claims only from the pack\'s own %RDA, scaled when it is per serving', () => {
+    const t = { energyKcal: 400, percentRI: { protein: 6 }, percentRIBasis: 'per_serving' as const, servingSizeG: 30 };
+    // 6% per 30 g serving = 20% per 100 g: meets "high" (20%).
+    expect(result(pack(['High Protein'], t)).passed).toEqual(['High Protein']);
+    expect(result(pack(['High Protein'], { ...t, percentRI: { protein: 3 } })).flags).toEqual(['High Protein']);
+    // No column given for the %: never guessed.
+    expect(result(pack(['High Protein'], { ...t, percentRIBasis: null })).notSettled).toEqual(['High Protein']);
+    // No %RDA printed at all: no RDA value of our own is used.
+    expect(result(pack(['High Protein'], { energyKcal: 400, proteinG: 25 })).notSettled).toEqual(['High Protein']);
+  });
+
+  it('checks each vitamin or mineral named after "rich in" or "source of"', () => {
+    const t = { micronutrients: [
+      { name: 'Calcium', amount: 120, unit: 'mg', percentRI: 15, percentRIBasis: 'per_100g' as const },
+      { name: 'Vitamin D3', amount: 1, unit: 'mcg', percentRI: 10, percentRIBasis: 'per_100g' as const },
+    ] };
+    const milk = (claims: string[]) => pack(claims, t, { category: 'dairy_drinks' });
+    // Liquid: high is 15% per 100 ml, source 7.5%.
+    expect(result(milk(['Rich in Calcium'])).passed).toEqual(['Rich in Calcium']);
+    const both = evaluatePack(milk(['Rich in Calcium & Vitamin D']));
+    expect(both.map((f) => f.evidence)).toHaveLength(1);
+    expect(both[0]?.evidence).toContain('vitamin D');
+    expect(result(milk(['Source of Vitamin D'])).passed).toEqual(['Source of Vitamin D']);
+    expect(result(milk(['Rich in Iron'])).notSettled).toEqual(['Rich in Iron']);
+  });
+
+  it('does not stretch "high" across other words ("high protein with iron")', () => {
+    const p = pack(['High protein with iron'], { percentRI: { protein: 25 }, percentRIBasis: 'per_100g', micronutrients: [{ name: 'Iron', amount: 1, unit: 'mg', percentRI: 2, percentRIBasis: 'per_100g' }] });
+    expect(result(p).flags).toEqual([]);
+  });
+
+  it('reports, not flags, a shortfall behind "contains", which can be a plain statement', () => {
+    const r = result(pack(['Contains protein'], { percentRI: { protein: 2 }, percentRIBasis: 'per_100g', energyKcal: 400 }));
+    expect(r).toEqual({ flags: [], notSettled: ['Contains protein'], passed: [] });
+  });
+
+  it('reads Schedule II synonyms: "zero", "no", "without"', () => {
+    expect(result(pack(['Zero Fat'], { fatG: 2 })).flags).toEqual(['Zero Fat']);
+    expect(result(pack(['No sugar'], { sugarsG: 0 })).passed).toEqual(['No sugar']);
+    // "No sugar added" is the non-addition claim, not "sugar free".
+    expect(evaluatePack(pack(['No sugar added'], { sugarsG: 4 })).filter((f) => f.ruleId === 'R-NUTRIENT-CLAIM-THRESHOLDS')).toEqual([]);
+  });
+});
+
+describe('claims that need a lab figure', () => {
+  it('flags "gluten free" with wheat in the list, and reports it otherwise', () => {
+    expect(result(pack(['Gluten Free'], null, { ingredients: ['Whole wheat flour', 'Sugar'] })).flags).toEqual(['Gluten Free']);
+    expect(result(pack(['Gluten Free'], null, { ingredients: ['Rice flour', 'Buckwheat'] }))).toEqual({ flags: [], notSettled: ['Gluten Free'], passed: [] });
+  });
+  it('reports low GI and probiotic claims with their condition', () => {
+    expect(result(pack(['Low GI', 'Probiotic'], null)).notSettled).toEqual(['Low GI', 'Probiotic']);
+  });
+});
+
+describe('health claims need the nutrient at "source" level (regulation 7(1)(b))', () => {
+  const t = { micronutrients: [{ name: 'Calcium', amount: 40, unit: 'mg', percentRI: 5, percentRIBasis: 'per_100g' as const }] };
+  it('flags a calcium health claim when the pack\'s own %RDA is below "source"', () => {
+    const flags = evaluatePack(pack(['Calcium helps build strong bones'], t));
+    expect(flags.map((f) => f.ruleId)).toEqual(['R-HEALTH-CLAIM-SOURCE']);
+  });
+  it('passes a Schedule IV claim that meets "source"', () => {
+    const p = pack(['Iron fights anaemia'], { micronutrients: [{ name: 'Iron', amount: 5, unit: 'mg', percentRI: 25, percentRIBasis: 'per_100g' }] });
+    expect(result(p)).toEqual({ flags: [], notSettled: [], passed: ['Iron fights anaemia'] });
+  });
+});
+
+describe('comparative claims (regulation 5(4), 5(5))', () => {
+  it('flags a stated difference below 30% for a macronutrient', () => {
+    const flags = evaluatePack(pack(['20% less sugar*'], { sugarsG: 20 }));
+    expect(flags.map((f) => [f.ruleId, f.against])).toEqual([['R-COMPARATIVE-CLAIM', 'claim wording']]);
+  });
+  it('reports a difference that can only be checked against the compared food', () => {
+    expect(result(pack(['30% less sugar than regular'], { sugarsG: 20 })).notSettled).toEqual(['30% less sugar than regular']);
+    expect(result(pack(['Reduced fat'], { fatG: 10 })).notSettled).toEqual(['Reduced fat']);
+    // Micronutrients and sodium use a different test, so a small stated % is reported, not flagged.
+    expect(result(pack(['20% more calcium', '20% less salt'], null)).flags).toEqual([]);
+  });
+  it('ignores amount statements that only look comparative', () => {
+    expect(result(pack(['Less than 1 g sugar per serve'], { sugarsG: 3 }))).toEqual({ flags: [], notSettled: [], passed: [] });
+  });
+});
+
 describe('no added sugar (regulation 6(1))', () => {
+  it('flags date paste used in place of sugar, and reports whole dates', () => {
+    expect(result(pack(['No Added Sugar'], null, { ingredients: ['Oats', 'Date paste'] })).flags).toEqual(['No Added Sugar']);
+    const r = result(pack(['No Added Sugar', 'Contains naturally occurring sugars'], { sugarsG: 20 }, { ingredients: ['Oats', 'Dates'] }));
+    expect(r.flags).toEqual([]);
+    expect(r.notSettled).toEqual(['No Added Sugar']);
+  });
+  it('does not treat a flavouring named after honey as honey', () => {
+    expect(result(pack(['No Added Sugar'], null, { ingredients: ['Oats', 'Nature identical honey flavour'] })).flags).toEqual([]);
+  });
+  it('recognises jaggery and other Indian names for sugar', () => {
+    expect(result(pack(['No Added Sugar'], null, { ingredients: ['Wheat flour', 'Jaggery'] })).flags).toEqual(['No Added Sugar']);
+  });
+
   it('flags the claim when sugar is in the ingredient list', () => {
     const flags = evaluatePack(pack(['No Added Sugar'], { sugarsG: 20 }, { ingredients: ['Oats', 'Sugar'] }));
     expect(flags.map((f) => f.claimText)).toEqual(['No Added Sugar']);

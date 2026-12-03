@@ -37,6 +37,8 @@ const ROWS: Array<{ key: string; field: keyof Per100g | 'salt'; riKey?: string; 
   { key: 'addedSugars', field: 'addedSugarsG', limitKey: 'sugarG' },
   { key: 'fat', field: 'fatG', riKey: 'fat' },
   { key: 'saturates', field: 'satFatG', riKey: 'saturates', limitKey: 'satFatG' },
+  { key: 'transFat', field: 'transFatG' },
+  { key: 'cholesterol', field: 'cholesterolMg' },
   { key: 'fibre', field: 'fibreG' },
   { key: 'sodium', field: 'sodiumMg', limitKey: 'sodiumMg' },
   { key: 'salt', field: 'salt', riKey: 'salt' },

@@ -1,8 +1,14 @@
 import { loadYaml } from '../config';
 import type { ExtractedPack } from '../schema';
 import { parsePercentClaim } from './claimParser';
-import { findRestrictedDescriptors, findUnqualifiedHundred } from './descriptors';
-import { noAddedSugarResults, nutrientClaimResults } from './nutrientClaims';
+import {
+  comparativeResults,
+  healthClaimResults,
+  noAddedSugarResults,
+  nutrientClaimResults,
+  type Results,
+} from './nutrientClaims';
+import { additiveResults, healthyResults, hundredResults, noAddedSaltResults, prohibitedResults, scheduleVResults } from './wordingClaims';
 
 export type RuleStatus = 'active' | 'NEEDS_HUMAN_VERIFICATION';
 
@@ -21,8 +27,6 @@ export interface Rule {
   effectiveDate: string | null;
   version: number;
   notes?: string;
-  /** Restricted words, for restricted-descriptor rules only. */
-  terms?: string[];
 }
 
 export interface Flag {
@@ -32,8 +36,8 @@ export interface Flag {
   clause: string | null;
   clauseVerified: boolean;
   sourceUrl: string;
-  /** What on the pack the claim conflicts with. Defaults to the ingredient list. */
-  against?: 'ingredients' | 'nutrition table';
+  /** What on the pack the claim conflicts with. Defaults to the ingredient list. 'claim wording': the words themselves. */
+  against?: 'ingredients' | 'nutrition table' | 'claim wording';
 }
 
 /** A claim the rules looked at but the printed figures cannot settle. Never a flag. */
@@ -41,6 +45,8 @@ export interface NotSettled {
   ruleId: string;
   claimText: string;
   evidence: string;
+  /** Official advice rather than a rule with conditions (FSSAI's "100%" advisory). Shown for information. */
+  advisory?: boolean;
 }
 
 export function loadRules(): Rule[] {
@@ -119,122 +125,85 @@ function percentMatches(pack: ExtractedPack, aliases: Record<string, string[]>):
   return out;
 }
 
+
+/** Rule types whose check lives in its own module and returns flags, "not settled" and passes together. */
+const MODULES: Record<string, (pack: ExtractedPack, rule: Rule) => Results> = {
+  'nutrient-content-claim': (p, r) => nutrientClaimResults(p, r),
+  'health-claim-source': (p, r) => healthClaimResults(p, r),
+  'comparative-claim': (p, r) => comparativeResults(p, r),
+  'no-added-sugar': (p, r) => noAddedSugarResults(p, r),
+  'no-added-salt': (p, r) => noAddedSaltResults(p, r),
+  'no-added-additives': (p, r) => additiveResults(p, r),
+  'healthy-descriptor': (p, r) => healthyResults(p, r),
+  'restricted-descriptor': (p, r) => scheduleVResults(p, r),
+  'prohibited-claims': (p, r) => prohibitedResults(p, r),
+  'unqualified-hundred-percent': (p, r) => hundredResults(p, r),
+};
+
+/** The percentage-claim rule, in the same shape as the modules. */
+function percentResults(pack: ExtractedPack, rule: Rule, aliases: Record<string, string[]>): Results {
+  const out: Results = { flags: [], notSettled: [], passed: [] };
+  for (const m of percentMatches(pack, aliases)) {
+    if (m.verdict === 'contradicted') {
+      out.flags.push({
+        ruleId: rule.id,
+        claimText: m.claimText,
+        evidence: `Front claim "${m.claimText}" but the ingredient list declares "${m.ingredientName}" at ${m.declared}%.`,
+        clause: rule.clause,
+        clauseVerified: rule.clauseVerified,
+        sourceUrl: rule.sourceUrl,
+        against: 'ingredients',
+      });
+    } else if (m.verdict === 'within_rounding') {
+      out.notSettled.push({
+        ruleId: rule.id,
+        claimText: m.claimText,
+        evidence: `Front claim "${m.claimText}" and the declared ${m.declared}% for "${m.ingredientName}" are within rounding of each other, so the pack's figures neither support nor contradict the claim.`,
+      });
+    } else if (m.verdict === 'concentrate') {
+      out.notSettled.push({
+        ruleId: rule.id,
+        claimText: m.claimText,
+        evidence: `"${m.ingredientName}" is declared at ${m.declared}%, but that is the concentrate before water is added back, so it cannot be compared with the claim.`,
+      });
+    } else {
+      out.passed.push({ ruleId: rule.id, claimText: m.claimText, evidence: `The ingredient list declares "${m.ingredientName}" at ${m.declared}%.` });
+    }
+  }
+  return out;
+}
+
 /**
- * Deterministic claim check. Only active rules run. A rule fires only when the whole
- * rounding range of the pack's own numbers contradicts the claim. A missing declared
- * percentage never produces a flag (we cannot verify it, so we stay silent).
+ * Runs every active rule once. A rule flags only when the pack's own figures or words contradict
+ * the claim even after rounding. What the label can't settle is reported, never flagged.
  */
-export function evaluatePack(
+export function evaluateAll(
   pack: ExtractedPack,
   rules: Rule[] = loadRules(),
   aliases: Record<string, string[]> = loadAliases(),
-): Flag[] {
-  const flags: Flag[] = [];
-  const claimTexts = pack.claims.map((c) => c.text);
-
+): Results {
+  const all: Results = { flags: [], notSettled: [], passed: [] };
   for (const rule of rules) {
     if (rule.status !== 'active') continue;
-
-    if (rule.type === 'percent-claim-contradiction') {
-      for (const m of percentMatches(pack, aliases)) {
-        if (m.verdict !== 'contradicted') continue;
-        flags.push({
-          ruleId: rule.id,
-          claimText: m.claimText,
-          evidence: `Front claim "${m.claimText}" but the ingredient list declares "${m.ingredientName}" at ${m.declared}%.`,
-          clause: rule.clause,
-          clauseVerified: rule.clauseVerified,
-          sourceUrl: rule.sourceUrl,
-        });
-      }
-    } else if (rule.type === 'restricted-descriptor') {
-      for (const hit of findRestrictedDescriptors(claimTexts, rule.terms ?? [])) {
-        flags.push({
-          ruleId: rule.id,
-          claimText: hit.claimText,
-          evidence: `Front claim "${hit.claimText}" uses the word "${hit.term}", which the labelling rules restrict.`,
-          clause: rule.clause,
-          clauseVerified: rule.clauseVerified,
-          sourceUrl: rule.sourceUrl,
-        });
-      }
-    } else if (rule.type === 'nutrient-content-claim') {
-      flags.push(...nutrientClaimResults(pack, rule).flags);
-    } else if (rule.type === 'no-added-sugar') {
-      flags.push(...noAddedSugarResults(pack, rule).flags);
-    } else if (rule.type === 'unqualified-hundred-percent') {
-      for (const claimText of findUnqualifiedHundred(claimTexts)) {
-        flags.push({
-          ruleId: rule.id,
-          claimText,
-          evidence: `Claim "${claimText}" uses "100%", a term FSSAI has advised businesses to stop using.`,
-          clause: rule.clause,
-          clauseVerified: rule.clauseVerified,
-          sourceUrl: rule.sourceUrl,
-        });
-      }
-    }
+    const run = rule.type === 'percent-claim-contradiction' ? percentResults(pack, rule, aliases) : MODULES[rule.type]?.(pack, rule);
+    if (!run) throw new Error(`Rule ${rule.id} has an unknown type "${rule.type}".`);
+    all.flags.push(...run.flags);
+    all.notSettled.push(...run.notSettled);
+    all.passed.push(...run.passed);
   }
-
-  return flags;
+  return all;
 }
 
-/** Claims the printed figures cannot settle (rounding, or a concentrate). Reported, never flagged. */
-export function evaluateNotSettled(
-  pack: ExtractedPack,
-  rules: Rule[] = loadRules(),
-  aliases: Record<string, string[]> = loadAliases(),
-): NotSettled[] {
-  const out: NotSettled[] = [];
-  for (const rule of rules) {
-    if (rule.status !== 'active') continue;
-    if (rule.type === 'nutrient-content-claim') out.push(...nutrientClaimResults(pack, rule).notSettled);
-    if (rule.type === 'no-added-sugar') out.push(...noAddedSugarResults(pack, rule).notSettled);
-    if (rule.type !== 'percent-claim-contradiction') continue;
-    for (const m of percentMatches(pack, aliases)) {
-      if (m.verdict === 'within_rounding') {
-        out.push({
-          ruleId: rule.id,
-          claimText: m.claimText,
-          evidence: `Front claim "${m.claimText}" and the declared ${m.declared}% for "${m.ingredientName}" are within rounding of each other, so the pack's figures neither support nor contradict the claim.`,
-        });
-      } else if (m.verdict === 'concentrate') {
-        out.push({
-          ruleId: rule.id,
-          claimText: m.claimText,
-          evidence: `"${m.ingredientName}" is declared at ${m.declared}%, but that is the concentrate before water is added back, so it cannot be compared with the claim.`,
-        });
-      }
-    }
-  }
-  return out;
-}
-
-/** Claims a rule checked and found to hold, with the figures that show it. */
-export function evaluatePassed(
-  pack: ExtractedPack,
-  rules: Rule[] = loadRules(),
-  aliases: Record<string, string[]> = loadAliases(),
-): NotSettled[] {
-  const out: NotSettled[] = [];
-  for (const rule of rules) {
-    if (rule.status !== 'active') continue;
-    if (rule.type === 'nutrient-content-claim') out.push(...nutrientClaimResults(pack, rule).passed);
-    if (rule.type === 'no-added-sugar') out.push(...noAddedSugarResults(pack, rule).passed);
-    if (rule.type === 'percent-claim-contradiction') {
-      for (const m of percentMatches(pack, aliases)) {
-        if (m.verdict === 'supported') {
-          out.push({ ruleId: rule.id, claimText: m.claimText, evidence: `The ingredient list declares "${m.ingredientName}" at ${m.declared}%.` });
-        }
-      }
-    }
-  }
-  return out;
-}
+export const evaluatePack = (pack: ExtractedPack, rules?: Rule[], aliases?: Record<string, string[]>): Flag[] => evaluateAll(pack, rules, aliases).flags;
+export const evaluateNotSettled = (pack: ExtractedPack, rules?: Rule[], aliases?: Record<string, string[]>): NotSettled[] =>
+  evaluateAll(pack, rules, aliases).notSettled;
+export const evaluatePassed = (pack: ExtractedPack, rules?: Rule[], aliases?: Record<string, string[]>): NotSettled[] =>
+  evaluateAll(pack, rules, aliases).passed;
 
 /** Required wording: a conflict between claim and listed values, never an accusation. */
 export function describeFlag(flag: Flag): string {
   const clause = flag.clause ?? 'a clause that is pending verification';
+  if (flag.against === 'claim wording') return `This claim's wording conflicts with ${clause}. ${flag.evidence}`;
   const what = flag.against === 'nutrition table' ? "the pack's nutrition table" : 'the listed ingredients';
   return `This claim conflicts with ${what} per ${clause}. ${flag.evidence}`;
 }

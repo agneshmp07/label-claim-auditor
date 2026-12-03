@@ -30,6 +30,14 @@ nutrients:
     label: Saturated fat
     unit: g
     definition: Saturated fat, one type of fat, in grams.
+  transFat:
+    label: Trans fat
+    unit: g
+    definition: Trans fat, one type of fat, in grams.
+  cholesterol:
+    label: Cholesterol
+    unit: mg
+    definition: Cholesterol, in milligrams.
   fibre:
     label: Fibre
     unit: g

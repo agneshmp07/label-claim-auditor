@@ -25,14 +25,16 @@ Return ONLY one JSON object, with no prose, with exactly these keys:
   "category": "biscuits" | "dairy_drinks" | "juices" | "chips" | "protein_powders" | "other",
   "claims": [{"text": string, "location": "front" | "back" | "side" | "unknown"}],
   "ingredients": [{"name": string, "declaredPercent": number | null, "order": integer starting at 0}],
-  "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}, "micronutrients": null or [{"name": string, "amount": number | null, "unit": string, "percentRI": number | null}]},
+  "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "transFatG": number | null, "cholesterolMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}, "percentRIBasis": "per_100g" | "per_serving" | null, "micronutrients": null or [{"name": string, "amount": number | null, "unit": string, "percentRI": number | null, "percentRIBasis": "per_100g" | "per_serving" | null}]},
   "ocrConfidence": number from 0 to 1, how sure you are that you read the text correctly
 }
 Rules:
 - Copy the ingredient list in printed order. Use declaredPercent only when the pack prints a percentage next to that ingredient; otherwise null. Never estimate.
 - Copy claims word for word, including % signs. Do not add claims that are not printed.
 - Use "per_100g" as the basis for any table printed per 100 g or per 100 ml. Use "per_serving" only when the table is printed per serving or per pack.
-- percentRI holds only the printed "% RI" or "% reference intake" figures, as plain numbers. Use null for any that are not printed.
+- percentRI holds only the printed "% RI", "% reference intake" or "% RDA" figures, as plain numbers. Use null for any that are not printed.
+- percentRIBasis (for percentRI, and for each micronutrient) says which column those % figures are printed in: "per_100g" for a per 100 g or per 100 ml column, "per_serving" for a per serving or per pack column. Use null if the pack does not make it clear. Never guess.
+- transFatG and cholesterolMg are the trans fat (g) and cholesterol (mg) rows, if printed; otherwise null.
 - servingSizeG is the serving size printed on the pack ("1 pack (180 ml)" gives 180). Set servingUnit to "ml" when the printed unit is ml, otherwise "g". Use null if no serving size is printed.
 - micronutrients lists only vitamins and minerals printed in the table (for example Calcium 120 mg), on the same basis as the table. Use null if none are printed.
 - Use null for anything you cannot read clearly. Do not guess numbers.

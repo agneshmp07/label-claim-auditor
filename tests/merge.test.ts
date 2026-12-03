@@ -64,6 +64,21 @@ describe('mergePacks', () => {
     expect(() => mergePacks([ingredients, other])).toThrow(/different ingredients/);
   });
 
+  it('does not count a missing optional row (trans fat) as a disagreement', () => {
+    const withTrans = ExtractedPack.parse({ ...nutrition, nutrition: { ...nutrition.nutrition!, transFatG: null } });
+    expect(() => mergePacks([nutrition, withTrans])).not.toThrow();
+  });
+
+  it('keeps the %RDA figures with the column they were printed in', () => {
+    const ri = ExtractedPack.parse({
+      ...front,
+      nutrition: { basis: 'per_100g', servingSizeG: null, energyKcal: 60, proteinG: null, carbsG: null, sugarsG: null, addedSugarsG: null, fatG: null, satFatG: null, fibreG: null, sodiumMg: null, percentRI: { protein: 4 }, percentRIBasis: 'per_serving' },
+    });
+    const merged = mergePacks([nutrition, ri]);
+    expect(merged.nutrition?.percentRI).toEqual({ protein: 4 });
+    expect(merged.nutrition?.percentRIBasis).toBe('per_serving');
+  });
+
   it('refuses two different full nutrition tables', () => {
     const other = ExtractedPack.parse({ ...nutrition, nutrition: { ...nutrition.nutrition!, energyKcal: 90 } });
     expect(() => mergePacks([nutrition, other])).toThrow(/different nutrition table/);

@@ -24,42 +24,47 @@ rules:
 
   - id: R-UNQUALIFIED-100
     type: unqualified-hundred-percent
-    status: NEEDS_HUMAN_VERIFICATION
+    status: active
     description: >-
-      FSSAI advised businesses to stop using "100%" claims because the term is
-      not defined in the regulations. Needs a human decision on how to present
-      this: as a flag, or as a soft warning.
-    clause: null
+      FSSAI advised businesses not to use "100%" on labels: the term is not
+      defined and is likely to mislead. This is advice, not a rule with
+      conditions, so "100%" claims are shown for information and never flagged.
+    clause: "FSSAI advisory on the term 100% (press release, 30 May 2025), citing regulations 4(1) and 10(7)"
+    clauseSource: "FSSAI press release, New Delhi, 30 May 2025 (1 page). Text read from the PDF."
     clauseVerified: false
     sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/100PercentClaim_PressRelease_English.pdf
-    effectiveDate: null
-    version: 1
+    effectiveDate: "2025-05-30"
+    version: 2
 
   - id: R-RESTRICTED-DESCRIPTORS
     type: restricted-descriptor
-    status: NEEDS_HUMAN_VERIFICATION
+    status: active
     description: >-
-      Words such as natural, fresh, pure, original, traditional, authentic,
-      genuine and real are restricted on food labels except under specific
-      conditions. The conditions must be copied from the regulation before this
-      rule is enabled.
-    clause: null
+      Words restricted by regulation 9(2) and Schedule V. Flagged: "natural
+      goodness", "naturally better", "nature's way", "home-made", "home cooked";
+      "natural" or "pure" for a food of more than one ingredient; "freshly
+      packed/stored" with additives listed. Reported only: "fresh", "real",
+      "genuine", "authentic", "traditional", "original", and anything in a
+      brand name. Lists in rules/wording_claims.yaml.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 9(2) and Schedule V"
+    clauseSource: "Official compendium, version II (16.11.2021): regulation 9(2) on page 7; Schedule V on pages 21 to 23. Text read from the PDF; awaiting human review."
     clauseVerified: false
-    sourceUrl: https://fssai.gov.in/upload/media/FSSAI_News_Labels_FNB_03_12_2018.pdf
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
     effectiveDate: null
-    version: 1
-    terms: [natural, fresh, pure, original, traditional, authentic, genuine, real]
-
+    version: 2
   - id: R-NUTRIENT-CLAIM-THRESHOLDS
     type: nutrient-content-claim
     status: active
     description: >-
       Nutrient content claims ("low calorie", "low fat", "sugar free", "low
-      sodium", "high fibre"...) checked against the limits in Schedule I. The
-      limits are in rules/nutrient_claims.yaml. Protein and vitamin claims are
-      not checked: they need RDA values the compendium does not give.
+      sodium", "high fibre", "rich in calcium"...) checked against Schedule I,
+      with Schedule II wordings. Limits are in rules/nutrient_claims.yaml. Protein,
+      vitamin and mineral claims are
+      checked only from the pack's own printed %RDA. Rows that need lab figures
+      (gluten, lactose, GI, probiotics, omega-3, DHA, MUFA/PUFA) are reported,
+      or flagged only when the ingredient list rules the claim out.
     clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 5(3) and Schedule I"
-    clauseSource: "Official compendium, version II (16.11.2021): regulation 5(3) on page 4; Schedule I as substituted (operational from 26.10.2021) on pages 11 to 14. Text read from the PDF; awaiting human review."
+    clauseSource: "Official compendium, version II (16.11.2021): regulation 5(3) on page 4; Schedule I as substituted (operational from 26.10.2021) on pages 11 to 15. Text read from the PDF; awaiting human review."
     clauseVerified: false
     sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
     effectiveDate: "2021-10-26"
@@ -75,6 +80,93 @@ rules:
       naturally occurring sugars" line) is reported, never flagged.
     clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 6(1)"
     clauseSource: "Official compendium, version II (16.11.2021), regulation 6(1) on page 5. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: null
+    version: 1
+
+  - id: R-HEALTH-CLAIM-SOURCE
+    type: health-claim-source
+    status: active
+    description: >-
+      A claim about what a nutrient does ("calcium helps build strong bones")
+      needs the food to be at least a "source" of it under Schedule I. Checked
+      only from the pack's own printed %RDA; a fibre shortfall is reported, not
+      flagged.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 7(1)(b) and Schedule I"
+    clauseSource: "Official compendium, version II (16.11.2021): regulation 7(1)(b) on page 6; Schedule IV on page 21. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: null
+    version: 1
+
+  - id: R-COMPARATIVE-CLAIM
+    type: comparative-claim
+    status: active
+    description: >-
+      Comparative claims ("30% less sugar", "reduced fat"). Flagged only when
+      the claim itself states a difference below 30% for energy or a
+      macronutrient; otherwise reported, because the compared food is not on
+      the pack.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 5(4) and 5(5)"
+    clauseSource: "Official compendium, version II (16.11.2021), page 4, regulation 5(4) as substituted (operational from 26.10.2021). Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: "2021-10-26"
+    version: 1
+
+  - id: R-NO-ADDED-SALT
+    type: no-added-salt
+    status: active
+    description: >-
+      "No added salt" claims: flagged when the ingredient list names salt, an
+      ingredient containing added salt (sauces, pickles...) or one used in place
+      of salt (seaweed). Other sodium compounds are reported, not flagged.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 6(2)"
+    clauseSource: "Official compendium, version II (16.11.2021), page 5, regulation 6(2) as substituted. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: "2021-10-26"
+    version: 1
+
+  - id: R-NO-ADDED-ADDITIVES
+    type: no-added-additives
+    status: active
+    description: >-
+      "No preservatives", "no artificial colours", "no added flavours", "no
+      MSG", "no additives": flagged when the ingredient list names an additive
+      of that class. A pass only means none is listed.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 6(3)"
+    clauseSource: "Official compendium, version II (16.11.2021), pages 5 to 6, regulation 6(3) as substituted. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: "2021-10-26"
+    version: 1
+
+  - id: R-HEALTHY-DESCRIPTOR
+    type: healthy-descriptor
+    status: active
+    description: >-
+      Foods shall not be described as "healthy". "Healthy diet" wording is
+      reported (it needs an ICMR dietary-guideline statement); "healthy" in a
+      brand name is reported.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 8(3)"
+    clauseSource: "Official compendium, version II (16.11.2021), page 7, regulation 8. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: null
+    version: 1
+
+  - id: R-PROHIBITED-CLAIMS
+    type: prohibited-claims
+    status: active
+    description: >-
+      Claims about preventing, relieving, treating or curing a disease, and
+      claims that a food is recommended or approved by doctors or health
+      professionals. Schedule IV wordings and reduction-of-risk wording are not
+      treated as cure claims.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 10(1) and 10(2)"
+    clauseSource: "Official compendium, version II (16.11.2021), page 7, regulation 10. Text read from the PDF; awaiting human review."
     clauseVerified: false
     sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
     effectiveDate: null

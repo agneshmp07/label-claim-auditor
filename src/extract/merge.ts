@@ -4,10 +4,18 @@ export class MergeConflictError extends Error {}
 
 /** A table with at least this many printed values counts as a full nutrition table. */
 const FULL_TABLE_MIN_VALUES = 5;
-const NON_VALUE_KEYS = new Set(['basis', 'servingSizeG', 'servingUnit', 'percentRI', 'micronutrients']);
+const NON_VALUE_KEYS = new Set(['basis', 'servingSizeG', 'servingUnit', 'percentRI', 'percentRIBasis', 'micronutrients']);
 
-/** Printed % RI and vitamins are not part of the table that must agree between photos. */
-const withoutRI = (n: NutritionPanel): string => JSON.stringify({ ...n, percentRI: undefined, micronutrients: undefined });
+/** Printed % RI and vitamins are not part of the table that must agree between photos. Optional rows count as null when absent. */
+const withoutRI = (n: NutritionPanel): string =>
+  JSON.stringify({
+    ...n,
+    transFatG: n.transFatG ?? null,
+    cholesterolMg: n.cholesterolMg ?? null,
+    percentRI: undefined,
+    percentRIBasis: undefined,
+    micronutrients: undefined,
+  });
 
 function countNutrients(n: NutritionPanel): number {
   return Object.entries(n).filter(
@@ -42,9 +50,12 @@ export function mergePacks(packs: ExtractedPack[]): ExtractedPack {
     throw new MergeConflictError('More than one photo has a different nutrition table. Send one photo of the nutrition panel.');
   }
   const chosen = fullTables[0] ?? [...reads].sort((a, b) => countNutrients(b) - countNutrients(a))[0] ?? null;
-  const percentRI = reads.find((n) => n.percentRI)?.percentRI ?? null;
+  // The % figures and the column they belong to travel together, from the same photo.
+  const riRead = reads.find((n) => n.percentRI);
+  const percentRI = riRead?.percentRI ?? null;
+  const percentRIBasis = riRead?.percentRIBasis ?? null;
   const micronutrients = reads.map((n) => n.micronutrients ?? []).sort((a, b) => b.length - a.length)[0] ?? [];
-  const nutrition = chosen ? { ...chosen, percentRI, micronutrients } : null;
+  const nutrition = chosen ? { ...chosen, percentRI, percentRIBasis, micronutrients } : null;
 
   const claims: Claim[] = packs.flatMap((p) => p.claims);
   const ingredients: IngredientEntry[] = withIngredients[0]?.ingredients ?? [];

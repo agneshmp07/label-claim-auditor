@@ -52,7 +52,8 @@ describe('flags and not-settled claims', () => {
 
   it('still flags a clear contradiction', () => {
     expect(evaluatePack(pack('100% Atta', 72.33), rules, {})).toHaveLength(1);
-    expect(evaluateNotSettled(pack('100% Atta', 72.33), rules, {})).toHaveLength(0);
+    // Only FSSAI's "100%" advisory note remains, which is advice, not an unsettled check.
+    expect(evaluateNotSettled(pack('100% Atta', 72.33), rules, {}).filter((n) => !n.advisory)).toHaveLength(0);
   });
 
   it('carries not-settled claims into the audit report', () => {
