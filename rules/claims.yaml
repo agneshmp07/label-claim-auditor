@@ -1,0 +1,65 @@
+# Claim rules. One entry per clause. Rules are data, not code.
+# Only status: active rules run. NEEDS_HUMAN_VERIFICATION rules are disabled
+# until a person fills in the clause and thresholds from the regulation text.
+# Never invent a clause number or threshold here.
+version: 1
+rules:
+  - id: R-PCT-CLAIM-CONTRADICTION
+    type: percent-claim-contradiction
+    status: active
+    description: >-
+      A front-of-pack "N% X" claim where the ingredient list declares X at less
+      than N percent.
+    clause: "Food Safety and Standards (Advertising and Claims) Regulations, 2018, regulation 4(1)"
+    clauseSource: "Official compendium, version II (16.11.2021), page 3: claims must be not misleading. Text checked; awaiting human review. The compendium has no rule specific to percentage ingredient claims."
+    clauseVerified: false
+    sourceUrl: https://www.iflr.com/pdf/fssai-draft-article-for-approval-pdf
+    effectiveDate: null
+    version: 1
+    notes: >-
+      Arithmetic rule modelled on an FSSAI-cited case (front "100% Atta", ingredient
+      list declaring 72.33% atta). The exact clause must be filled in by a human
+      from the Advertising and Claims Regulations, 2018 before this is shown to
+      users as a legal citation.
+
+  - id: R-UNQUALIFIED-100
+    type: unqualified-hundred-percent
+    status: NEEDS_HUMAN_VERIFICATION
+    description: >-
+      FSSAI advised businesses to stop using "100%" claims because the term is
+      not defined in the regulations. Needs a human decision on how to present
+      this: as a flag, or as a soft warning.
+    clause: null
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/100PercentClaim_PressRelease_English.pdf
+    effectiveDate: null
+    version: 1
+
+  - id: R-RESTRICTED-DESCRIPTORS
+    type: restricted-descriptor
+    status: NEEDS_HUMAN_VERIFICATION
+    description: >-
+      Words such as natural, fresh, pure, original, traditional, authentic,
+      genuine and real are restricted on food labels except under specific
+      conditions. The conditions must be copied from the regulation before this
+      rule is enabled.
+    clause: null
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/media/FSSAI_News_Labels_FNB_03_12_2018.pdf
+    effectiveDate: null
+    version: 1
+    terms: [natural, fresh, pure, original, traditional, authentic, genuine, real]
+
+  - id: R-NUTRIENT-CLAIM-THRESHOLDS
+    type: nutrient-claim-threshold
+    status: NEEDS_HUMAN_VERIFICATION
+    description: >-
+      Nutrient claims such as "no added sugar", "low fat" and "high protein"
+      checked against the numeric thresholds in the regulation. Thresholds must
+      be supplied by a human.
+    clause: null
+    clauseVerified: false
+    sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
+    effectiveDate: null
+    version: 1
+    thresholds: null

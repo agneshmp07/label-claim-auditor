@@ -1,0 +1,44 @@
+# Plain definitions of what each row measures. They describe the measure only.
+# They must NOT say what a food does for anyone's body. Health content needs a
+# dietitian's review, with cited sources, and is not part of this file.
+nutrients:
+  energy:
+    label: Energy
+    unit: kcal
+    definition: The energy the food provides, as printed on the pack.
+  protein:
+    label: Protein
+    unit: g
+    definition: The amount of protein, in grams.
+  carbohydrate:
+    label: Carbohydrate
+    unit: g
+    definition: Total carbohydrate, in grams. It includes sugars.
+  sugars:
+    label: Sugars
+    unit: g
+    definition: Total sugars, in grams, including sugars that occur naturally in the food.
+  addedSugars:
+    label: Added sugars
+    unit: g
+    definition: Sugars added during processing, in grams.
+  fat:
+    label: Fat
+    unit: g
+    definition: Total fat, in grams.
+  saturates:
+    label: Saturated fat
+    unit: g
+    definition: Saturated fat, one type of fat, in grams.
+  fibre:
+    label: Fibre
+    unit: g
+    definition: Dietary fibre, in grams.
+  sodium:
+    label: Sodium
+    unit: mg
+    definition: Sodium, in milligrams.
+  salt:
+    label: Salt
+    unit: g
+    definition: Salt in grams, worked out from the sodium figure (sodium × 2.5).

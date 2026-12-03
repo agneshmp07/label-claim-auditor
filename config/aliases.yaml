@@ -1,0 +1,7 @@
+# Maps the subject of a "N% X" claim to words that may appear in the ingredient list.
+# Starter list only. A person should review and extend it for each category.
+status: NEEDS_REVIEW
+aliases:
+  atta: [atta, whole wheat flour]
+  whole wheat: [whole wheat, atta]
+  oats: [oats, oat]

@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { categoryStatus } from '../src/config';
+import { parsePercentClaim } from '../src/rules/claimParser';
+import { describeFlag, evaluatePack, loadRules, pendingRules } from '../src/rules/engine';
+import { ExtractedPack } from '../src/schema';
+
+const pack = (claim: string, ingredientName: string, declaredPercent: number | null) =>
+  ExtractedPack.parse({
+    category: 'biscuits',
+    claims: [{ text: claim, location: 'front' }],
+    ingredients: [{ name: ingredientName, declaredPercent, order: 0 }],
+    nutrition: null,
+    ocrConfidence: 0.95,
+  });
+
+describe('parsePercentClaim', () => {
+  it('parses "100% Atta"', () => {
+    expect(parsePercentClaim('100% Atta')).toEqual({ percent: 100, subject: 'atta' });
+  });
+  it('parses decimals and extra spaces', () => {
+    expect(parsePercentClaim(' 99.5 %  Whole   Wheat ')).toEqual({
+      percent: 99.5,
+      subject: 'whole wheat',
+    });
+  });
+  it('returns null for non-percentage text', () => {
+    expect(parsePercentClaim('Crunchy and tasty')).toBeNull();
+  });
+  it('returns null for out-of-range percentages', () => {
+    expect(parsePercentClaim('150% Atta')).toBeNull();
+    expect(parsePercentClaim('0% Sugar')).toBeNull();
+  });
+});
+
+describe('evaluatePack', () => {
+  it('flags a claim above the declared percentage and cites the evidence', () => {
+    const flags = evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', 72.33));
+    expect(flags).toHaveLength(1);
+    expect(flags[0]?.evidence).toContain('72.33%');
+    expect(flags[0]?.ruleId).toBe('R-PCT-CLAIM-CONTRADICTION');
+  });
+  it('does not flag when the claim matches', () => {
+    expect(evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', 100))).toHaveLength(0);
+  });
+  it('stays silent when no percentage is declared', () => {
+    expect(evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', null))).toHaveLength(0);
+  });
+  it('uses conflict wording, never an accusation', () => {
+    const [flag] = evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', 72.33));
+    const text = describeFlag(flag!).toLowerCase();
+    expect(text).toContain('conflicts with the listed ingredients');
+    expect(text).not.toMatch(/lying|lies|fraud|cheat/);
+  });
+});
+
+describe('rules and config', () => {
+  it('never runs rules that need human verification', () => {
+    const rules = loadRules();
+    const pending = pendingRules(rules);
+    expect(pending.length).toBeGreaterThan(0);
+    for (const rule of pending) expect(rule.status).toBe('NEEDS_HUMAN_VERIFICATION');
+  });
+  it('has no invented clause numbers: an unverified clause must cite the text it was checked against', () => {
+    for (const rule of loadRules()) {
+      if (!rule.clauseVerified && rule.clause !== null) {
+        expect(rule.clauseSource ?? '').toMatch(/compendium|gazette|regulation/i);
+      }
+    }
+  });
+  it('treats unknown categories as unsupported', () => {
+    expect(categoryStatus('biscuits')).toBe('demo');
+    expect(categoryStatus('protein_powders')).toBe('planned');
+    expect(categoryStatus('baby_food')).toBe('unsupported');
+  });
+});
+
+describe('schema', () => {
+  it('rejects out-of-range model output', () => {
+    expect(() =>
+      ExtractedPack.parse({
+        category: 'biscuits',
+        claims: [],
+        ingredients: [{ name: 'Atta', declaredPercent: 140, order: 0 }],
+        nutrition: null,
+        ocrConfidence: 0.9,
+      }),
+    ).toThrow();
+  });
+});

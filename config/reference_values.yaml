@@ -1,0 +1,18 @@
+# Daily reference limits for the portion feature (milestone M4).
+# NOT VERIFIED. Leave null until a person fills these in from a cited source
+# (for example ICMR-NIN or WHO guidance) and a dietitian signs them off.
+status: NEEDS_HUMAN_VERIFICATION
+dailyLimits:
+  sugarG: null
+  satFatG: null
+  sodiumMg: null
+allowance:
+  value: 0.25
+  status: ASSUMPTION
+  note: Share of a day's limit one food may use. A dietitian should set this.
+refusal:
+  kcalReconciliationTolerance: 0.15
+# Software setting, not a regulatory value. Photos read below this are sent back for a retake.
+extraction:
+  minOcrConfidence: 0.7
+  status: ASSUMPTION

@@ -1,0 +1,128 @@
+{
+  "cases": [
+    {
+      "id": "fssai-pattern-100-atta-contradiction",
+      "description": "Pattern from an FSSAI-cited case: front claim '100% Atta', ingredient list declares 72.33% atta.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "100% Atta", "location": "front" }],
+        "ingredients": [
+          { "name": "Atta (Whole Wheat Flour)", "declaredPercent": 72.33, "order": 0 },
+          { "name": "Sugar", "declaredPercent": null, "order": 1 },
+          { "name": "Edible Vegetable Oil", "declaredPercent": null, "order": 2 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [{ "ruleId": "R-PCT-CLAIM-CONTRADICTION", "claimText": "100% Atta" }]
+    },
+    {
+      "id": "honest-100-atta",
+      "description": "Claim matches the declared percentage, so no flag.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "100% Atta", "location": "front" }],
+        "ingredients": [
+          { "name": "Atta (Whole Wheat Flour)", "declaredPercent": 100, "order": 0 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "no-percent-claim",
+      "description": "Descriptive text with no percentage claim never fires a rule.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "Crunchy and tasty", "location": "front" }],
+        "ingredients": [
+          { "name": "Atta (Whole Wheat Flour)", "declaredPercent": 60, "order": 0 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "declared-percent-missing",
+      "description": "The pack declares no percentage, so the claim cannot be verified and no flag is raised.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "100% Atta", "location": "front" }],
+        "ingredients": [
+          { "name": "Atta (Whole Wheat Flour)", "declaredPercent": null, "order": 0 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "subject-not-in-ingredients",
+      "description": "Claimed subject is not found in the ingredient list, so the rule stays silent rather than guessing.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "100% Oats", "location": "front" }],
+        "ingredients": [
+          { "name": "Refined Wheat Flour", "declaredPercent": 50, "order": 0 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "dairy-100-milk-contradiction",
+      "description": "Dairy drink with front claim '100% Milk' while the list declares toned milk at 41%.",
+      "pack": {
+        "category": "dairy_drinks",
+        "claims": [{ "text": "100% Milk", "location": "front" }],
+        "ingredients": [
+          { "name": "Toned Milk", "declaredPercent": 41, "order": 0 },
+          { "name": "Milk solids", "declaredPercent": null, "order": 1 },
+          { "name": "Water", "declaredPercent": null, "order": 2 }
+        ],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": [{ "ruleId": "R-PCT-CLAIM-CONTRADICTION", "claimText": "100% Milk" }]
+    },
+    {
+      "id": "dairy-honest-100-milk",
+      "description": "Dairy drink whose declared milk is 100%, so no flag.",
+      "pack": {
+        "category": "dairy_drinks",
+        "claims": [{ "text": "100% Milk", "location": "front" }],
+        "ingredients": [{ "name": "Toned Milk", "declaredPercent": 100, "order": 0 }],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "dairy-flavour-claim-no-percent",
+      "description": "Flavour words such as 'Chocolate flavour' are not percentage claims and raise no flag.",
+      "pack": {
+        "category": "dairy_drinks",
+        "claims": [{ "text": "Chocolate flavour", "location": "front" }],
+        "ingredients": [{ "name": "Toned Milk", "declaredPercent": 41, "order": 0 }],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    },
+    {
+      "id": "rounding-margin-not-flagged",
+      "description": "Declared 99.6% against a claim of 99.62%: the rounding range reaches the claim, so no flag is raised.",
+      "pack": {
+        "category": "biscuits",
+        "claims": [{ "text": "99.62% Atta", "location": "front" }],
+        "ingredients": [{ "name": "Atta (Whole Wheat Flour)", "declaredPercent": 99.6, "order": 0 }],
+        "nutrition": null,
+        "ocrConfidence": 0.95
+      },
+      "expectedFlags": []
+    }
+  ]
+}

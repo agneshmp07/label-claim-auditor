@@ -1,0 +1,188 @@
+import { readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+import { loadReferenceValues } from '../config';
+import { ExtractedPack } from '../schema';
+
+/** Default model per provider. They read only; they never decide a flag. */
+export const ANTHROPIC_MODEL = 'claude-sonnet-5-5';
+// "-latest" alias: gemini-2.5-flash returned 404 for this key. Override with GEMINI_MODEL.
+export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? 'gemini-flash-latest';
+
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+const MEDIA_TYPES: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+
+export const EXTRACTION_PROMPT = `You read the front and back of an Indian packaged food pack from a photo.
+Your only job is to READ what is printed. Do not judge, verify or flag any claim.
+Return ONLY one JSON object, with no prose, with exactly these keys:
+{
+  "category": "biscuits" | "dairy_drinks" | "juices" | "chips" | "protein_powders" | "other",
+  "claims": [{"text": string, "location": "front" | "back" | "side" | "unknown"}],
+  "ingredients": [{"name": string, "declaredPercent": number | null, "order": integer starting at 0}],
+  "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}},
+  "ocrConfidence": number from 0 to 1, how sure you are that you read the text correctly
+}
+Rules:
+- Copy the ingredient list in printed order. Use declaredPercent only when the pack prints a percentage next to that ingredient; otherwise null. Never estimate.
+- Copy claims word for word, including % signs. Do not add claims that are not printed.
+- Use "per_100g" as the basis for any table printed per 100 g or per 100 ml. Use "per_serving" only when the table is printed per serving or per pack.
+- percentRI holds only the printed "% RI" or "% reference intake" figures, as plain numbers. Use null for any that are not printed.
+- servingSizeG is the serving size printed on the pack ("1 pack (180 ml)" gives 180). Set servingUnit to "ml" when the printed unit is ml, otherwise "g". Use null if no serving size is printed.
+- Use null for anything you cannot read clearly. Do not guess numbers.
+- If the text is blurred, cut off or unreadable, lower ocrConfidence.`;
+
+export interface ImageInput {
+  /** Base64 image bytes, no data-URL prefix. */
+  data: string;
+  mediaType: string;
+}
+
+/** Sends one image with the extraction prompt and returns the text of the model's reply. */
+export type Sender = (image: ImageInput) => Promise<string>;
+
+export type ExtractionResult =
+  | { status: 'ok'; pack: ExtractedPack }
+  | { status: 'retake'; reason: string; ocrConfidence: number };
+
+/** Validates the model's reply against the strict schema and applies the confidence gate. */
+export function parseExtraction(text: string, minConfidence: number): ExtractionResult {
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(cleaned);
+  } catch {
+    throw new Error('The model reply was not valid JSON.');
+  }
+
+  const parsed = ExtractedPack.safeParse(raw);
+  if (!parsed.success) {
+    const problems = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
+    throw new Error(`The model reply did not match the schema: ${problems.join('; ')}`);
+  }
+
+  const pack = parsed.data;
+  if (pack.ocrConfidence < minConfidence) {
+    return {
+      status: 'retake',
+      reason:
+        'The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims.',
+      ocrConfidence: pack.ocrConfidence,
+    };
+  }
+  return { status: 'ok', pack };
+}
+
+export function buildAnthropicRequest(image: ImageInput): unknown {
+  return {
+    model: ANTHROPIC_MODEL,
+    max_tokens: 2000,
+    system: EXTRACTION_PROMPT,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } },
+          { type: 'text', text: 'Read this pack and return the JSON object.' },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildGeminiRequest(image: ImageInput): unknown {
+  return {
+    systemInstruction: { parts: [{ text: EXTRACTION_PROMPT }] },
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { inline_data: { mime_type: image.mediaType, data: image.data } },
+          { text: 'Read this pack and return the JSON object.' },
+        ],
+      },
+    ],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+  };
+}
+
+/** Calls the Anthropic Messages API. Uses ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN). */
+export const anthropicSender: Sender = async (image) => {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const authToken = process.env.ANTHROPIC_AUTH_TOKEN;
+  if (!apiKey && !authToken) throw new Error('ANTHROPIC_API_KEY is not set.');
+  const base = (process.env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com').replace(/\/$/, '');
+  const headers: Record<string, string> = {
+    'content-type': 'application/json',
+    'anthropic-version': '2023-06-01',
+  };
+  if (apiKey) headers['x-api-key'] = apiKey;
+  if (authToken) headers['authorization'] = `Bearer ${authToken}`;
+
+  const res = await fetch(`${base}/v1/messages`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(buildAnthropicRequest(image)),
+  });
+  if (!res.ok) throw new Error(`The Anthropic API returned HTTP ${res.status}.`);
+  const json = (await res.json()) as { content?: Array<{ type: string; text?: string }> };
+  const text = json.content?.find((block) => block.type === 'text')?.text;
+  if (!text) throw new Error('The Anthropic API reply contained no text.');
+  return text;
+};
+
+/** Calls the Gemini generateContent API. Uses GEMINI_API_KEY. */
+export const geminiSender: Sender = async (image) => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error('GEMINI_API_KEY is not set.');
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(buildGeminiRequest(image)),
+    },
+  );
+  if (!res.ok) throw new Error(`The Gemini API returned HTTP ${res.status}.`);
+  const json = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const text = json.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
+  if (!text) throw new Error('The Gemini API reply contained no text.');
+  return text;
+};
+
+/** Gemini when GEMINI_API_KEY is set, otherwise Anthropic. */
+export function defaultSender(): Sender {
+  if (process.env.GEMINI_API_KEY) return geminiSender;
+  if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) return anthropicSender;
+  return async () => {
+    throw new Error('Reading a photo needs ANTHROPIC_API_KEY or GEMINI_API_KEY to be set.');
+  };
+}
+
+export async function extractFromImage(data: Buffer, mediaType: string, send?: Sender): Promise<ExtractionResult> {
+  if (!Object.values(MEDIA_TYPES).includes(mediaType)) {
+    throw new Error(`Unsupported image type: ${mediaType}. Use JPEG, PNG or WebP.`);
+  }
+  if (data.length === 0 || data.length > MAX_IMAGE_BYTES) {
+    throw new Error(`Image must be between 1 byte and ${MAX_IMAGE_BYTES / (1024 * 1024)} MB.`);
+  }
+  const minConfidence = loadReferenceValues().extraction.minOcrConfidence;
+  const reply = await (send ?? defaultSender())({ data: data.toString('base64'), mediaType });
+  return parseExtraction(reply, minConfidence);
+}
+
+export function extractFromFile(path: string, send?: Sender): Promise<ExtractionResult> {
+  const mediaType = MEDIA_TYPES[extname(path).toLowerCase()];
+  if (!mediaType) throw new Error(`Unsupported file type for ${path}. Use JPEG, PNG or WebP.`);
+  return extractFromImage(readFileSync(path), mediaType, send);
+}

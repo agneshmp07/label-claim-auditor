@@ -1,0 +1,24 @@
+{
+  "name": "label-claim-auditor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks front-of-pack food claims against the pack's own ingredient list and FSSAI rules.",
+  "scripts": {
+    "test": "vitest run",
+    "eval": "tsx eval/run.ts",
+    "typecheck": "tsc --noEmit",
+    "audit": "tsx src/cli.ts",
+    "serve": "tsx src/server.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.5.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

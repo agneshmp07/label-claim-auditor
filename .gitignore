@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+# Internal flag log. Never commit it: it may name brands.
+internal/

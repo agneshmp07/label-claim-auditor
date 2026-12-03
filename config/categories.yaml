@@ -1,0 +1,17 @@
+# Category rollout. One category must work well before the next is enabled.
+categories:
+  biscuits:
+    status: demo
+    notes: Primary demo category. Has a real FSSAI-cited seed case.
+  juices:
+    status: planned
+    notes: Next candidate. "100%" juice claims are checkable against declared fruit content.
+  chips:
+    status: planned
+    notes: Fewer numeric claims, so fewer deterministic checks.
+  dairy_drinks:
+    status: demo
+    notes: Added for the Nescafe Choco Mocha test. Golden cases cover milk claims only. No dairy-specific rules yet.
+  protein_powders:
+    status: planned
+    notes: May fall under separate FSSAI rules for supplements. Verify before enabling.
