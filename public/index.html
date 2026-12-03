@@ -270,7 +270,7 @@
       ocrConfidence: 0.98,
     };
 
-    let photos = []; // { file, url }
+    let photos = []; // { blob, url, name }: bytes are copied in when added, so a moved or cloud-only file can't break the check later
     let lastPack = null;
     let isSample = false;
 
@@ -289,13 +289,31 @@
     }
 
     /* ---------- Photos ---------- */
-    function addFiles(list) {
+    async function addFiles(list) {
       $('photoError').hidden = true;
-      for (const file of list) {
-        if (!file.type.startsWith('image/')) continue;
-        if (photos.length >= MAX_PHOTOS) { showPhotoError(`Up to ${MAX_PHOTOS} photos per pack.`); break; }
-        photos.push({ file, url: URL.createObjectURL(file) });
+      const problems = [];
+      for (const file of [...list]) {
+        if (photos.length >= MAX_PHOTOS) { problems.push(`Up to ${MAX_PHOTOS} photos per pack.`); break; }
+        if (file.type && !file.type.startsWith('image/')) { problems.push(`"${file.name}" is not a photo.`); continue; }
+        let blob;
+        try {
+          blob = new Blob([await file.arrayBuffer()], { type: file.type });
+        } catch {
+          problems.push(`Couldn't read "${file.name}". If it is in OneDrive or another cloud folder, download it to this device first, then add it again.`);
+          continue;
+        }
+        try {
+          (await createImageBitmap(blob)).close();
+        } catch {
+          const heic = /hei[cf]/i.test(file.type + file.name);
+          problems.push(heic
+            ? `"${file.name}" is a HEIC photo, which this browser can't open. Set your camera to "Most compatible" (JPEG) or send it as JPEG.`
+            : `"${file.name}" could not be opened as a photo. Please use a JPEG or PNG.`);
+          continue;
+        }
+        photos.push({ blob, url: URL.createObjectURL(blob), name: file.name });
       }
+      if (problems.length) showPhotoError(problems.join(' '));
       renderThumbs();
     }
     function showPhotoError(msg) { $('photoError').textContent = msg; $('photoError').hidden = false; }
@@ -312,10 +330,10 @@
     }
 
     // Shrinks phone photos in the browser so they upload fast and fit the server limit.
-    async function toUpload(file) {
+    async function toUpload(photo) {
       let bitmap;
-      try { bitmap = await createImageBitmap(file); } catch {
-        throw new Error('One photo could not be opened. Please use a JPEG or PNG photo.');
+      try { bitmap = await createImageBitmap(photo.blob); } catch {
+        throw new Error(`"${photo.name}" could not be opened. Remove it and add it again.`);
       }
       const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement('canvas');
@@ -333,7 +351,7 @@
     }
 
     const drop = $('drop');
-    $('photo').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+    $('photo').addEventListener('change', async (e) => { await addFiles(e.target.files); e.target.value = ''; });
     for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
     for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, () => drop.classList.remove('over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles(e.dataTransfer.files); });
@@ -398,7 +416,7 @@
       isSample = false;
       $('check').disabled = true;
       try {
-        const images = await Promise.all(photos.map((p) => toUpload(p.file)));
+        const images = await Promise.all(photos.map((p) => toUpload(p)));
         await run({ images, profile: loadProfile() }, true);
       } catch (err) {
         show('scan');
