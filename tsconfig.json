@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "eval", "tests"]
+  "include": ["src", "eval", "tests", "api"]
 }

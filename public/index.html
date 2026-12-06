@@ -326,6 +326,7 @@
     const $ = (id) => document.getElementById(id);
     const MAX_PHOTOS = 4;
     const MAX_EDGE = 2000; // px; keeps small print readable while staying well under the 5 MB limit
+    const MAX_UPLOAD_BYTES = 750_000; // per photo; 4 photos as base64 stay near 4 MB
     const SHOTS = ['Front of the pack', 'Ingredient list', 'Nutrition table', 'Any other side'];
     const CATEGORY_LABELS = { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice', chips: 'Chips', protein_powders: 'Protein powder', other: 'Other' };
     const LIMIT_LABELS = { sugarG: 'Sugar', satFatG: 'Saturated fat', sodiumMg: 'Sodium' };
@@ -420,12 +421,19 @@
       try { bitmap = await createImageBitmap(photo.blob); } catch {
         throw new Error(`"${photo.name}" could not be opened. Remove it and add it again.`);
       }
-      const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.88));
+      let edge = Math.min(MAX_EDGE, Math.max(bitmap.width, bitmap.height));
+      let blob;
+      // Shrink until the photo fits, so four photos stay under the host's 4.5 MB request limit.
+      for (;;) {
+        const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.88));
+        if (blob.size <= MAX_UPLOAD_BYTES || edge <= 1000) break;
+        edge = Math.round(edge * 0.85);
+      }
       const dataUrl = await new Promise((resolve, reject) => {
         const fr = new FileReader();
         fr.onload = () => resolve(String(fr.result));
@@ -598,6 +606,7 @@
         ]);
       }
       if (data.status === 'invalid') return problem('Those photos did not work together', data.reason, ['Make sure all photos are of the same pack.']);
+      if (data.status === 'limited') return problem('Photo checks are paused for now', data.reason, []);
       if (data.status !== 'done') {
         const setup = /API_KEY/.test(data.reason || '');
         return problem(

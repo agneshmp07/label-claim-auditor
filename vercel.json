@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/audit.ts": { "maxDuration": 60, "includeFiles": "{rules,config}/**" }
+  }
+}
