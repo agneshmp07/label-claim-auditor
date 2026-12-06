@@ -57,5 +57,10 @@
   "8901719112393|refused": "Correct retake: the nutrition photo is a blurred screen photo.",
   "8902041020431|refused": "Correct retake: the pack is sideways with a sticker over the text.",
   "8901928312904|refused": "Now merges: a cropped ingredient read matched by the current merge.",
-  "8901725014988|refused": "Wrong (fixed): one read split a compound ingredient, and its part (cocoa solids 1.37%) was compared with the compound (22.9%). Now merges."
+  "8901725014988|refused": "Wrong (fixed): one read split a compound ingredient, and its part (cocoa solids 1.37%) was compared with the compound (22.9%). Now merges.",
+  "8906032018513|100% ATTA": "Correct. The front prints 100% ATTA with no footnote mark; the list declares wheat flour (atta) at 58.6% (checked on the photo).",
+  "8906078262093|SNACK WELL LIVE HEALTHY": "Wrong (fixed): a lifestyle slogan about the person (\"live healthy\"), printed as a banner. Whether it presents the food as imparting health needs a person, so it is now reported, not flagged.",
+  "8906041540104|refused": "Wrong (fixed): one pack; one photo cut the left edge of the list (\"Wheat Flour\" for \"Whole Wheat Flour\"), the other the bottom. Now merges.",
+  "8906033744725|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8906043348586|refused": "Correct retake: the ingredient photo is blurred and cut off on the right."
 }

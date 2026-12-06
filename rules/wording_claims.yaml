@@ -75,6 +75,9 @@ healthy:
   dietPattern: '\b(part\s+of\s+(a\s+)?)?healthy[\s-](diet|lifestyle|eating|living|habits?|breakfast|meal)\b'
   # "healthy" about a body function is a health claim (regulation 7, Schedule IV item 7 "Zinc supports a
   # healthy immune system"), not a description of the food.
+  # "healthy" about the person, not the food ("snack well, live healthy" on a real pack). Whether such a slogan
+  # presents the food as imparting health (regulation 8(3)) needs a person, so it is reported, never flagged.
+  lifestylePattern: '\b(live|living|stay|staying|be|keep|feel|eat|eating)\s+healthy\b'
   bodyPattern: '\bhealthy[\s-](immune|heart|bones?|skin|hair|gut|digestion|digestive|growth|development|brain|eyes?|vision|teeth|muscles?|blood|nerves?|nervous)'
 
 # Regulation 9(2) and Schedule V.

@@ -121,6 +121,20 @@ describe('mergePacks', () => {
     expect(() => mergePacks([full, ing([['Milk choco covering', 30], ['Sugar', null], ['Liquid glucose', null]])])).toThrow(/different ingredients/);
   });
 
+  it('accepts a longest read whose left edge cut the start of names (a real pack)', () => {
+    const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
+    const leftCut = ing(['Wheat Flour (Atta)', 'Sugar', 'Ragi Flour', 'Sugar syrup', 'Cocoa Powder', 'Milk Powder', 'Common Salt', 'Sodium Bicarbonate']);
+    const bottomCut = ing(['Whole Wheat Flour (Atta)', 'Sugar', 'Ragi Flour', 'Invert Sugar syrup', 'Cocoa Powder', 'Milk Powder', 'Salt']);
+    expect(mergePacks([leftCut, bottomCut]).ingredients).toHaveLength(8);
+  });
+
+  it('refuses two recipes even when compounds end with the same item (a real pack)', () => {
+    const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
+    const old = ing(['Greek Yogurt (Toned Milk, Milk Solids, Permitted Lactic Acid Cultures)', 'Blueberry Pulp (Sugar, Blueberry, Natural Color (INS 163 (ii)), Lemon Juice Concentrate)']);
+    const recent = ing(['Greek Yogurt', 'Toned Milk', 'Milk Solids', 'Permitted Lactic Acid Cultures', 'Sugar', 'Blueberry', 'Natural Colour (Grape Skin Extract)', 'Lemon Juice Concentrate']);
+    expect(() => mergePacks([old, recent])).toThrow(/different ingredients/);
+  });
+
   it('accepts a list cut off at the edge of another photo', () => {
     // A real pack: the nutrition photo caught "Refined W", "Chocochips", "Milk Solids", "Iodised Salt" of the full list.
     const full = ExtractedPack.parse({ ...ingredients, ingredients: ['Refined Wheat Flour (Maida)', 'Choco Chips {Chocochips [Sweetener]}', 'Oats', 'Milk Solids', 'Iodised Salt'].map((name, order) => ({ name, declaredPercent: null, order })) });

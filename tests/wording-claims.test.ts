@@ -74,6 +74,11 @@ describe('"healthy" (regulation 8)', () => {
   it('flags a food described as healthy', () => {
     expect(by('R-HEALTHY-DESCRIPTOR', pack(['Healthy snack'], BISCUIT)).flags).toEqual(['Healthy snack']);
   });
+  it('reports, not flags, a slogan about the person ("SNACK WELL LIVE HEALTHY" on a real pack)', () => {
+    const r = by('R-HEALTHY-DESCRIPTOR', pack(['SNACK WELL LIVE HEALTHY'], BISCUIT));
+    expect(r.flags).toEqual([]);
+    expect(r.notSettled).toEqual(['SNACK WELL LIVE HEALTHY']);
+  });
   it('reports "part of a healthy diet" and leaves "healthy immune system" to the health-claim check', () => {
     expect(by('R-HEALTHY-DESCRIPTOR', pack(['Part of a healthy diet'], BISCUIT)).notSettled).toEqual(['Part of a healthy diet']);
     const r = by('R-HEALTHY-DESCRIPTOR', pack(['Zinc supports a healthy immune system'], BISCUIT));

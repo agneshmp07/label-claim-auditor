@@ -67,7 +67,12 @@ function mergeIngredients(lists: IngredientEntry[][]): IngredientEntry[] {
     if (key.length < 4) return names.find((n) => n.key === key);
     const words = nameWords(name);
     return names.find((n) => n.key === key) ?? names.find((n) => n.key.startsWith(key)) ?? names.find((n) => n.key.includes(key))
-      ?? (words.length >= 2 ? names.find((n) => wordsInOrder(words, n.words)) : undefined);
+      ?? (words.length >= 2 ? names.find((n) => wordsInOrder(words, n.words)) : undefined)
+      // The longest list can itself be the cropped one: its left edge cut "Whole Wheat Flour" to "Wheat Flour" (a real pack).
+      // Only a cut at the start of the name: matching any part of it let a sub-item match a whole compound
+      // and merged two different recipes (tested on the real refusals).
+      // A cut loses a word or two, never a whole compound before its last item.
+      ?? names.find((n) => n.key.length >= 8 && key.length - n.key.length <= 15 && key.endsWith(n.key));
   };
   for (const other of sorted.slice(1)) {
     const matched = other.filter((i) => find(i.name));
