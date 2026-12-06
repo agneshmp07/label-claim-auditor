@@ -206,6 +206,11 @@ describe('no added sugar (regulation 6(1))', () => {
   it('does not treat a flavouring named after honey as honey', () => {
     expect(result(pack(['No Added Sugar'], null, { ingredients: ['Oats', 'Nature identical honey flavour'] })).flags).toEqual([]);
   });
+  it('reads "Contains naturally occurring sugars" at the end of the ingredients as the 6(1)(b) statement, not a sugar', () => {
+    const r = result(pack(['No Added Sugar'], { sugarsG: 4 }, { ingredients: ['Milk', 'Water', 'CONTAINS NATURALLY OCCURRING SUGARS'] }));
+    expect(r.flags).toEqual([]);
+    expect(r.notSettled).toEqual([]);
+  });
   it('recognises jaggery and other Indian names for sugar', () => {
     expect(result(pack(['No Added Sugar'], null, { ingredients: ['Wheat flour', 'Jaggery'] })).flags).toEqual(['No Added Sugar']);
   });

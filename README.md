@@ -64,9 +64,16 @@ rules/wording_claims.yaml  word lists for regulations 6(2), 6(3), 8, 9 and 10
 config/                    categories, aliases, reference values (unverified)
 eval/golden/               golden rule cases
 eval/run.ts                eval runner
+eval/real/                 real packs from Open Food Facts: fetch-off.ts, audit-off.ts, report.md
 tests/                     Vitest unit tests
 RISKS.md                   everything uncertain or assumed
 ```
+
+## Real-pack check
+
+`npm run real:fetch` downloads Indian biscuits, milk drinks and juices from [Open Food Facts](https://world.openfoodfacts.org) and keeps the ones tagged with a claim we check; `npm run real:audit` runs the audit on them and writes `eval/real/report.md` for a person to review. Open Food Facts data is typed in by volunteers, so a flag there is a lead to check against the pack photo, not a finding.
+
+Product data © Open Food Facts contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) (`eval/real/off-packs.json`).
 
 ## Categories
 Biscuits, dairy drinks and juices are enabled. Chips and protein powders are planned and listed in `config/categories.yaml`. Only categories with status `demo` are audited. Enable one at a time, only after its golden cases pass.
@@ -80,7 +87,7 @@ Biscuits, dairy drinks and juices are enabled. Chips and protein powders are pla
 - [x] M5 Mobile web page: photo capture, result card with three tabs, retake flow, example pack
 - [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
-- [~] M8 Hardening: 144 unit tests and 39 golden cases pass with no false flags; the Vitest run itself is blocked on this machine (see RISKS.md)
+- [~] M8 Hardening: 148 unit tests and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); the Vitest run itself is blocked on this machine (see RISKS.md)
 
 ## Disclaimer
 Gives information to help shoppers read labels. It is not medical or dietary advice, and a flag is not a legal finding.

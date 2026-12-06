@@ -1190,6 +1190,144 @@
         "ocrConfidence": 0.95
       },
       "expectedFlags": []
+    },
+    {
+      "id": "real-off-jaggery-cookies",
+      "description": "Real pack (Open Food Facts 8939111450584): 'No added sugar' with jaggery powder listed. Jaggery is a sugar under 6(1): flagged.",
+      "pack": {
+        "productName": null,
+        "category": "biscuits",
+        "claims": [
+          {
+            "text": "No added sugar",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Jowar Millet, Wheat, Rice",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "Natural Jaggery Powder",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "Natural Butter",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "Milk",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "Cardamom",
+            "declaredPercent": null,
+            "order": 4
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": 28,
+          "servingUnit": "g",
+          "energyKcal": 519.643,
+          "proteinG": 6.429,
+          "carbsG": 66.429,
+          "sugarsG": 23.929,
+          "addedSugarsG": 0,
+          "fatG": 25.357,
+          "satFatG": 17.5,
+          "fibreG": 0,
+          "sodiumMg": 360.714,
+          "transFatG": 0,
+          "cholesterolMg": 0
+        },
+        "ocrConfidence": 1
+      },
+      "expectedFlags": [
+        {
+          "ruleId": "R-NO-ADDED-SUGAR",
+          "claimText": "No added sugar"
+        }
+      ]
+    },
+    {
+      "id": "real-off-lassi-naturally-occurring",
+      "description": "Real pack (Open Food Facts 8901262153607): 'No added sugar' with the line 'Contains naturally occurring sugars' typed into the ingredients. That line is the 6(1)(b) statement, not a sugar: not flagged.",
+      "pack": {
+        "productName": null,
+        "category": "dairy_drinks",
+        "claims": [
+          {
+            "text": "No added sugar",
+            "location": "front"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": "Milk",
+            "declaredPercent": null,
+            "order": 0
+          },
+          {
+            "name": "water",
+            "declaredPercent": null,
+            "order": 1
+          },
+          {
+            "name": "sweetener (965, 960)",
+            "declaredPercent": null,
+            "order": 2
+          },
+          {
+            "name": "stabilizers (440, 418, 331 (iii))",
+            "declaredPercent": null,
+            "order": 3
+          },
+          {
+            "name": "acidity regulator (330)",
+            "declaredPercent": null,
+            "order": 4
+          },
+          {
+            "name": "enzyme (beta galactosidase)",
+            "declaredPercent": null,
+            "order": 5
+          },
+          {
+            "name": "active culture",
+            "declaredPercent": null,
+            "order": 6
+          },
+          {
+            "name": "CONTAINS NATURALLY OCCURRING SUGARS",
+            "declaredPercent": null,
+            "order": 7
+          }
+        ],
+        "nutrition": {
+          "basis": "per_100g",
+          "servingSizeG": 200,
+          "servingUnit": "ml",
+          "energyKcal": 62,
+          "proteinG": 7.5,
+          "carbsG": 6,
+          "sugarsG": 1.6,
+          "addedSugarsG": 0,
+          "fatG": 0.85,
+          "satFatG": 0.5,
+          "fibreG": null,
+          "sodiumMg": 32,
+          "transFatG": null,
+          "cholesterolMg": null
+        },
+        "ocrConfidence": 1
+      },
+      "expectedFlags": []
     }
   ]
 }

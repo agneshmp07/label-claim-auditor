@@ -486,6 +486,8 @@ export function noAddedSugarResults(pack: ExtractedPack, rule: Rule, cfg = loadN
   const def = cfg.noAddedSugar;
   const per = isLiquid(pack) ? '100 ml' : '100 g';
   const notSugar = re(def.notSugar);
+  // The 6(1)(b) statement is sometimes printed at the end of the ingredient list. It is the statement, not a sugar.
+  const statement = re(def.naturalSugarsStatement);
 
   for (const claim of pack.claims) {
     if (!matchesAny(def.patterns, claim.text)) continue;
@@ -493,7 +495,7 @@ export function noAddedSugarResults(pack: ExtractedPack, rule: Rule, cfg = loadN
     let against: NonNullable<Flag['against']> = 'ingredients';
 
     // Sugar alcohols, "sugar-free" ingredients and flavourings named after a sugar are not added sugars.
-    const sugars = namesWith(pack, def.sugarIngredients).filter((i) => !notSugar.test(i.name));
+    const sugars = namesWith(pack, def.sugarIngredients).filter((i) => !notSugar.test(i.name) && !statement.test(i.name));
     if (sugars.length) reasons.push(`the ingredient list includes ${list(sugars.map((i) => i.name))}`);
     const containing = namesWith(pack, def.sugarContainingIngredients).filter((i) => !sugars.includes(i));
     if (containing.length) reasons.push(`the ingredient list includes ${list(containing.map((i) => i.name))}, which contain sugars`);
@@ -530,7 +532,7 @@ export function noAddedSugarResults(pack: ExtractedPack, rule: Rule, cfg = loadN
 
     // 6(1)(b): naturally present sugars need a statement on the label.
     const total = reading(pack, 'sugarsG');
-    const stated = pack.claims.some((x) => re(def.naturalSugarsStatement).test(x.text));
+    const stated = pack.claims.some((x) => statement.test(x.text)) || pack.ingredients.some((i) => statement.test(i.name));
     if (total.ok && total.value - total.margin > 0 && !stated) {
       c.unsettled(claim.text, `"${claim.text}": the table shows ${fmt(total.value)} g of sugars per ${per}. When sugars occur naturally, regulation 6(1)(b) requires the label to say "CONTAINS NATURALLY OCCURRING SUGARS". We did not find that line in the photos, so check the pack.`);
     }

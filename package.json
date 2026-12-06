@@ -9,7 +9,9 @@
     "eval": "tsx eval/run.ts",
     "typecheck": "tsc --noEmit",
     "audit": "tsx src/cli.ts",
-    "serve": "tsx src/server.ts"
+    "serve": "tsx src/server.ts",
+    "real:fetch": "tsx eval/real/fetch-off.ts",
+    "real:audit": "tsx eval/real/audit-off.ts"
   },
   "dependencies": {
     "yaml": "^2.5.0",
