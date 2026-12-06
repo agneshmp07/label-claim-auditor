@@ -71,5 +71,10 @@
   "8901063138162|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
   "0846203003284|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
   "8901063017627|refused": "Correct: the front energy icon (2023) and the table (2024) are different editions (60 kcal per 12 g against 525 kcal per 100 g).",
-  "8901063093355|refused": "Correct: the two tables were photographed six years apart and differ (carbohydrate 67.7 g against 65 g)."
+  "8901063093355|refused": "Correct: the two tables were photographed six years apart and differ (carbohydrate 67.7 g against 65 g).",
+  "8901063029217|refused": "Correct retake: the front is soft, and the small print down the side is unreadable.",
+  "8901719127106|SUGAR FREE": "Wrong (fixed): SUGAR FREE is printed on a picture of another product in a \"try our range\" panel on the back. The reading instructions now skip claims on pictured packs; a live re-read of this photo no longer returns it.",
+  "8901719116063|refused": "Correct retake: the whole pack is photographed from far away; the small print cannot be read.",
+  "8901719124365|refused": "Correct retake: the ingredient photo is unreadable.",
+  "8901719124419|refused": "Correct retake: the left edge of the list is cut off and there is glare across it."
 }

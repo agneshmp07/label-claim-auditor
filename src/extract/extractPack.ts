@@ -32,6 +32,7 @@ Return ONLY one JSON object, with no prose, with exactly these keys:
 Rules:
 - Copy the ingredient list in printed order. Use declaredPercent only when the pack prints a percentage next to that ingredient; otherwise null. Never estimate.
 - Copy claims word for word, including % signs and footnote marks such as *, # or ^. Copy any footnote the mark points to as its own claim. Do not add claims that are not printed.
+- Copy claims only about this product. Skip anything printed on pictures of other packs (a "try our range" panel showing other products of the brand): those claims belong to the other products.
 - Use "per_100g" as the basis for any table printed per 100 g or per 100 ml. Use "per_serving" only when the table is printed per serving or per pack.
 - percentRI holds only the printed "% RI", "% reference intake" or "% RDA" figures, as plain numbers. Use null for any that are not printed.
 - percentRIBasis (for percentRI, and for each micronutrient) says which column those % figures are printed in: "per_100g" for a per 100 g or per 100 ml column, "per_serving" for a per serving or per pack column. Use null if the pack does not make it clear. Never guess.
