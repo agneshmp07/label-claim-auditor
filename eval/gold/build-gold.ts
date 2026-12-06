@@ -8,11 +8,11 @@
 // Only trusted examples go into train.jsonl / test.jsonl. Output is in eval/gold/out/ (git-ignored: it names brands).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { EXTRACTION_PROMPT, GEMINI_MODEL } from '../../src/extract/extractPack';
 import { fileURLToPath } from 'node:url';
 import { toPer100g } from '../../src/nutrition/normalise';
 import { ExtractedPack } from '../../src/schema';
 import { toPack } from '../real/audit-off';
+import { cachedRead } from '../real/read-cache';
 
 const REAL = new URL('../real/', import.meta.url);
 const OUT = new URL('./out/', import.meta.url);
@@ -40,7 +40,7 @@ const cache = JSON.parse(readFileSync(new URL('photo-cache.json', REAL), 'utf8')
 const correctionsFile = new URL('./corrections.json', import.meta.url);
 const corrections: Record<string, Partial<ExtractedPack>> = existsSync(correctionsFile) ? JSON.parse(readFileSync(correctionsFile, 'utf8')) : {};
 
-type Example = { id: string; code: string; role: string; image: string; status: 'agreed' | 'person-checked' | 'needs-person'; why: string; answer: unknown };
+type Example = { id: string; code: string; role: string; image: string; prompt: string; status: 'agreed' | 'person-checked' | 'needs-person'; why: string; answer: unknown };
 const examples: Example[] = [];
 
 for (const r of Object.values(results)) {
@@ -51,15 +51,17 @@ for (const r of Object.values(results)) {
     const image = new URL(`photos/${r.code}/${role}.jpg`, REAL);
     if (!existsSync(image)) continue;
     const b64 = readFileSync(image).toString('base64');
-    const raw = cache[createHash('sha256').update(EXTRACTION_PROMPT).update(GEMINI_MODEL).update(b64).digest('hex')];
-    if (!raw) continue;
+    // The prompt that produced this read goes with it, so a training pair never mixes prompts.
+    const hit = cachedRead(cache, b64);
+    if (!hit) continue;
+    const { raw, prompt } = hit;
     const parsed = ExtractedPack.safeParse(JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')));
     if (!parsed.success) continue;
     const id = `${r.code}/${role}`;
     const read = parsed.data;
 
     if (corrections[id]) {
-      examples.push({ id, code: r.code, role, image: fileURLToPath(image), status: 'person-checked', why: 'corrected by a person', answer: { ...read, ...corrections[id] } });
+      examples.push({ id, code: r.code, role, image: fileURLToPath(image), prompt, status: 'person-checked', why: 'corrected by a person', answer: { ...read, ...corrections[id] } });
       continue;
     }
     const checks: string[] = [];
@@ -77,19 +79,19 @@ for (const r of Object.values(results)) {
     }
     if (!read.nutrition && !read.ingredients.length) { ok = false; checks.push('claims only: nothing typed to check against'); }
     if (read.claims.length && ok) checks.push('claims not checked');
-    examples.push({ id, code: r.code, role, image: fileURLToPath(image), status: ok ? 'agreed' : 'needs-person', why: checks.join('; '), answer: read });
+    examples.push({ id, code: r.code, role, image: fileURLToPath(image), prompt, status: ok ? 'agreed' : 'needs-person', why: checks.join('; '), answer: read });
   }
 }
 
 // Split by product, so photos of one pack never sit on both sides. About 1 product in 5 is held out for testing.
 const isTest = (code: string) => createHash('sha256').update(code).digest()[0]! % 5 === 0;
 const trusted = examples.filter((e) => e.status !== 'needs-person');
-const line = (e: Example) => JSON.stringify({ id: e.id, image: e.image, prompt: EXTRACTION_PROMPT, answer: JSON.stringify(e.answer) });
+const line = (e: Example) => JSON.stringify({ id: e.id, image: e.image, prompt: e.prompt, answer: JSON.stringify(e.answer) });
 // Vertex AI Gemini tuning format. Upload the photos to a bucket and replace gs://YOUR_BUCKET.
 const vertex = (e: Example) =>
   JSON.stringify({
     contents: [
-      { role: 'user', parts: [{ fileData: { mimeType: 'image/jpeg', fileUri: `gs://YOUR_BUCKET/${e.id}.jpg` } }, { text: EXTRACTION_PROMPT }] },
+      { role: 'user', parts: [{ fileData: { mimeType: 'image/jpeg', fileUri: `gs://YOUR_BUCKET/${e.id}.jpg` } }, { text: e.prompt }] },
       { role: 'model', parts: [{ text: JSON.stringify(e.answer) }] },
     ],
   });

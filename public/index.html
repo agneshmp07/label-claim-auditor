@@ -145,6 +145,7 @@
     ul.facts .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: #fff; margin-top: 1px; }
     ul.facts.good .ic { background: var(--good); }
     ul.facts.bad .ic { background: var(--warn); }
+    ul.facts.info .ic { background: var(--muted, #6b7280); }
     table { width: 100%; border-collapse: collapse; font-size: .92rem; }
     th, td { text-align: right; padding: 10px 3px; border-bottom: 1px solid var(--line); white-space: nowrap; }
     tbody tr:last-child td { border-bottom: 0; }
@@ -723,8 +724,7 @@
       panel.replaceChildren();
       if (!r.nutritionView) {
         panel.append(el('div', { className: 'card' }, el('h2', { text: 'No nutrition table read' }),
-          el('p', { className: 'muted', text: r.nutrition.note || 'Add a clear photo of the nutrition table to see Food Facts.' })));
-        return;
+          el('p', { className: 'muted', text: r.nutrition.note || 'Add a clear photo of the nutrition table to see how much sugar, fat and salt it has.' })));
       }
       const drink = r.nutrition.serving?.unit === 'ml' || r.category === 'dairy_drinks';
       const per = drink ? '100 ml' : '100 g';
@@ -740,6 +740,14 @@
         }
         panel.append(card);
       }
+
+      if (r.facts && r.facts.additives.length) {
+        panel.append(el('div', { className: 'card' },
+          el('h3', { text: "What's added to it" }),
+          el('p', { className: 'small muted', text: 'Additives as printed on the pack, and what each kind does.' }),
+          factList(r.facts.additives.map((a) => ({ title: a.printed, text: a.meaning })), 'info', 'i')));
+      }
+      if (!r.nutritionView) return;
 
       for (const issue of r.nutrition.issues) panel.append(el('div', { className: 'alert warn small', text: `The label's numbers don't add up: ${issue}` }));
 

@@ -117,7 +117,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     notSettled,
     passed,
     nutritionView: per100g === null ? null : buildNutritionView(per100g, servingG, pack.nutrition?.percentRI),
-    facts: per100g === null ? null : buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: micros }),
+    facts: buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: micros }),
     micronutrients: pack.nutrition && micros.length > 0 ? { basis: pack.nutrition.basis, items: micros } : null,
     nutrition: {
       per100g,

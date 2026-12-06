@@ -34,5 +34,21 @@
   "8906032019671|RICH IN DIETARY FIBER & *EASY TO DIGEST": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo.",
   "8906032019671|*Due to high fibre content [brand] Nariyal Biscuits are easy to digest.": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo.",
   "8904287005401|refused": "Correct retake: the ingredients photo is blurred and unreadable.",
-  "8908013328192|refused": "Correct retake: the nutrition photo cuts off the row labels, on a three-flavour table."
+  "8908013328192|refused": "Correct retake: the nutrition photo cuts off the row labels, on a three-flavour table.",
+  "8909081004117|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8901030915734|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8901058010510|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8901063001022|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8901063029262|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8901063092730|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8992760221028|refused": "Correct: photos uploaded years apart show different editions of the ingredient list.",
+  "8901063021037|refused": "Correct: the nutrition photo, uploaded a year later, shows a different edition of the ingredient list.",
+  "8901063093621|refused": "Correct: two photos show different ingredient lists (cashew 1.4% vs 4.5%), so two variants or editions.",
+  "0001241000224|refused": "Correct: a casein-based powder, not a biscuit; the photos are read as two categories.",
+  "8901063017481|refused": "Correct (safe): read right, but the pack disagrees with itself: front icon 63 kcal per 12 g, table 502 kcal per 100 g (60 kcal per 12 g).",
+  "8901063032927|refused": "Correct (safe): the nutrition photo shows a sideways-cropped strip of the ingredient list, read as fragments.",
+  "9556439887138|refused": "Correct retake: the nutrition photo is blurred.",
+  "4901464033817|refused": "Correct retake: the table is tiny and at an angle.",
+  "7622202236938|refused": "Correct retake: the front is photographed sideways and small.",
+  "8901063035263|refused": "Correct retake: the pack is crumpled and the bottom text is cut off."
 }

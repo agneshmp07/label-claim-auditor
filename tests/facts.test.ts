@@ -46,3 +46,51 @@ describe('buildFoodFacts', () => {
     expect(buildFoodFacts(per100({ energyKcal: 500, proteinG: 5 }), { isDrink: false, ingredients: [] }).benefits).toEqual([]);
   });
 });
+
+describe('what the ingredient list says (works without a nutrition table)', () => {
+  const ing = (...names: string[]) => names.map((name, order) => ({ name, declaredPercent: null, order }));
+
+  it('warns about hydrogenated fat, including the misprint "hydrogented", and adds the printed trans fat', () => {
+    const facts = buildFoodFacts(per100({ transFatG: 0.1 }), { isDrink: false, ingredients: ing('Wheat flour', 'EDIBLE VEGETABLE FAT (HYDROGENTED COCONUT OIL, INS 322)') });
+    const hydro = facts.cons.find((c) => c.title === 'Contains hydrogenated fat');
+    expect(hydro?.text).toContain('HYDROGENTED COCONUT OIL');
+    expect(hydro?.text).toContain('0.1 g of trans fat per 100 g');
+  });
+
+  it('does not take "non-hydrogenated" or "no added colour" as the thing itself', () => {
+    const facts = buildFoodFacts(null, { isDrink: false, ingredients: ing('Non-hydrogenated palm oil', 'No added colour', 'Emulsifier (322)') });
+    expect(titles(facts.cons)).toEqual([]);
+    expect(facts.additives.map((a) => a.printed)).toEqual(['Emulsifier (322)']);
+  });
+
+  it('calls a food ultra-processed only with two or more NOVA markers, and names them', () => {
+    const one = buildFoodFacts(null, { isDrink: false, ingredients: ing('Wheat flour', 'Emulsifier (471)') });
+    expect(titles(one.cons)).not.toContain('Shows signs of ultra-processing');
+    const two = buildFoodFacts(null, { isDrink: false, ingredients: ing('Wheat flour', 'Emulsifier (471)', 'Artificial flavouring substances (vanilla)') });
+    expect(two.cons.find((c) => c.title === 'Shows signs of ultra-processing')?.text).toContain('flavourings, emulsifiers');
+  });
+
+  it('explains each additive by what its class does, flavour enhancer before flavour', () => {
+    const facts = buildFoodFacts(null, { isDrink: false, ingredients: ing('Raising agents [500(ii)]', 'Flavour enhancer (627)', 'Flour treatment agent (223)', 'Polyols [965]') });
+    expect(facts.additives.map((a) => a.meaning)).toEqual([
+      'Makes the dough rise, like baking soda.',
+      'Makes it taste stronger (for example MSG).',
+      'Helps the dough handle and bake.',
+      'Sugar alcohols. Sweet with fewer calories; eating a lot can upset the stomach.',
+    ]);
+  });
+
+  it('names only the matching part of a long compound ingredient', () => {
+    const facts = buildFoodFacts(null, {
+      isDrink: false,
+      ingredients: ing('Dark chocolate chips [Sugar, Hydrogenated vegetable oil (Vanaspati), Cocoa solids, Emulsifier (322), Nature identical flavouring substances]'),
+    });
+    expect(facts.cons.find((c) => c.title === 'Has added sugar')?.text).toBe('The ingredient list includes Sugar.');
+    expect(facts.cons.find((c) => c.title === 'Contains hydrogenated fat')?.text).toContain('includes Hydrogenated vegetable oil (Vanaspati).');
+  });
+
+  it('gives no number-based facts without a table', () => {
+    const facts = buildFoodFacts(null, { isDrink: false, ingredients: ing('Wheat flour') });
+    expect(facts).toEqual({ benefits: [], cons: [], additives: [] });
+  });
+});

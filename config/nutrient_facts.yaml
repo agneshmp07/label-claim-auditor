@@ -43,3 +43,59 @@ micronutrients:
     potassium: Potassium contributes to the maintenance of normal blood pressure.
     folic acid: Folate contributes to normal blood formation.
     folate: Folate contributes to normal blood formation.
+
+# Ingredient-level facts. Shown from the ingredient list alone, so they work even when no nutrition table was read.
+# Wording NOT dietitian-reviewed (see status above).
+hydrogenatedFat:
+  # "non-hydrogenated" is excluded in code.
+  # 'hydrogena?t' also catches the misprint "hydrogented" seen on a real pack.
+  pattern: '\bhydrogena?t|\bvanaspati\b'
+  title: Contains hydrogenated fat
+  text: Partly hydrogenated fat is the main source of industrial trans fat, which raises the risk of heart disease (WHO). The label does not say whether this fat is partly or fully hydrogenated.
+  source: https://www.who.int/news-room/fact-sheets/detail/trans-fat
+
+ultraProcessed:
+  # Marker ingredients of NOVA group 4 (Monteiro et al., "Ultra-processed foods: what they are and how to identify them",
+  # Public Health Nutrition 2019). Each is matched in the ingredient list.
+  markers:
+    flavourings: '\bflavou?r(s|ing|ings)?\b'
+    colours: '\bcolou?rs?\b|\b(102|110|122|124|129|133|150[a-d]?)\b'
+    emulsifiers: '\bemulsif'
+    maltodextrin: '\bmaltodextrin'
+    glucose syrup: '\b(liquid\s+)?glucose(\s+syrup)?\b'
+    invert sugar: '\binvert(ed)?\s+(sugar|syrup)'
+    hydrogenated fat: '\bhydrogena?t|\bvanaspati\b'
+    sweeteners: '\b(sucralose|aspartame|acesulfame|saccharin|steviol|950|951|954|955|960)\b'
+    flavour enhancers: '\bflavou?r\s+enhancers?\b|\b(621|627|631|635)\b'
+  # At least this many different markers before the food is called ultra-processed.
+  minMarkers: 2
+  title: Shows signs of ultra-processing
+  text: Ingredients like these mark a food as ultra-processed (NOVA group 4). Large studies link diets high in ultra-processed food with poorer health, including heart disease and type 2 diabetes.
+  source: https://www.bmj.com/content/384/bmj-2023-077310
+
+# What each additive class printed on the pack does, in plain words. Matched against the ingredient name.
+additiveClasses:
+  emulsifier: Keeps oil and water mixed.
+  stabili[sz]er: Keeps the texture even.
+  thickener: Thickens it.
+  raising agent: Makes the dough rise, like baking soda.
+  leavening: Makes the dough rise, like baking soda.
+  acidity regulator: Controls how sour it is.
+  acidulant: Adds sourness.
+  colou?r: Adds colour only. No nutrition.
+  flavou?r(?!\s+enhancer): Adds taste or smell. "Artificial" and "nature identical" mean made in a lab.
+  flavou?r enhancer: Makes it taste stronger (for example MSG).
+  preservative: Slows spoiling.
+  antioxidant: Stops fats going stale.
+  sweetener: Tastes sweet without the calories of sugar.
+  humectant: Keeps it moist.
+  improver: Helps the dough handle and bake.
+  flour treatment agent: Helps the dough handle and bake.
+  gelling agent: Sets it like a jelly.
+  rising agent: Makes the dough rise, like baking soda.
+  baking (powder|soda): Makes the dough rise.
+  polyols?: Sugar alcohols. Sweet with fewer calories; eating a lot can upset the stomach.
+  (maltitol|sorbitol|xylitol|erythritol|isomalt): A sugar alcohol. Sweet with fewer calories; eating a lot can upset the stomach.
+  dough conditioner: Helps the dough handle and bake.
+  anti-?caking agent: Stops powder clumping.
+  glazing agent: Gives a shiny coating.
