@@ -74,9 +74,15 @@ function mergeIngredients(lists: IngredientEntry[][]): IngredientEntry[] {
       // A cut loses a word or two, never a whole compound before its last item.
       ?? names.find((n) => n.key.length >= 8 && key.length - n.key.length <= 15 && key.endsWith(n.key));
   };
+  // A crop through the middle of the lines reads pieces that run across two entries ("202), ANTIOXIDANTS", a real pack).
+  // An unbalanced bracket marks such a piece; it is the same list when its text runs on in the full list.
+  const joined = longest.map((i) => normName(i.name)).join('');
+  const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
+  const spansEntries = (name: string) =>
+    count(name, /[([{]/g) !== count(name, /[)\]}]/g) && normName(name).length >= 8 && joined.includes(normName(name));
   for (const other of sorted.slice(1)) {
-    const matched = other.filter((i) => find(i.name));
-    const samePercents = matched.every((i) => {
+    const matched = other.filter((i) => find(i.name) || spansEntries(i.name));
+    const samePercents = other.filter((i) => find(i.name)).every((i) => {
       const hit = find(i.name)!;
       // A part found inside a compound ("Cocoa solids 1.37%" inside "Choco covering {...} 22.9%") has its own percentage.
       if (!hit.key.startsWith(normName(i.name))) return true;

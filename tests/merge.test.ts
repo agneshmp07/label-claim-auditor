@@ -128,6 +128,15 @@ describe('mergePacks', () => {
     expect(mergePacks([leftCut, bottomCut]).ingredients).toHaveLength(8);
   });
 
+  it('accepts a read cropped through the middle of the lines, whose pieces run across two entries (a real pack)', () => {
+    const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
+    const full = ing(['Refined Wheat Flour (Maida)', 'Sugar', 'Preservative (INS 202)', 'Antioxidants (INS 320 and INS 330)', 'Sesame Oil and Vitamin A', 'Milk Solids', 'Iodised Salt']);
+    const cut = ing(['REFINED', 'SUGAR', '202), ANTIOXIDANTS', 'VITAMIN A}, MILK S', 'IODISED SALT']);
+    expect(mergePacks([cut, full]).ingredients).toHaveLength(7);
+    // A piece whose text does not run on in the full list is still a different list.
+    expect(() => mergePacks([ing(['REFINED', 'SUGAR', '211), COLOUR (INS 150', 'TARTRAZINE}, EGG', 'IODISED SALT']), full])).toThrow(/different ingredients/);
+  });
+
   it('refuses two recipes even when compounds end with the same item (a real pack)', () => {
     const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
     const old = ing(['Greek Yogurt (Toned Milk, Milk Solids, Permitted Lactic Acid Cultures)', 'Blueberry Pulp (Sugar, Blueberry, Natural Color (INS 163 (ii)), Lemon Juice Concentrate)']);

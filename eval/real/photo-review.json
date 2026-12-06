@@ -76,5 +76,15 @@
   "8901719127106|SUGAR FREE": "Wrong (fixed): SUGAR FREE is printed on a picture of another product in a \"try our range\" panel on the back. The reading instructions now skip claims on pictured packs; a live re-read of this photo no longer returns it.",
   "8901719116063|refused": "Correct retake: the whole pack is photographed from far away; the small print cannot be read.",
   "8901719124365|refused": "Correct retake: the ingredient photo is unreadable.",
-  "8901719124419|refused": "Correct retake: the left edge of the list is cut off and there is glare across it."
+  "8901719124419|refused": "Correct retake: the left edge of the list is cut off and there is glare across it.",
+  "8904422705272|100% ATTA": "Correct. The front prints 100% ATTA with no footnote mark (only \"Made from Whole Wheat Atta\"); the list declares wheat flour (atta) at 55.5%.",
+  "8901928350456|refused": "Correct (safe): the ingredients photo has a tiny, angled copy of the table and misread trans fat (0.02 for 0.22 g) and cholesterol (0 for 42 mg); the close-up read is right. Refusing beats merging a misread.",
+  "8901725017552|refused": "Correct retake: the front is small and glossy; the small print cannot be read.",
+  "8902351998390|refused": "Correct retake: only the end of the ingredient list is in frame.",
+  "8906009075068|LOW CAL": "Correct. LOW CAL is printed as a badge on this pack's own benefit strip, above \"40% less calories per biscuit\" (checked on the photo), and the table gives 444 kcal per 100 g, far above the low-energy condition. A person may still judge whether an icon label is a claim on its own.",
+  "8906002528257|refused": "Now merges with the current code. All its photos were uploaded the same day, so they show one edition.",
+  "8906074826640|TIME TO GET HEALTHY": "Correct. Printed on the front (checked on the photo); regulation 8(3) bars describing a food as healthy.",
+  "8906074826640|Healthy Food": "Correct. Printed in the front tick list (checked on the photo); regulation 8(3) bars describing a food as healthy.",
+  "8906009994291|refused": "Was a wrong refusal: the nutrition photo cut the ingredient list through the middle of the lines, so pieces ran across two entries. Fixed in merge.ts; now merges. All photos from the same day.",
+  "8906033745050|refused": "Correct refusal. Photos from 2018, 2020 and 2025 show different editions of the pack."
 }
