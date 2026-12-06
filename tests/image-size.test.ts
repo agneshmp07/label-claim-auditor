@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { imageSize } from '../src/extract/imageSize';
+import { VERIFY_PROMPT } from '../src/extract/extractPack';
 import { runPipeline } from '../src/pipeline';
 
 /** The first bytes of a PNG of the given size: enough for the header reader and the pipeline. */
@@ -34,12 +35,19 @@ describe('a flag read from a photo too small for its small print', () => {
     category: 'biscuits', claims: [], ingredients: [], ocrConfidence: 0.85,
     nutrition: { basis: 'per_100g', servingSizeG: null, energyKcal: 461, proteinG: 6.5, carbsG: 69, sugarsG: 25.5, addedSugarsG: 24.5, fatG: 18, satFatG: 9.3, fibreG: 0, sodiumMg: 210 },
   };
-  const run = (tableEdge: number) => {
-    const replies = [JSON.stringify(front), JSON.stringify(table)];
-    let call = 0;
+  const frontPhoto = pngHeader(3000, 2000);
+  // Answers by photo and by which read is asking: secondTable is what the confirming read sees.
+  const run = (tableEdge: number, secondTable = table) => {
+    const tablePhoto = pngHeader(Math.round(tableEdge * 0.7), tableEdge);
     return runPipeline(
-      { images: [{ data: pngHeader(3000, 2000), mediaType: 'image/png' }, { data: pngHeader(Math.round(tableEdge * 0.7), tableEdge), mediaType: 'image/png' }] },
-      { send: async () => replies[call++]!, log: () => {} },
+      { images: [{ data: frontPhoto, mediaType: 'image/png' }, { data: tablePhoto, mediaType: 'image/png' }] },
+      {
+        send: async (image) => {
+          if (image.data === frontPhoto.toString('base64')) return JSON.stringify(front);
+          return JSON.stringify(image.prompt === VERIFY_PROMPT ? secondTable : table);
+        },
+        log: () => {},
+      },
     );
   };
 
@@ -50,9 +58,16 @@ describe('a flag read from a photo too small for its small print', () => {
     expect(result.report.notSettled.some((n) => n.claimText === 'Rich in dietary fibre' && /412 px/.test(n.evidence))).toBe(true);
   });
 
-  it('is still flagged when the table photo is big enough', async () => {
+  it('is still flagged when the table photo is big enough and a second read agrees', async () => {
     const result = await run(1600);
     if (result.status !== 'done') throw new Error(result.reason);
     expect(result.report.flags.map((f) => f.claimText)).toEqual(['Rich in dietary fibre']);
+  });
+
+  it('is reported, not flagged, when a second read of the photos gives a different figure', async () => {
+    const result = await run(1600, { ...table, nutrition: { ...table.nutrition, fibreG: 6 } });
+    if (result.status !== 'done') throw new Error(result.reason);
+    expect(result.report.flags).toEqual([]);
+    expect(result.report.notSettled.some((n) => n.claimText === 'Rich in dietary fibre' && /second read/.test(n.evidence))).toBe(true);
   });
 });

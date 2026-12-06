@@ -1,6 +1,6 @@
 import { auditPack, type AuditReport } from './audit.js';
 import { appendFlagLog } from './log/flagLog.js';
-import { extractFromImage, type Sender } from './extract/extractPack.js';
+import { extractFromImage, VERIFY_PROMPT, type ExtractionResult, type Sender } from './extract/extractPack.js';
 import { imageSize } from './extract/imageSize.js';
 import { mergePacks, MergeConflictError } from './extract/merge.js';
 import { loadReferenceValues } from './config.js';
@@ -77,6 +77,9 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps = {})
 
   const report = auditPack(pack, { profile });
   holdFlagsFromSmallPhotos(report, reads);
+  if (input.images && input.pack === undefined && report.flags.length > 0) {
+    await confirmFlagsWithSecondRead(report, input.images, deps.send, profile);
+  }
   // Log fresh photo reads only, so re-checks and the sample pack do not repeat entries.
   const fromPhotos = input.pack === undefined;
   if (fromPhotos && report.flags.length > 0) (deps.log ?? appendFlagLog)(report);
@@ -100,6 +103,36 @@ function holdFlagsFromSmallPhotos(report: AuditReport, reads: Array<{ edge: numb
       ruleId: f.ruleId,
       claimText: f.claimText,
       evidence: `${f.evidence} But the ${what} was read from a photo only ${from.edge} px across, too small to be sure of the small print. Take a closer photo of the ${what} to settle this.`,
+    });
+    return false;
+  });
+}
+
+const flagKey = (f: { ruleId: string; claimText: string }) => `${f.ruleId}|${f.claimText.toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim()}`;
+
+/**
+ * A flag from photos stands only if a second, differently worded read of the same photos raises it too. A blurred
+ * figure can be read one way once and another way the next (a real pack: protein 4.13 g, then 4.53 g, printed 6.13 g).
+ * Flags the second read does not repeat are reported instead, never dropped.
+ */
+async function confirmFlagsWithSecondRead(report: AuditReport, images: PhotoInput[], send: Sender | undefined, profile: Profile): Promise<void> {
+  let confirmed: Set<string> | null = null;
+  try {
+    const second: ExtractionResult[] = await Promise.all(images.map((image) => extractFromImage(image.data, image.mediaType, send, VERIFY_PROMPT)));
+    if (second.every((r) => r.status === 'ok')) {
+      const packs = second.map((r) => (r as Extract<ExtractionResult, { status: 'ok' }>).pack);
+      const again = auditPack(mergePacks(packs), { profile });
+      confirmed = new Set(again.flags.map(flagKey));
+    }
+  } catch (err) {
+    if (!(err instanceof MergeConflictError)) throw err;
+  }
+  report.flags = report.flags.filter((f) => {
+    if (confirmed?.has(flagKey(f))) return true;
+    report.notSettled.push({
+      ruleId: f.ruleId,
+      claimText: f.claimText,
+      evidence: `${f.evidence} But a second read of the photos did not confirm the words or figures this rests on, so it is not flagged. A sharper, closer photo may settle it.`,
     });
     return false;
   });

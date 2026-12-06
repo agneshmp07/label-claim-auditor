@@ -32,11 +32,11 @@ const save = () => writeFileSync(RESULTS, JSON.stringify(results, null, 1));
 const CACHE = new URL('./photo-cache.json', DIR);
 const cache: Record<string, string> = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 // A reply belongs to one prompt and model: change either and the photo is read again.
-const hash = (b64: string) => createHash('sha256').update(EXTRACTION_PROMPT).update(GEMINI_MODEL).update(b64).digest('hex');
+const hash = (b64: string, prompt = EXTRACTION_PROMPT) => createHash('sha256').update(prompt).update(GEMINI_MODEL).update(b64).digest('hex');
 let apiCalls = 0;
 const live = defaultSender();
 const cachedSend: Sender = async (image) => {
-  const key = hash(image.data);
+  const key = hash(image.data, image.prompt);
   if (cache[key] === undefined) {
     apiCalls++;
     cache[key] = await live(image);

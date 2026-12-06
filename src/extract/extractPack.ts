@@ -41,10 +41,18 @@ Rules:
 - If the text is blurred, cut off or unreadable, lower ocrConfidence.
 - brand is true when the claim text is part of the brand or product name, the logo, a trade mark, or a tagline printed as part of the logo; otherwise false.`;
 
+/** A second, differently worded read, used only to confirm a flag. Worded apart so it does not just repeat a misread. */
+export const VERIFY_PROMPT = `${EXTRACTION_PROMPT}
+This is a second, careful read that checks a first one. Read the nutrition table one row at a time: find the row's
+label, then go straight across that same line to its value; never take a value from the row above or below. Read the
+ingredient list word by word. If any digit or word cannot be read with certainty, use null for it rather than a guess.`;
+
 export interface ImageInput {
   /** Base64 image bytes, no data-URL prefix. */
   data: string;
   mediaType: string;
+  /** The instructions to send. EXTRACTION_PROMPT when not given. */
+  prompt?: string;
 }
 
 /** Sends one image with the extraction prompt and returns the text of the model's reply. */
@@ -90,7 +98,7 @@ export function buildAnthropicRequest(image: ImageInput): unknown {
   return {
     model: ANTHROPIC_MODEL,
     max_tokens: 2000,
-    system: EXTRACTION_PROMPT,
+    system: image.prompt ?? EXTRACTION_PROMPT,
     messages: [
       {
         role: 'user',
@@ -105,7 +113,7 @@ export function buildAnthropicRequest(image: ImageInput): unknown {
 
 export function buildGeminiRequest(image: ImageInput): unknown {
   return {
-    systemInstruction: { parts: [{ text: EXTRACTION_PROMPT }] },
+    systemInstruction: { parts: [{ text: image.prompt ?? EXTRACTION_PROMPT }] },
     contents: [
       {
         role: 'user',
@@ -174,7 +182,7 @@ export function defaultSender(): Sender {
   };
 }
 
-export async function extractFromImage(data: Buffer, mediaType: string, send?: Sender): Promise<ExtractionResult> {
+export async function extractFromImage(data: Buffer, mediaType: string, send?: Sender, prompt?: string): Promise<ExtractionResult> {
   if (!Object.values(MEDIA_TYPES).includes(mediaType)) {
     throw new Error(`Unsupported image type: ${mediaType}. Use JPEG, PNG or WebP.`);
   }
@@ -182,7 +190,7 @@ export async function extractFromImage(data: Buffer, mediaType: string, send?: S
     throw new Error(`Image must be between 1 byte and ${MAX_IMAGE_BYTES / (1024 * 1024)} MB.`);
   }
   const minConfidence = loadReferenceValues().extraction.minOcrConfidence;
-  const reply = await (send ?? defaultSender())({ data: data.toString('base64'), mediaType });
+  const reply = await (send ?? defaultSender())({ data: data.toString('base64'), mediaType, ...(prompt ? { prompt } : {}) });
   return parseExtraction(reply, minConfidence);
 }
 

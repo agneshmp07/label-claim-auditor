@@ -150,9 +150,10 @@ describe('mergePacks', () => {
 
 describe('runPipeline with several photos', () => {
   it('reads each photo and audits the merged pack', async () => {
-    const replies = [JSON.stringify(front), JSON.stringify(ingredients), JSON.stringify(nutrition)];
+    // Answers by photo, so the confirming second read of a flagged pack gets the same reads.
+    const replies: Record<string, string> = { a: JSON.stringify(front), b: JSON.stringify(ingredients), c: JSON.stringify(nutrition) };
     let call = 0;
-    const send = async () => replies[call++]!;
+    const send = async (image: { data: string }) => (call++, replies[Buffer.from(image.data, 'base64').toString()]!);
     const result = await runPipeline(
       {
         images: [
@@ -164,7 +165,8 @@ describe('runPipeline with several photos', () => {
       { send, log: () => {} },
     );
     expect(result.status).toBe('done');
-    expect(call).toBe(3);
+    // Three reads, and three more only if the first raised a flag.
+    expect(call).toBe(result.status === 'done' && result.report.flags.length > 0 ? 6 : 3);
   });
 
   it('says which photo needs a retake', async () => {
