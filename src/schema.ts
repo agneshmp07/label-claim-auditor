@@ -16,6 +16,8 @@ export const IngredientEntry = z.object({
 export const Claim = z.object({
   text: z.string().min(1),
   location: z.enum(['front', 'back', 'side', 'unknown']).default('unknown'),
+  /** Part of the brand or product name, the logo, a trade mark or a tagline printed with the logo. */
+  brand: z.boolean().optional(),
 });
 
 const nullableNumber = z.number().nonnegative().nullable();

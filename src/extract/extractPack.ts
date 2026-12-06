@@ -23,7 +23,7 @@ Return ONLY one JSON object, with no prose, with exactly these keys:
 {
   "productName": string | null, the brand and product name printed on the front,
   "category": "biscuits" | "dairy_drinks" | "juices" | "chips" | "protein_powders" | "other",
-  "claims": [{"text": string, "location": "front" | "back" | "side" | "unknown"}],
+  "claims": [{"text": string, "location": "front" | "back" | "side" | "unknown", "brand": boolean}],
   "ingredients": [{"name": string, "declaredPercent": number | null, "order": integer starting at 0}],
   "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "transFatG": number | null, "cholesterolMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}, "percentRIBasis": "per_100g" | "per_serving" | null, "micronutrients": null or [{"name": string, "amount": number | null, "unit": string, "percentRI": number | null, "percentRIBasis": "per_100g" | "per_serving" | null}]},
   "ocrConfidence": number from 0 to 1, how sure you are that you read the text correctly
@@ -38,7 +38,8 @@ Rules:
 - servingSizeG is the serving size printed on the pack ("1 pack (180 ml)" gives 180). Set servingUnit to "ml" when the printed unit is ml, otherwise "g". Use null if no serving size is printed.
 - micronutrients lists only vitamins and minerals printed in the table (for example Calcium 120 mg), on the same basis as the table. Use null if none are printed.
 - Use null for anything you cannot read clearly. Do not guess numbers.
-- If the text is blurred, cut off or unreadable, lower ocrConfidence.`;
+- If the text is blurred, cut off or unreadable, lower ocrConfidence.
+- brand is true when the claim text is part of the brand or product name, the logo, a trade mark, or a tagline printed as part of the logo; otherwise false.`;
 
 export interface ImageInput {
   /** Base64 image bytes, no data-URL prefix. */

@@ -89,6 +89,9 @@ scheduleV:
   natural: '\bnatural\b(?![\s-](occur+ing|flavou?r|colou?r|sweeten|source|identical|ingredients?|fib(re|er)|sugars?|antioxidants?|preservatives?|low|free|high|rich))'
   naturalAllowed: '\bmade[\s-](from|with)[\s-](all[\s-])?natural\b|\bnature[\s-]identical\b'
   pure: '\bpure\b(?![\s-]ingredients?)'
+  # The word right after "natural"/"pure" when it still describes the whole food ("100% natural biscuits",
+  # "natural and tasty"). Any other word ("natural stevia", "pure ghee") may describe one ingredient: reported.
+  describesFood: '^(and|with|for|in|tasty|healthy|delicious|crunchy|biscuits?|cookies?|crackers?|cakes?|rusks?|wafers?|juices?|drinks?|beverages?|nectars?|milk|lassi|shakes?|buttermilk|chaas|snacks?|snacking|foods?|products?|energy|nutrition)$'
   pureAllowed: '\bmade[\s-](from|with)[\s-]pure\b'
   freshPacked: '\bfresh(ly)?[\s-](packed|stored|packaged)\b'
   freshAllowed: '\bfresh(ly)?[\s-]frozen\b|\bfrozen[\s-]from[\s-]fresh\b'

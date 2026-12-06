@@ -1,5 +1,5 @@
 import { loadYaml } from '../config.js';
-import type { ExtractedPack } from '../schema.js';
+import type { Claim, ExtractedPack } from '../schema.js';
 import type { Rule } from './engine.js';
 import { collector, matchesAny, namesWith, re, wordRe, type Results } from './nutrientClaims.js';
 
@@ -30,6 +30,7 @@ export interface WordingClaimsConfig {
     naturalAllowed: string;
     pure: string;
     pureAllowed: string;
+    describesFood: string;
     freshPacked: string;
     freshAllowed: string;
     fresh: string;
@@ -59,11 +60,11 @@ export function insNumbers(name: string): number[] {
   return out;
 }
 
-/** True when the claim line is the product's own name or a brand note, not a claim about the food. */
-function isBrand(pack: ExtractedPack, text: string, brandNote: string): boolean {
+/** True when the claim line is the product's own name, its logo or tagline, or a brand note, not a claim about the food. */
+function isBrand(pack: ExtractedPack, claim: Claim, brandNote: string): boolean {
   const name = (pack.productName ?? '').toLowerCase().trim();
-  const t = text.toLowerCase().trim();
-  return re(brandNote).test(text) || (name !== '' && (name.includes(t) || t.includes(name)));
+  const t = claim.text.toLowerCase().trim();
+  return claim.brand === true || re(brandNote).test(claim.text) || (name !== '' && (name.includes(t) || t.includes(name)));
 }
 
 /* ---------- R-NO-ADDED-SALT: regulation 6(2) ---------- */
@@ -143,7 +144,7 @@ export function healthyResults(pack: ExtractedPack, rule: Rule, cfg = loadWordin
     if (!re(cfg.healthy.pattern).test(text) || re(cfg.healthy.bodyPattern).test(text)) continue;
     if (re(cfg.healthy.dietPattern).test(text)) {
       c.unsettled(text, `"${text}" relates the food to a healthy diet. Regulation 8(1) allows this only with a statement relating the food to the ICMR Dietary Guidelines for Indians. Check the pack for that statement.`);
-    } else if (isBrand(pack, text, cfg.scheduleV.brandNote)) {
+    } else if (isBrand(pack, claim, cfg.scheduleV.brandNote)) {
       c.unsettled(text, `"${text}" uses "healthy" as part of the product or brand name. Regulation 8(3) says foods shall not be described as "healthy"; whether a brand name counts needs a person to decide.`);
     } else {
       c.flag(text, `Claim "${text}" describes the food as healthy. Regulation 8(3) says foods shall not be described as "healthy" or presented as if the food by itself will impart health.`, 'claim wording');
@@ -158,11 +159,12 @@ export function scheduleVResults(pack: ExtractedPack, rule: Rule, cfg = loadWord
   const c = collector(rule);
   const v = cfg.scheduleV;
   const composite = pack.ingredients.length >= 2;
-  const ingredientNote = `the ingredient list has ${pack.ingredients.length} ingredients (${list(pack.ingredients.slice(0, 4).map((i) => i.name))}${pack.ingredients.length > 4 ? ', ...' : ''})`;
+  // Not a count: a read can keep "water and salt" as one entry, and the rule only needs "more than one".
+  const ingredientNote = `the ingredient list has more than one ingredient (${list(pack.ingredients.slice(0, 4).map((i) => i.name))}${pack.ingredients.length > 4 ? ', ...' : ''})`;
 
   for (const claim of pack.claims) {
     const text = claim.text;
-    const brand = isBrand(pack, text, v.brandNote);
+    const brand = isBrand(pack, claim, v.brandNote);
 
     const banned = v.banned.find((b) => re(b.pattern).test(text));
     if (banned) {
@@ -185,7 +187,9 @@ export function scheduleVResults(pack: ExtractedPack, rule: Rule, cfg = loadWord
       const ingredient = pack.ingredients.find((i) => nextWords.some((w) => wordRe(w).test(i.name)));
       if (brand) c.unsettled(text, `"${text}" uses "${word}" in what looks like the product or brand name. ${condition}`);
       else if (ingredient) c.unsettled(text, `"${text}": "${word}" may describe the ingredient "${ingredient.name}" rather than the whole food. ${condition} Whether this wording crosses that line needs a person to decide.`);
-      else if (composite) c.flag(text, `Claim "${text}" but ${ingredientNote}. ${condition}`, 'ingredients');
+      else if (nextWords[0] && !re(v.describesFood).test(nextWords[0])) {
+        c.unsettled(text, `"${text}": "${word}" may describe "${nextWords.join(' ')}", one ingredient, rather than the whole food. ${condition} Whether this wording crosses that line needs a person to decide.`);
+      } else if (composite) c.flag(text, `Claim "${text}" but ${ingredientNote}. ${condition}`, 'ingredients');
       else if (pack.ingredients.length === 1) {
         c.unsettled(text, `"${text}": a single-ingredient food may be called "${word}" only if nothing has been added and it has had only minimal processing (Schedule V, items 1(a) and 3(a)). The label doesn't show the processing.`);
       } else c.unsettled(text, `"${text}": no ingredient list was read, so whether the food is a single ingredient is not known (Schedule V, item ${item}).`);

@@ -8,3 +8,9 @@ internal/
 
 .vercel
 .env*
+
+# Real-pack photo test: photos and raw results stay local (CC BY-SA photos; results name brands)
+eval/real/photos/
+eval/real/photo-results.json
+eval/real/photo-cache.json
+eval/real/photo-run.log

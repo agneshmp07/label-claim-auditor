@@ -94,6 +94,21 @@ describe('restricted words (regulation 9(2), Schedule V)', () => {
     expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Made from natural ingredients'], BISCUIT)).flags).toEqual([]);
     expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Contains naturally occurring sugars'], BISCUIT)).flags).toEqual([]);
   });
+  it('reports, not flags, "natural" naming one ingredient the list gives only by INS number', () => {
+    // A real pack: "100% NATURAL STEVIA" on biscuits whose list says "Sweetener (INS 965(i), INS 960)".
+    const r = by('R-RESTRICTED-DESCRIPTORS', pack(['100% NATURAL STEVIA', '100% natural biscuits', 'Natural and tasty'], ['Oats', 'Wheat Flour', 'Sweetener (INS 965(i), INS 960)']));
+    expect(r.flags).toEqual(['100% natural biscuits', 'Natural and tasty']);
+    expect(r.notSettled).toEqual(['100% NATURAL STEVIA']);
+  });
+
+  it('reports, not flags, a tagline the photo read marks as part of the logo', () => {
+    // A real pack: "Healthy | Tasty | Natural" printed under the brand logo.
+    const tagline = { ...pack([], BISCUIT), claims: [{ text: 'Healthy | Tasty | Natural', location: 'front' as const, brand: true }] };
+    expect(by('R-RESTRICTED-DESCRIPTORS', tagline).flags).toEqual([]);
+    expect(by('R-RESTRICTED-DESCRIPTORS', tagline).notSettled).toEqual(['Healthy | Tasty | Natural']);
+    expect(by('R-HEALTHY-DESCRIPTOR', tagline).flags).toEqual([]);
+  });
+
   it('reports, not flags, "natural" for a single-ingredient food', () => {
     expect(by('R-RESTRICTED-DESCRIPTORS', pack(['All natural'], ['Almonds'])).notSettled).toEqual(['All natural']);
   });

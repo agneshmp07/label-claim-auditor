@@ -1,0 +1,146 @@
+// Runs real Open Food Facts label photos through the same pipeline the website uses, and saves what it read
+// next to the volunteers' typed data, for photo-report.ts to compare. Resumable: done products are skipped.
+// Run: npx tsx eval/real/photo-test.ts [--extra N]   (--extra adds N products without a claim tag; --extra all for every one)
+// Each photo's raw reply is cached by content hash, so a rerun replays reads through the current merge and rules
+// for free; only photos never read before cost an API call.
+// Photos (CC BY-SA, Open Food Facts contributors) and results go to git-ignored files under eval/real/.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { runPipeline } from '../../src/pipeline';
+import { defaultSender, EXTRACTION_PROMPT, GEMINI_MODEL, MAX_IMAGE_BYTES, type Sender } from '../../src/extract/extractPack';
+import { CATEGORIES } from './audit-off';
+import { getJson, sleep, trim, UA } from './off-api';
+
+try { process.loadEnvFile(); } catch { /* key from the shell */ }
+
+const DIR = new URL('./', import.meta.url);
+const RESULTS = new URL('./photo-results.json', DIR);
+const ROLES = ['front', 'ingredients', 'nutrition'] as const;
+const FIELDS = 'code,product_name,brands,labels_tags,ingredients,nutriments,serving_size,selected_images,images';
+const PRODUCT_GAP_MS = 15_000; // about 12 photo reads a minute, under the Gemini free-tier rate
+
+type Result = {
+  code: string; offCategory: string; off: ReturnType<typeof trim>; photos: string[]; skipped?: string;
+  status?: string; reason?: string; pack?: unknown; report?: unknown; ms?: number;
+  /** Upload day of each photo: photos uploaded on different days may show different editions of the pack. */
+  photoDates?: Record<string, string>;
+};
+
+const results: Record<string, Result> = existsSync(RESULTS) ? JSON.parse(readFileSync(RESULTS, 'utf8')) : {};
+const save = () => writeFileSync(RESULTS, JSON.stringify(results, null, 1));
+
+const CACHE = new URL('./photo-cache.json', DIR);
+const cache: Record<string, string> = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
+// A reply belongs to one prompt and model: change either and the photo is read again.
+const hash = (b64: string) => createHash('sha256').update(EXTRACTION_PROMPT).update(GEMINI_MODEL).update(b64).digest('hex');
+let apiCalls = 0;
+const live = defaultSender();
+const cachedSend: Sender = async (image) => {
+  const key = hash(image.data);
+  if (cache[key] === undefined) {
+    apiCalls++;
+    cache[key] = await live(image);
+    writeFileSync(CACHE, JSON.stringify(cache));
+  }
+  return cache[key]!;
+};
+const allCached = (files: URL[]) => files.every((f) => existsSync(f) && cache[hash(readFileSync(f).toString('base64'))] !== undefined);
+
+// Which products: every claim-tagged pack, plus an even spread of others if asked.
+const tagged = JSON.parse(readFileSync(new URL('./off-packs.json', DIR), 'utf8')).products as Array<{ code: string; offCategory: string }>;
+const todo = new Map(tagged.map((p) => [p.code, p.offCategory]));
+const extraArg = process.argv.indexOf('--extra');
+const extraVal = extraArg > 0 ? process.argv[extraArg + 1] : '0';
+const extra = extraVal === 'all' ? Infinity : Number(extraVal);
+if (extra > 0) {
+  const others: Array<[string, string]> = [];
+  for (const tag of Object.keys(CATEGORIES)) {
+    for (let page = 1; ; page++) {
+      const q = encodeURIComponent(`countries:"en:india" AND categories:"en:${tag}"`);
+      const data = await getJson(`https://search.openfoodfacts.org/search?q=${q}&page_size=100&page=${page}&fields=code`);
+      for (const h of data.hits) if (!todo.has(h.code) && !others.some(([c]) => c === h.code)) others.push([h.code, tag]);
+      if (page >= data.page_count || data.hits.length === 0) break;
+      await sleep(1000);
+    }
+  }
+  const step = Number.isFinite(extra) ? Math.max(1, Math.floor(others.length / extra)) : 1;
+  for (let i = 0; i < others.length && todo.size < tagged.length + extra; i += step) todo.set(others[i]![0], others[i]![1]);
+}
+
+async function download(url: string, path: URL): Promise<boolean> {
+  if (existsSync(path)) return true;
+  const res = await fetch(url, { headers: { 'User-Agent': UA } }).catch(() => null);
+  if (!res?.ok) return false;
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > MAX_IMAGE_BYTES) return false;
+  writeFileSync(path, buf);
+  return true;
+}
+
+function photoDates(p: any, roles: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const role of roles) {
+    const id = p.images?.[`${role}_en`]?.imgid ?? Object.entries<any>(p.images ?? {}).find(([k]) => k.startsWith(`${role}_`))?.[1]?.imgid;
+    const t = id && p.images?.[id]?.uploaded_t;
+    if (t) out[role] = new Date(t * 1000).toISOString().slice(0, 10);
+  }
+  return out;
+}
+
+let n = 0;
+for (const [code, offCategory] of todo) {
+  n++;
+  const callsBefore = apiCalls;
+  const prev = results[code];
+  if (prev?.skipped) continue;
+  const folder = new URL(`./photos/${code}/`, DIR);
+  // Read before: replay through the current code with no network or API call.
+  const replay = prev?.status && prev.photos.length > 0 && allCached(prev.photos.map((role) => new URL(`${role}.jpg`, folder)));
+  let r: Result;
+  let p: any = {};
+  if (replay) {
+    r = { code, offCategory, off: prev.off, photos: prev.photos, photoDates: prev.photoDates };
+    if (!r.photoDates) r.photoDates = photoDates((await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=selected_images,images`)).product ?? {}, r.photos);
+  } else {
+    const data = await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=${FIELDS}`);
+    p = data.product ?? {};
+    r = { code, offCategory, off: trim({ ...p, code }, offCategory), photos: [] };
+  }
+  mkdirSync(folder, { recursive: true });
+  for (const role of replay ? [] : ROLES) {
+    const display = p.selected_images?.[role]?.display ?? {};
+    const url: string | undefined = display.en ?? Object.values(display)[0];
+    if (!url) continue;
+    // ".400.jpg" is a small preview; ".full.jpg" is the photo as uploaded, which small print needs.
+    if (await download(url.replace(/\.\d+\.jpg$/, '.full.jpg'), new URL(`${role}.jpg`, folder))) r.photos.push(role);
+  }
+  if (!replay) r.photoDates = photoDates(p, r.photos);
+  if (r.photos.length === 0) {
+    r.skipped = 'no labelled photos on Open Food Facts';
+  } else {
+    const images = r.photos.map((role) => ({ data: readFileSync(new URL(`${role}.jpg`, folder)), mediaType: 'image/jpeg' }));
+    const t0 = Date.now();
+
+    try {
+      const out = await runPipeline({ images }, { send: cachedSend, log: () => {} });
+      r.status = out.status;
+      if (out.status === 'done') { r.pack = out.pack; r.report = out.report; } else r.reason = out.reason;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/429|quota|RESOURCE_EXHAUSTED/i.test(msg)) {
+        save();
+        console.log(`Stopped at ${n}/${todo.size}: the Gemini quota is used up (${msg.slice(0, 160)}). Run again later to continue.`);
+        process.exit(3);
+      }
+      r.status = 'error';
+      r.reason = msg.slice(0, 300);
+    }
+    r.ms = Date.now() - t0;
+  }
+  results[code] = r;
+  save();
+  const rep = r.report as { flags?: unknown[] } | undefined;
+  console.log(`${n}/${todo.size} ${code} ${r.skipped ?? r.status}${rep ? ` flags=${rep.flags?.length ?? 0}` : ''}${r.reason ? ` (${r.reason.slice(0, 80)})` : ''}`);
+  if (!r.skipped && apiCalls > callsBefore) await sleep(PRODUCT_GAP_MS);
+}
+console.log('finished');

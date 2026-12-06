@@ -94,6 +94,46 @@ describe('mergePacks', () => {
     expect(merged.nutrition?.energyKcal).toBe(60);
   });
 
+  it('merges a per-serving front strip that agrees with the per 100 g table, and takes its serving size', () => {
+    // A real pack: front "121 kcal, sat fat 1.5 g, added sugar 6 g, sodium 18 mg" for 25 g; back 485 kcal, 6 g, 24 g, 73 mg per 100 g.
+    const strip = ExtractedPack.parse({ ...front, nutrition: { basis: 'per_serving', servingSizeG: 25, servingUnit: 'g', energyKcal: 121, proteinG: null, carbsG: null, sugarsG: null, addedSugarsG: 6, fatG: null, satFatG: 1.5, fibreG: null, sodiumMg: 18, transFatG: 0 } });
+    const table = ExtractedPack.parse({ ...nutrition, category: 'biscuits', nutrition: { basis: 'per_100g', servingSizeG: null, energyKcal: 485, proteinG: 8, carbsG: 67, sugarsG: 24, addedSugarsG: 24, fatG: 22, satFatG: 6, fibreG: 7, sodiumMg: 73, transFatG: 0.1 } });
+    const merged = mergePacks([{ ...strip, category: 'biscuits' }, table]);
+    expect(merged.nutrition).toMatchObject({ basis: 'per_100g', energyKcal: 485, servingSizeG: 25, servingUnit: 'g' });
+  });
+
+  it('refuses a front strip that disagrees with the table', () => {
+    const strip = ExtractedPack.parse({ ...front, nutrition: { basis: 'per_serving', servingSizeG: 25, servingUnit: 'g', energyKcal: 200, proteinG: null, carbsG: null, sugarsG: null, addedSugarsG: null, fatG: null, satFatG: null, fibreG: null, sodiumMg: null } });
+    expect(() => mergePacks([strip, nutrition])).toThrow(/different nutrition table/);
+  });
+
+  it('accepts the same ingredient list read twice with different case and punctuation, keeping the fuller read', () => {
+    const again = ExtractedPack.parse({ ...ingredients, ingredients: [{ name: 'TONED MILK', declaredPercent: 41, order: 0 }] });
+    expect(mergePacks([again, ingredients]).ingredients.map((i) => i.name)).toEqual(['Toned Milk', 'Sugar']);
+  });
+
+  it('accepts a list cut off at the edge of another photo', () => {
+    // A real pack: the nutrition photo caught "Refined W", "Chocochips", "Milk Solids", "Iodised Salt" of the full list.
+    const full = ExtractedPack.parse({ ...ingredients, ingredients: ['Refined Wheat Flour (Maida)', 'Choco Chips {Chocochips [Sweetener]}', 'Oats', 'Milk Solids', 'Iodised Salt'].map((name, order) => ({ name, declaredPercent: null, order })) });
+    const edge = ExtractedPack.parse({ ...ingredients, ingredients: ['Refined W', 'Chocochips', 'Milk Solids', 'Iodised Salt'].map((name, order) => ({ name, declaredPercent: null, order })) });
+    expect(mergePacks([edge, full]).ingredients).toHaveLength(5);
+  });
+
+  it('refuses the same ingredient with a different declared percentage', () => {
+    const other = ExtractedPack.parse({ ...ingredients, ingredients: [{ name: 'Toned milk', declaredPercent: 14, order: 0 }, { name: 'Sugar', declaredPercent: null, order: 1 }] });
+    expect(() => mergePacks([ingredients, other])).toThrow(/different ingredients/);
+  });
+
+  it('keeps a claim printed on two sides once', () => {
+    const side = ExtractedPack.parse({ ...front, claims: [{ text: '100%  milk', location: 'side' }] });
+    expect(mergePacks([front, side]).claims.map((c) => c.text)).toEqual(['100% Milk']);
+  });
+
+  it('keeps a claim as brand text when any photo read it as part of the logo', () => {
+    const logo = ExtractedPack.parse({ ...front, claims: [{ text: '100% Milk', location: 'front', brand: true }] });
+    expect(mergePacks([front, logo]).claims).toEqual([{ text: '100% Milk', location: 'front', brand: true }]);
+  });
+
   it('refuses photos that name two different categories', () => {
     const biscuit = ExtractedPack.parse({ ...front, category: 'biscuits' });
     expect(() => mergePacks([front, biscuit])).toThrow(/disagree on the category/);
