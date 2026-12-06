@@ -50,5 +50,7 @@
   "9556439887138|refused": "Correct retake: the nutrition photo is blurred.",
   "4901464033817|refused": "Correct retake: the table is tiny and at an angle.",
   "7622202236938|refused": "Correct retake: the front is photographed sideways and small.",
-  "8901063035263|refused": "Correct retake: the pack is crumpled and the bottom text is cut off."
+  "8901063035263|refused": "Correct retake: the pack is crumpled and the bottom text is cut off.",
+  "8901063142534|100% ATTA": "Unconfirmed: the photo shows the claim as \"100% ATTA#\" and the list does declare wheat flour (atta) at 65.5%, but the # footnote is not in any photo and may say \"on flour basis\" (seen on a sister pack). The reader dropped the #.",
+  "8901063162518|refused": "Debatable retake: the front is soft but readable; only the small print at the bottom is cut off."
 }

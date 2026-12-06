@@ -15,5 +15,6 @@ export function parsePercentClaim(text: string): PercentClaim | null {
   const percent = Number(match[1]);
   const subject = match[2];
   if (!Number.isFinite(percent) || percent <= 0 || percent > 100 || !subject) return null;
-  return { percent, subject: subject.toLowerCase().replace(/\s+/g, ' ').trim() };
+  // Footnote marks ("100% ATTA#") are not part of the subject.
+  return { percent, subject: subject.toLowerCase().replace(/[*#^†]+/g, '').replace(/\s+/g, ' ').trim() };
 }

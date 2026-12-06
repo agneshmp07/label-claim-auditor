@@ -143,6 +143,14 @@ const MODULES: Record<string, (pack: ExtractedPack, rule: Rule) => Results> = {
 /** The pack's own note that a percentage counts only the flour ("On % flour basis"), not the whole food. */
 const FLOUR_BASIS = /\bflour[\s-]basis\b|\b(?:of|in)\s+(?:the\s+)?total\s+flour\b|%\s*of\s+(?:the\s+)?flour\b/i;
 
+/** A footnote mark on a claim ("100% ATTA#"). The footnote can limit the claim, so it must be read before flagging. */
+const FOOTNOTE = /[*#^†]/;
+/** True when another claim starts with the same mark, i.e. the footnote itself was read. */
+function footnoteRead(pack: ExtractedPack, claimText: string): boolean {
+  const mark = FOOTNOTE.exec(claimText)![0];
+  return pack.claims.some((c) => c.text !== claimText && c.text.trim().startsWith(mark));
+}
+
 /** The percentage-claim rule, in the same shape as the modules. */
 function percentResults(pack: ExtractedPack, rule: Rule, aliases: Record<string, string[]>): Results {
   const out: Results = { flags: [], notSettled: [], passed: [] };
@@ -153,6 +161,12 @@ function percentResults(pack: ExtractedPack, rule: Rule, aliases: Record<string,
         ruleId: rule.id,
         claimText: m.claimText,
         evidence: `Front claim "${m.claimText}" and "${m.ingredientName}" declared at ${m.declared}%, but the pack says "${basisNote.text}": the claim counts only the flour, and ${m.declared}% of the whole food can be all of its flour. Whether that note is enough to stop the claim misleading needs a person to decide.`,
+      });
+    } else if (m.verdict === 'contradicted' && FOOTNOTE.test(m.claimText) && !footnoteRead(pack, m.claimText)) {
+      out.notSettled.push({
+        ruleId: rule.id,
+        claimText: m.claimText,
+        evidence: `Front claim "${m.claimText}" and "${m.ingredientName}" declared at ${m.declared}%, but the claim carries a footnote mark and the footnote was not in the photos. It may limit the claim (for example "on flour basis"). Add a photo of the footnote to settle it.`,
       });
     } else if (m.verdict === 'contradicted') {
       out.flags.push({
