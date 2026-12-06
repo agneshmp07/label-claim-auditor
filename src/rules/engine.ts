@@ -1,14 +1,14 @@
-import { loadYaml } from '../config';
-import type { ExtractedPack } from '../schema';
-import { parsePercentClaim } from './claimParser';
+import { loadYaml } from '../config.js';
+import type { ExtractedPack } from '../schema.js';
+import { parsePercentClaim } from './claimParser.js';
 import {
   comparativeResults,
   healthClaimResults,
   noAddedSugarResults,
   nutrientClaimResults,
   type Results,
-} from './nutrientClaims';
-import { additiveResults, healthyResults, hundredResults, noAddedSaltResults, prohibitedResults, scheduleVResults } from './wordingClaims';
+} from './nutrientClaims.js';
+import { additiveResults, healthyResults, hundredResults, noAddedSaltResults, prohibitedResults, scheduleVResults } from './wordingClaims.js';
 
 export type RuleStatus = 'active' | 'NEEDS_HUMAN_VERIFICATION';
 

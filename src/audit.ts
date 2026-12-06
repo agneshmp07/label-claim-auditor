@@ -1,12 +1,12 @@
-import { draftComplaint } from './complaint';
-import { categoryStatus } from './config';
-import { buildFoodFacts, type FoodFacts } from './nutrition/facts';
-import { checkConsistency, toPer100g, type Per100g } from './nutrition/normalise';
-import { buildNutritionView, type NutritionRow } from './nutrition/view';
-import { describeFlag, evaluateAll, type Flag, type NotSettled } from './rules/engine';
-import { isLiquid } from './rules/nutrientClaims';
-import type { ExtractedPack, NutritionPanel } from './schema';
-import { portionGuidance, type PortionResult, type Profile } from './screening/portion';
+import { draftComplaint } from './complaint.js';
+import { categoryStatus } from './config.js';
+import { buildFoodFacts, type FoodFacts } from './nutrition/facts.js';
+import { checkConsistency, toPer100g, type Per100g } from './nutrition/normalise.js';
+import { buildNutritionView, type NutritionRow } from './nutrition/view.js';
+import { describeFlag, evaluateAll, type Flag, type NotSettled } from './rules/engine.js';
+import { isLiquid } from './rules/nutrientClaims.js';
+import type { ExtractedPack, NutritionPanel } from './schema.js';
+import { portionGuidance, type PortionResult, type Profile } from './screening/portion.js';
 
 export interface AuditReport {
   status: 'audited' | 'unsupported_category';

@@ -1,6 +1,6 @@
-import { loadYaml } from '../config';
-import type { IngredientEntry, NutritionPanel } from '../schema';
-import type { Per100g } from './normalise';
+import { loadYaml } from '../config.js';
+import type { IngredientEntry, NutritionPanel } from '../schema.js';
+import type { Per100g } from './normalise.js';
 
 export interface FactItem {
   title: string;

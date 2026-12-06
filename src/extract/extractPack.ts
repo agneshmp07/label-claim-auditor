@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { loadReferenceValues } from '../config';
-import { ExtractedPack } from '../schema';
+import { loadReferenceValues } from '../config.js';
+import { ExtractedPack } from '../schema.js';
 
 /** Default model per provider. They read only; they never decide a flag. */
 export const ANTHROPIC_MODEL = 'claude-sonnet-5-5';

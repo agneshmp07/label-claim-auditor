@@ -1,9 +1,9 @@
-import { auditPack, type AuditReport } from './audit';
-import { appendFlagLog } from './log/flagLog';
-import { extractFromImage, type Sender } from './extract/extractPack';
-import { mergePacks, MergeConflictError } from './extract/merge';
-import { ExtractedPack } from './schema';
-import { ProfileSchema, type Profile } from './screening/portion';
+import { auditPack, type AuditReport } from './audit.js';
+import { appendFlagLog } from './log/flagLog.js';
+import { extractFromImage, type Sender } from './extract/extractPack.js';
+import { mergePacks, MergeConflictError } from './extract/merge.js';
+import { ExtractedPack } from './schema.js';
+import { ProfileSchema, type Profile } from './screening/portion.js';
 
 export const MAX_PHOTOS = 4;
 

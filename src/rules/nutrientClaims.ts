@@ -1,6 +1,6 @@
-import { loadYaml } from '../config';
-import type { ExtractedPack } from '../schema';
-import { CONCENTRATE, roundingMargin, type Flag, type NotSettled, type Rule } from './engine';
+import { loadYaml } from '../config.js';
+import type { ExtractedPack } from '../schema.js';
+import { CONCENTRATE, roundingMargin, type Flag, type NotSettled, type Rule } from './engine.js';
 
 type NutrientField =
   | 'energyKcal'

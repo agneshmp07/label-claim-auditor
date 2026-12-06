@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { loadReferenceValues, type ReferenceValues } from '../config';
-import type { Per100g } from '../nutrition/normalise';
-import type { IngredientEntry } from '../schema';
+import { loadReferenceValues, type ReferenceValues } from '../config.js';
+import type { Per100g } from '../nutrition/normalise.js';
+import type { IngredientEntry } from '../schema.js';
 
 export const ALLERGENS = ['milk', 'gluten', 'nuts', 'peanuts', 'soy', 'egg', 'sesame'] as const;
 

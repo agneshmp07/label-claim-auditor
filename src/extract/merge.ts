@@ -1,4 +1,4 @@
-import { ExtractedPack, type Claim, type IngredientEntry, type NutritionPanel } from '../schema';
+import { ExtractedPack, type Claim, type IngredientEntry, type NutritionPanel } from '../schema.js';
 
 export class MergeConflictError extends Error {}
 

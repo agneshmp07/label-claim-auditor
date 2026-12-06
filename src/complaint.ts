@@ -1,5 +1,5 @@
-import type { Flag } from './rules/engine';
-import { describeFlag } from './rules/engine';
+import type { Flag } from './rules/engine.js';
+import { describeFlag } from './rules/engine.js';
 
 /**
  * Drafts a complaint for a person to review and copy. Nothing is sent from here.

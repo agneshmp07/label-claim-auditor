@@ -1,5 +1,5 @@
-import { loadReferenceValues } from '../config';
-import type { NutritionPanel } from '../schema';
+import { loadReferenceValues } from '../config.js';
+import type { NutritionPanel } from '../schema.js';
 
 export const NUTRIENTS = [
   'energyKcal',

@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { AuditReport } from '../audit';
+import type { AuditReport } from '../audit.js';
 
 /** Internal only. Stored under internal/, which is git-ignored. */
 export const DEFAULT_LOG_PATH = resolve(process.cwd(), 'internal', 'flag-log.jsonl');

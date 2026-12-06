@@ -1,5 +1,5 @@
-import { loadReferenceValues, loadYaml, type ReferenceValues } from '../config';
-import type { Per100g } from './normalise';
+import { loadReferenceValues, loadYaml, type ReferenceValues } from '../config.js';
+import type { Per100g } from './normalise.js';
 
 /**
  * What a pack's nutrition table says, shown on a shared basis. It describes the

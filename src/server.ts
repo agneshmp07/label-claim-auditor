@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { createAuditHandler, send } from './http';
+import { createAuditHandler, send } from './http.js';
 
 // Optional .env (git-ignored) so the key works however the server is started.
 try {

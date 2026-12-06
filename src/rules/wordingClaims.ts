@@ -1,7 +1,7 @@
-import { loadYaml } from '../config';
-import type { ExtractedPack } from '../schema';
-import type { Rule } from './engine';
-import { collector, matchesAny, namesWith, re, wordRe, type Results } from './nutrientClaims';
+import { loadYaml } from '../config.js';
+import type { ExtractedPack } from '../schema.js';
+import type { Rule } from './engine.js';
+import { collector, matchesAny, namesWith, re, wordRe, type Results } from './nutrientClaims.js';
 
 interface AdditiveDef {
   id: string;

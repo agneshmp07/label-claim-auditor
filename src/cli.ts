@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { runPipeline, type PhotoInput, type PipelineInput } from './pipeline';
-import { describeFlag } from './rules/engine';
+import { runPipeline, type PhotoInput, type PipelineInput } from './pipeline.js';
+import { describeFlag } from './rules/engine.js';
 
 const MEDIA_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { runPipeline, MAX_PHOTOS } from './pipeline';
-import { MAX_IMAGE_BYTES } from './extract/extractPack';
+import { runPipeline, MAX_PHOTOS } from './pipeline.js';
+import { MAX_IMAGE_BYTES } from './extract/extractPack.js';
 
 const MAX_BODY_BYTES = MAX_PHOTOS * (Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024) + 64 * 1024;
 
