@@ -141,7 +141,8 @@ const MODULES: Record<string, (pack: ExtractedPack, rule: Rule) => Results> = {
 };
 
 /** The pack's own note that a percentage counts only the flour ("On % flour basis"), not the whole food. */
-const FLOUR_BASIS = /\bflour[\s-]basis\b|\b(?:of|in)\s+(?:the\s+)?total\s+flour\b|%\s*of\s+(?:the\s+)?flour\b/i;
+// "No maida added" says the 100% is about which flour (a real footnote: "#Made from wheat flour (atta). No maida added").
+const FLOUR_BASIS = /\bflour[\s-]basis\b|\b(?:of|in)\s+(?:the\s+)?total\s+flour\b|%\s*of\s+(?:the\s+)?flour\b|\bno\s+maida\s+(?:is\s+)?added\b/i;
 
 /** A footnote mark on a claim ("100% ATTA#"). The footnote can limit the claim, so it must be read before flagging. */
 const FOOTNOTE = /[*#^†]/;

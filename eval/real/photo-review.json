@@ -62,5 +62,14 @@
   "8906078262093|SNACK WELL LIVE HEALTHY": "Wrong (fixed): a lifestyle slogan about the person (\"live healthy\"), printed as a banner. Whether it presents the food as imparting health needs a person, so it is now reported, not flagged.",
   "8906041540104|refused": "Wrong (fixed): one pack; one photo cut the left edge of the list (\"Wheat Flour\" for \"Whole Wheat Flour\"), the other the bottom. Now merges.",
   "8906033744725|refused": "Now merges: a cropped ingredient read matched by the current merge.",
-  "8906043348586|refused": "Correct retake: the ingredient photo is blurred and cut off on the right."
+  "8906043348586|refused": "Correct retake: the ingredient photo is blurred and cut off on the right.",
+  "0001117002040|Zero Cholesterol": "Correct. The front claims Zero Cholesterol and the table prints saturated fatty acids 8.3 g per 100 g (checked on the photo), above the cholesterol-free condition.",
+  "8901063142442|100% ATTA": "Wrong (fixed): the claim carries a # footnote, read on the back: \"Made from wheat flour (atta). No maida added in the recipe\". The 100% is about which flour, so it is now reported, not flagged.",
+  "3948063139374|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
+  "8901058904741|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
+  "8901063012875|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
+  "8901063138162|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
+  "0846203003284|refused": "Now merges: a cropped ingredient read matched by the current merge (all photos uploaded the same day).",
+  "8901063017627|refused": "Correct: the front energy icon (2023) and the table (2024) are different editions (60 kcal per 12 g against 525 kcal per 100 g).",
+  "8901063093355|refused": "Correct: the two tables were photographed six years apart and differ (carbohydrate 67.7 g against 65 g)."
 }

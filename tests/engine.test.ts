@@ -67,6 +67,12 @@ describe('a percentage the pack says counts only the flour', () => {
     expect(evaluateAll(p).notSettled.some((n) => n.evidence.includes('footnote was not in the photos'))).toBe(true);
   });
 
+  it('reports "100% ATTA#" when the footnote says no maida was added (a real pack)', () => {
+    const p = { ...pack('100% ATTA#', 'Wheat flour (Atta)', 49), claims: [{ text: '100% ATTA#', location: 'front' as const }, { text: '#Made from wheat flour (atta). No maida added in the recipe', location: 'back' as const }] };
+    expect(evaluatePack(p)).toHaveLength(0);
+    expect(evaluateAll(p).notSettled.some((n) => n.evidence.includes('counts only the flour'))).toBe(true);
+  });
+
   it('still flags "100% Atta*" when its footnote was read and does not limit the claim', () => {
     const p = { ...pack('100% Atta*', 'Wheat flour (Atta)', 65.5), claims: [{ text: '100% Atta*', location: 'front' as const }, { text: '*Image for illustration only', location: 'front' as const }] };
     expect(evaluatePack(p)).toHaveLength(1);
