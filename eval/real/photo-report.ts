@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { auditPack } from '../../src/audit';
 import { toPer100g } from '../../src/nutrition/normalise';
 import { CATEGORIES, toPack } from './audit-off';
+import { redact } from './redact';
 
 const DIR = new URL('./', import.meta.url);
 const results = JSON.parse(readFileSync(new URL('./photo-results.json', DIR), 'utf8')) as Record<string, any>;
@@ -68,11 +69,12 @@ for (const r of all) {
 
   // Flags from the photos, each with a person's verdict once reviewed.
   for (const f of rep.flags) {
-    const verdict = review[`${r.code}|${f.claimText}`] ?? 'NOT YET REVIEWED';
+    const hide = (t: string) => redact(t, r.off, rep.productName);
+    const verdict = review[`${r.code}|${hide(f.claimText)}`] ?? 'NOT YET REVIEWED';
     bumpVerdict(verdict);
     const days = [...new Set(Object.values(r.photoDates ?? {}))];
     const editions = days.length > 1 ? `\n- **Photos uploaded on different days** (${Object.entries(r.photoDates).map(([k, v]) => `${k} ${v}`).join(', ')}): they may show different editions of the pack.` : '';
-    flags.push(`### [${r.code}](https://world.openfoodfacts.org/product/${r.code}) · ${rep.category}\n\n- **Claim read from the photo:** "${f.claimText}" (${f.ruleId})\n- **Evidence:** ${f.evidence}${editions}\n- **Review:** ${verdict}\n`);
+    flags.push(`### [${r.code}](https://world.openfoodfacts.org/product/${r.code}) · ${rep.category}\n\n- **Claim read from the photo:** "${hide(f.claimText)}" (${f.ruleId})\n- **Evidence:** ${hide(f.evidence)}${editions}\n- **Review:** ${verdict}\n`);
   }
   // Flags the typed data raises but the photo read does not (a miss by either side, worth a look).
   const typedFlags = auditPack(typed).flags.map((f) => f.ruleId);

@@ -31,7 +31,7 @@ const ref = (over: Partial<ReferenceValues['dailyLimits']> = {}): ReferenceValue
   dailyLimits: { sugarG: 50, satFatG: 20, sodiumMg: 2000, ...over },
   allowance: { value: 0.25, status: 'ASSUMPTION' },
   refusal: { kcalReconciliationTolerance: 0.15 },
-  extraction: { minOcrConfidence: 0.7, status: 'ASSUMPTION' },
+  extraction: { minOcrConfidence: 0.7, minFlagPhotoEdgePx: 800, status: 'ASSUMPTION' },
 });
 
 describe('toPer100g', () => {

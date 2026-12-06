@@ -18,4 +18,7 @@ refusal:
 # Software setting, not a regulatory value. Photos read below this are sent back for a retake.
 extraction:
   minOcrConfidence: 0.7
+  # A flag resting on the table or ingredient list read from a photo narrower than this (longest side, px) is
+  # reported instead: small print that size can't tell 0 from 6. Found on a real 283 x 412 px photo.
+  minFlagPhotoEdgePx: 800
   status: ASSUMPTION

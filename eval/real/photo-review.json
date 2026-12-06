@@ -18,5 +18,19 @@
   "8000500418512|refused": "Correct refusal. Two editions: the 2024 nutrition photo lists milk chocolate 18% and a different recipe from the 2026 ingredient photo (18.5%).",
   "8901063012608|refused": "Wrong (fixed). The nutrition photo caught a cropped copy of the same list (words missing from the middle of names); the merge now matches names whose words appear in order.",
   "8901063017399|refused": "Correct refusal. The 2023 front prints 60 kcal per 12 g (500 kcal per 100 g, checked on the photo); the 2024 table gives 525 kcal per 100 g (63 kcal per 12 g). The photos disagree, likely two editions.",
-  "8901063025516|100% ATTA": "Unconfirmed (now reported, not flagged). Atta is declared at 63%, but the pack prints \"On % flour basis. No maida is added\" (checked on the photo), so 100% refers to the flour. Whether that note is enough is for a person."
+  "8901063025516|100% ATTA": "Unconfirmed (now reported, not flagged). Atta is declared at 63%, but the pack prints \"On % flour basis. No maida is added\" (checked on the photo), so 100% refers to the flour. Whether that note is enough is for a person.",
+  "8901063035232|refused": "Wrong (fixed). Same-day photos; the nutrition photo caught a cropped copy of the list. Merges with the current code.",
+  "8901063142022|refused": "Correct refusal. Two editions: the 2018 nutrition photo lists refined and whole wheat flour (20%), the 2024 ingredient photo wheat flour (atta) 63%.",
+  "8901063035102|refused": "Correct retake. The nutrition photo is a small, cut-off corner of the table.",
+  "8901063162143|refused": "Correct retake. The only photo is a blurred front.",
+  "8901063164321|refused": "Correct retake. The only photo is a motion-blurred front.",
+  "8901401000458|refused": "Correct refusal, weak read. Both photos show the same ingredient strip of a casein-based drink powder; one read guessed biscuits, the other protein powder. The two reads disagree, so the merge refuses rather than pick.",
+  "8901719135118|refused": "Correct retake. The nutrition photo shows the barcode; the table is an unreadable sliver at the edge.",
+  "8901719135248|refused": "Now merges. The 2025 front and 2026 back show near-identical lists (one additive changed); the merge keeps the fuller list. Refusing was also defensible.",
+  "8901928014501|refused": "Wrong (fixed). Same-day photos; the nutrition photo caught a cropped copy of the list. Merges with the current code.",
+  "8901972062930|refused": "Correct refusal. The two lists declare cocoa solids 2.58% and 2.1% and different colours (INS 122 against 150a): two versions of the pack.",
+  "8906032018520|100% ATTA": "Correct per the photos. The front says 100% ATTA with no qualifier and the list declares atta at 58.6% (both checked; same-day photos). A note on an unphotographed side could change this.",
+  "8906032018810|100% ATTA": "Correct per the photos. The back declares Wheat Flour (Atta-58.6%) and shows no flour-basis note (checked); the front with 100% ATTA was uploaded a year earlier, so an edition change cannot be ruled out.",
+  "8906032019671|RICH IN DIETARY FIBER & *EASY TO DIGEST": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo.",
+  "8906032019671|*Due to high fibre content [brand] Nariyal Biscuits are easy to digest.": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo."
 }
