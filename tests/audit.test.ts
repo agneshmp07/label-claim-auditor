@@ -55,6 +55,20 @@ describe('auditPack', () => {
     expect(report.nutrition.note).toContain('serving size');
   });
 
+  it('holds a nutrition-table flag when the table does not add up', () => {
+    const lowFat = (satFatG: number) =>
+      auditPack(
+        biscuit({
+          claims: [{ text: 'Low Fat', location: 'front' }],
+          nutrition: { basis: 'per_100g', servingSizeG: null, energyKcal: 480, proteinG: 7, carbsG: 65, sugarsG: 20, addedSugarsG: null, fatG: 21, satFatG, fibreG: null, sodiumMg: null },
+        }),
+      );
+    expect(lowFat(10).flags.map((f) => f.claimText)).toEqual(['Low Fat']);
+    const held = lowFat(30);
+    expect(held.flags).toHaveLength(0);
+    expect(held.notSettled.find((n) => n.claimText === 'Low Fat')?.evidence).toContain("don't add up");
+  });
+
   it('refuses portion guidance when no nutrition table was read', () => {
     const report = auditPack(biscuit(), { profile: { ageYears: 30 } });
     expect(report.portion?.status).toBe('refused');

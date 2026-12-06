@@ -61,14 +61,6 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     };
   }
 
-  const results = evaluateAll(pack);
-  const flags = results.flags.map((flag) => ({
-    ...flag,
-    description: describeFlag(flag),
-    complaint: draftComplaint(flag, productName ?? 'this product'),
-  }));
-  const { notSettled, passed } = results;
-
   let per100g: Per100g | null = null;
   let issues: string[] = [];
   let note: string | null = null;
@@ -88,6 +80,20 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       note = 'The serving is printed in ml and is treated as grams for portion maths.';
     }
   }
+
+  const results = evaluateAll(pack);
+  const { notSettled, passed } = results;
+  // A table whose own figures don't add up was likely misread (a real blurred pack: added sugars read above total
+  // sugars), so nothing is flagged on its figures; the claim is reported with the reason.
+  const tableFlags = issues.length > 0 ? results.flags.filter((f) => f.against === 'nutrition table') : [];
+  for (const f of tableFlags) {
+    notSettled.push({ ruleId: f.ruleId, claimText: f.claimText, evidence: `${f.evidence} But the table's own figures don't add up (${issues.join(' ')}), so it may have been misread or misprinted. Not flagged.` });
+  }
+  const flags = results.flags.filter((f) => !tableFlags.includes(f)).map((flag) => ({
+    ...flag,
+    description: describeFlag(flag),
+    complaint: draftComplaint(flag, productName ?? 'this product'),
+  }));
 
   let portion: PortionResult | null = null;
   if (opts.profile) {
