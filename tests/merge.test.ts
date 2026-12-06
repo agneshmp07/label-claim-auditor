@@ -112,6 +112,15 @@ describe('mergePacks', () => {
     expect(mergePacks([again, ingredients]).ingredients.map((i) => i.name)).toEqual(['Toned Milk', 'Sugar']);
   });
 
+  it('does not compare a part found inside a compound with the compound\'s percentage (a real pack)', () => {
+    const ing = (list: Array<[string, number | null]>) => ExtractedPack.parse({ ...ingredients, ingredients: list.map(([name, declaredPercent], order) => ({ name, declaredPercent, order })) });
+    const full = ing([['Refined wheat flour (Maida)', null], ['Milk choco covering {Sugar, Milk solids (2.75%), Cocoa solids (1.37%)} 22.9%', 22.9], ['Sugar', null], ['Liquid glucose', null]]);
+    const split = ing([['Wheat flour (Maida)', null], ['Milk choco covering', 22.9], ['Cocoa solids', 1.37], ['Sugar', null]]);
+    expect(mergePacks([full, split]).ingredients).toHaveLength(4);
+    // The same ingredient with a different percentage is still refused.
+    expect(() => mergePacks([full, ing([['Milk choco covering', 30], ['Sugar', null], ['Liquid glucose', null]])])).toThrow(/different ingredients/);
+  });
+
   it('accepts a list cut off at the edge of another photo', () => {
     // A real pack: the nutrition photo caught "Refined W", "Chocochips", "Milk Solids", "Iodised Salt" of the full list.
     const full = ExtractedPack.parse({ ...ingredients, ingredients: ['Refined Wheat Flour (Maida)', 'Choco Chips {Chocochips [Sweetener]}', 'Oats', 'Milk Solids', 'Iodised Salt'].map((name, order) => ({ name, declaredPercent: null, order })) });

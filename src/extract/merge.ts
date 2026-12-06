@@ -72,8 +72,11 @@ function mergeIngredients(lists: IngredientEntry[][]): IngredientEntry[] {
   for (const other of sorted.slice(1)) {
     const matched = other.filter((i) => find(i.name));
     const samePercents = matched.every((i) => {
+      const hit = find(i.name)!;
+      // A part found inside a compound ("Cocoa solids 1.37%" inside "Choco covering {...} 22.9%") has its own percentage.
+      if (!hit.key.startsWith(normName(i.name))) return true;
       const a = i.declaredPercent;
-      const b = find(i.name)!.entry.declaredPercent;
+      const b = hit.entry.declaredPercent;
       // A percentage one read missed (often cut off) is not a disagreement; two different ones are.
       return a === null || b === null || Math.abs(a - b) <= roundingMargin(a) + roundingMargin(b);
     });

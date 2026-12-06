@@ -46,11 +46,16 @@
   "8901063093621|refused": "Correct: two photos show different ingredient lists (cashew 1.4% vs 4.5%), so two variants or editions.",
   "0001241000224|refused": "Correct: a casein-based powder, not a biscuit; the photos are read as two categories.",
   "8901063017481|refused": "Correct (safe): read right, but the pack disagrees with itself: front icon 63 kcal per 12 g, table 502 kcal per 100 g (60 kcal per 12 g).",
-  "8901063032927|refused": "Correct (safe): the nutrition photo shows a sideways-cropped strip of the ingredient list, read as fragments.",
+  "8901063032927|refused": "Wrong (fixed): a sideways-cropped strip of the same list; the merge no longer compares a part percentage with its compound. Now merges.",
   "9556439887138|refused": "Correct retake: the nutrition photo is blurred.",
   "4901464033817|refused": "Correct retake: the table is tiny and at an angle.",
   "7622202236938|refused": "Correct retake: the front is photographed sideways and small.",
   "8901063035263|refused": "Correct retake: the pack is crumpled and the bottom text is cut off.",
   "8901063142534|100% ATTA": "Unconfirmed: the photo shows the claim as \"100% ATTA#\" and the list does declare wheat flour (atta) at 65.5%, but the # footnote is not in any photo and may say \"on flour basis\" (seen on a sister pack). The reader dropped the #.",
-  "8901063162518|refused": "Debatable retake: the front is soft but readable; only the small print at the bottom is cut off."
+  "8901063162518|refused": "Debatable retake: the front is soft but readable; only the small print at the bottom is cut off.",
+  "8904422705319|100% ATTA": "Correct. The front prints 100% ATTA with no footnote mark; the list declares wheat flour (atta) at 64.8% (checked on the photo).",
+  "8901719112393|refused": "Correct retake: the nutrition photo is a blurred screen photo.",
+  "8902041020431|refused": "Correct retake: the pack is sideways with a sticker over the text.",
+  "8901928312904|refused": "Now merges: a cropped ingredient read matched by the current merge.",
+  "8901725014988|refused": "Wrong (fixed): one read split a compound ingredient, and its part (cocoa solids 1.37%) was compared with the compound (22.9%). Now merges."
 }
