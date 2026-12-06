@@ -14,3 +14,6 @@ eval/real/photos/
 eval/real/photo-results.json
 eval/real/photo-cache.json
 eval/real/photo-run.log
+# Golden dataset build output and corrections (name brands; photos are CC BY-SA)
+eval/gold/out/
+eval/gold/corrections.json
