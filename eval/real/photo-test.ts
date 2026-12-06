@@ -35,8 +35,17 @@ const cache: Record<string, string> = existsSync(CACHE) ? JSON.parse(readFileSyn
 const hash = (b64: string, prompt = EXTRACTION_PROMPT) => createHash('sha256').update(prompt).update(GEMINI_MODEL).update(b64).digest('hex');
 let apiCalls = 0;
 const live = defaultSender();
+// The full run read every photo with the prompt saved in run-prompt.txt. A later prompt change that only adds a field
+// (the FSSAI licence) replays those reads, so the rules can be retested without reading 1,274 packs again.
+// shortcut: replayed reads lack the new field; delete run-prompt.txt to read everything with the current prompt.
+const RUN_PROMPT_FILE = new URL('./run-prompt.txt', DIR);
+const RUN_PROMPT = existsSync(RUN_PROMPT_FILE) ? readFileSync(RUN_PROMPT_FILE, 'utf8') : null;
+const cachedKey = (b64: string, prompt?: string) => {
+  const key = hash(b64, prompt);
+  return cache[key] === undefined && !prompt && RUN_PROMPT && cache[hash(b64, RUN_PROMPT)] !== undefined ? hash(b64, RUN_PROMPT) : key;
+};
 const cachedSend: Sender = async (image) => {
-  const key = hash(image.data, image.prompt);
+  const key = cachedKey(image.data, image.prompt);
   if (cache[key] === undefined) {
     apiCalls++;
     cache[key] = await live(image);
@@ -44,7 +53,7 @@ const cachedSend: Sender = async (image) => {
   }
   return cache[key]!;
 };
-const allCached = (files: URL[]) => files.every((f) => existsSync(f) && cache[hash(readFileSync(f).toString('base64'))] !== undefined);
+const allCached = (files: URL[]) => files.every((f) => existsSync(f) && cache[cachedKey(readFileSync(f).toString('base64'))] !== undefined);
 
 // Which products: every claim-tagged pack, plus an even spread of others if asked.
 const tagged = JSON.parse(readFileSync(new URL('./off-packs.json', DIR), 'utf8')).products as Array<{ code: string; offCategory: string }>;

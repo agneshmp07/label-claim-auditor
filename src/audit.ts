@@ -1,4 +1,4 @@
-import { draftComplaint } from './complaint.js';
+import { draftComplaint, licenceNumbers } from './complaint.js';
 import { categoryStatus } from './config.js';
 import { buildFoodFacts, type FoodFacts } from './nutrition/facts.js';
 import { checkConsistency, toPer100g, type Per100g } from './nutrition/normalise.js';
@@ -12,6 +12,8 @@ export interface AuditReport {
   status: 'audited' | 'unsupported_category';
   category: string;
   productName: string | null;
+  /** 14-digit FSSAI licence or registration numbers read from the pack. FSSAI asks for one in a complaint. */
+  fssaiLicences: string[];
   /** Every claim read from the pack, so the reader sees what was found. */
   claims: string[];
   /** Each flag carries a complaint draft the shopper can copy. Nothing is sent. */
@@ -49,6 +51,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       status: 'unsupported_category',
       category: pack.category,
       productName,
+      fssaiLicences: licenceNumbers(pack.fssaiLicences),
       claims,
       flags: [],
       notSettled: [],
@@ -92,7 +95,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
   const flags = results.flags.filter((f) => !tableFlags.includes(f)).map((flag) => ({
     ...flag,
     description: describeFlag(flag),
-    complaint: draftComplaint(flag, productName ?? 'this product'),
+    complaint: draftComplaint(flag, productName ?? 'this product', licenceNumbers(pack.fssaiLicences)),
   }));
 
   let portion: PortionResult | null = null;
@@ -108,6 +111,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     status: 'audited',
     category: pack.category,
     productName,
+    fssaiLicences: licenceNumbers(pack.fssaiLicences),
     claims,
     flags,
     notSettled,

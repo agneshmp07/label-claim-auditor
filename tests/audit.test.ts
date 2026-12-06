@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { auditPack } from '../src/audit';
-import { draftComplaint } from '../src/complaint';
+import { draftComplaint, licenceNumbers } from '../src/complaint';
+import { mergePacks } from '../src/extract/merge';
 import { appendFlagLog } from '../src/log/flagLog';
 import { runPipeline } from '../src/pipeline';
 import { describeFlag, evaluatePack } from '../src/rules/engine';
@@ -148,6 +149,32 @@ describe('draftComplaint', () => {
     expect(text).toContain('"100% Atta"');
     expect(text).toContain(describeFlag(flag));
     expect(text).not.toMatch(/lying|fraud|cheat/i);
+  });
+
+  it('carries what FSSAI asks for: licence number, shop link and the photos to attach', () => {
+    const report = auditPack(biscuit({ fssaiLicences: ['100 1402 2002 711', '12345'] }));
+    expect(report.fssaiLicences).toEqual(['10014022002711']);
+    const text = report.flags[0]!.complaint;
+    expect(text).toContain('printed on the pack: 10014022002711');
+    expect(text).toContain('Bought online at:');
+    expect(text).toContain('a photo of the ingredient list');
+  });
+
+  it('asks the shopper for the licence number when none was read', () => {
+    const text = auditPack(biscuit()).flags[0]!.complaint;
+    expect(text).toContain('[the 14-digit number next to the fssai logo on the pack]');
+  });
+});
+
+describe('licence numbers', () => {
+  it('keeps only 14-digit numbers, once each', () => {
+    expect(licenceNumbers(['Lic. No. 10014022002711', '10014022002711', '1001402200271', null as never].filter(Boolean))).toEqual(['10014022002711']);
+  });
+
+  it('keeps the manufacturer and the marketer licence from different photos', () => {
+    const front = biscuit({ fssaiLicences: ['12223999000031'] });
+    const back = biscuit({ claims: [], fssaiLicences: ['10014022002711', '12223999000031'] });
+    expect(mergePacks([front, back]).fssaiLicences).toEqual(['12223999000031', '10014022002711']);
   });
 });
 

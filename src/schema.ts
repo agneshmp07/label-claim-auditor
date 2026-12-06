@@ -66,6 +66,8 @@ export const ExtractedPack = z.object({
   claims: z.array(Claim),
   ingredients: z.array(IngredientEntry),
   nutrition: NutritionPanel.nullable(),
+  /** FSSAI licence or registration numbers printed on the pack (manufacturer, marketer). FSSAI asks for one in a complaint. */
+  fssaiLicences: z.array(z.string()).nullish(),
   /** 0 to 1. Low values must lead to a retake request, not a guess. */
   ocrConfidence: z.number().min(0).max(1),
 });

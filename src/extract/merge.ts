@@ -143,6 +143,8 @@ export function mergePacks(packs: ExtractedPack[]): ExtractedPack {
     claims,
     ingredients,
     nutrition,
+    // Manufacturer and marketer often print different licences: keep every one.
+    fssaiLicences: [...new Set(packs.flatMap((p) => p.fssaiLicences ?? []))],
     // The weakest read limits the whole pack, so one blurry photo cannot hide behind a sharp one.
     ocrConfidence: Math.min(...packs.map((p) => p.ocrConfidence)),
   });

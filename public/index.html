@@ -679,7 +679,7 @@
           setTimeout(() => (copy.textContent = 'Copy complaint text'), 2000);
         });
         const details = el('details', {}, el('summary', { text: 'Report it to FSSAI' }),
-          el('p', { className: 'small muted', text: "Copy this ready-made text, add your name and contact, and paste it into FSSAI's Food Safety Connect app. Nothing is sent from here." }),
+          el('p', { className: 'small muted', text: "Copy this ready-made text, fill in the bracketed parts, and file it in FSSAI's Food Safety Connect app or at foscos.fssai.gov.in/consumergrievance with a photo of the front of the pack and of the part it conflicts with. Nothing is sent from here." }),
           copy, box);
         card.append(details);
         panel.append(card);
