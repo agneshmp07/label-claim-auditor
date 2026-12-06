@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/agneshmp07/label-claim-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/agneshmp07/label-claim-auditor/actions/workflows/ci.yml)
 
+**Live demo: https://label-claim-auditor.vercel.app** (try the example pack, or photograph a real one)
+
 A shopper photographs an Indian packaged food and gets three answers on one phone screen:
 
 1. **Claim Check**: does each claim ("100% Milk", "low fat", "rich in calcium", "no added sugar", "no preservatives", "natural") hold up against the pack's own ingredient list, nutrition table and the FSSAI claims regulations? Each claim gets a card: conflicts show the evidence, cite the rule and offer copy-ready complaint text; claims that hold say why; what a label can't settle says what is missing.
@@ -40,6 +42,10 @@ npm run eval      # golden rule cases; exits non-zero on any failure
 npm run typecheck
 ```
 
+### Deployment
+
+Hosted on Vercel: `public/index.html` is served as a static page and `api/audit.ts` runs the check as a function (settings in `vercel.json`). Every push to `main` deploys. The function reads `GEMINI_API_KEY` from the project's environment variables, keeps no flag log, and allows `PHOTO_CHECKS_PER_HOUR` photo checks per visitor (default 10) so the public demo can't run through the key.
+
 Portion guidance needs an age. Following the brief, servings = (daily limit × 25%) ÷ amount per serving, for sugar, saturated fat and sodium; the smallest wins and is rounded down. It is refused for under-18s, pregnancy or breastfeeding, listed conditions, a matching allergen, and labels whose numbers don't reconcile.
 
 ## Layout
@@ -58,6 +64,8 @@ src/audit.ts               runs all checks; only enabled categories
 src/pipeline.ts            photo or JSON -> audit, shared by CLI and web page
 src/complaint.ts           drafts a complaint for a person to review (M6)
 src/log/flagLog.ts         internal-only flag log, git-ignored (M7)
+src/http.ts                /api/audit handler shared by the local server and Vercel
+api/audit.ts               Vercel function
 src/server.ts, public/     local web page and JSON API (M5)
 src/cli.ts                 command-line audit
 rules/claims.yaml          rules as data (one entry per clause)
