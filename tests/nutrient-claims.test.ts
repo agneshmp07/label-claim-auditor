@@ -197,6 +197,22 @@ describe('comparative claims (regulation 5(4), 5(5))', () => {
 });
 
 describe('no added sugar (regulation 6(1))', () => {
+  it('reads the pack own "made with" line when no ingredient list was read (a real pack listed jaggery only there)', () => {
+    const p = pack(['NO ADDED SUGAR', 'Made with Jowar Millet, Coconut, Pure Butter, Natural Jaggery, Whole Wheat, Milk, Salt and nothing else!'], null, { ingredients: [] });
+    expect(result(p).flags).toEqual(['NO ADDED SUGAR']);
+    expect(evaluatePack(p)[0]?.evidence).toContain('the pack says it is made with Natural Jaggery');
+  });
+
+  it('does not take a negated "made with" item as a sugar', () => {
+    const p = pack(['No Added Sugar', 'Made with whole oats and no added sugar', 'Made without refined sugar'], null, { ingredients: [] });
+    expect(result(p).flags).toEqual([]);
+  });
+
+  it('ignores the "made with" line when a real ingredient list was read', () => {
+    const p = pack(['No Added Sugar', 'Made with jaggery-free goodness'], null, { ingredients: ['Oats', 'Milk'] });
+    expect(result(p).flags).toEqual([]);
+  });
+
   it('flags date paste used in place of sugar, and reports whole dates', () => {
     expect(result(pack(['No Added Sugar'], null, { ingredients: ['Oats', 'Date paste'] })).flags).toEqual(['No Added Sugar']);
     const r = result(pack(['No Added Sugar', 'Contains naturally occurring sugars'], { sugarsG: 20 }, { ingredients: ['Oats', 'Dates'] }));

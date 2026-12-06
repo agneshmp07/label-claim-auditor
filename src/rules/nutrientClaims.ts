@@ -131,6 +131,18 @@ export const matchesAny = (patterns: string[] | undefined, text: string) => (pat
 export const wordRe = (w: string) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i');
 export const namesWith = (pack: ExtractedPack, words: string[]) =>
   pack.ingredients.filter((i) => words.some((w) => wordRe(w).test(i.name)));
+/**
+ * The items of the pack's own "Made with A, B and C (and nothing else)" line. Used only when no ingredient
+ * list was read, so a sugar named there is not missed. Negated items ("without sugar", "no added sugar") are dropped.
+ */
+export function madeWithItems(pack: ExtractedPack): ExtractedPack['ingredients'] {
+  return pack.claims
+    .flatMap((c) => /\bmade\s+(?:with|from|using)\b(.*)/i.exec(c.text)?.[1]?.replace(/\band\s+nothing\s+else\b.*/i, '').split(/,|&|\band\b/i) ?? [])
+    .map((name) => name.replace(/[!.*]+$/, '').trim())
+    .filter((name) => name && !/\b(no|not|without|zero|free|less|added)\b/i.test(name))
+    .map((name, order) => ({ name, declaredPercent: null, order }));
+}
+
 const list = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 
 /* ---------- reading the pack's figures ---------- */
@@ -494,13 +506,17 @@ export function noAddedSugarResults(pack: ExtractedPack, rule: Rule, cfg = loadN
     const reasons: string[] = [];
     let against: NonNullable<Flag['against']> = 'ingredients';
 
+    // With no ingredient list read, the pack's own "made with" line is the next best list.
+    const fromMadeWith = pack.ingredients.length === 0;
+    const src = fromMadeWith ? { ...pack, ingredients: madeWithItems(pack) } : pack;
+    const where = fromMadeWith ? 'the pack says it is made with' : 'the ingredient list includes';
     // Sugar alcohols, "sugar-free" ingredients and flavourings named after a sugar are not added sugars.
-    const sugars = namesWith(pack, def.sugarIngredients).filter((i) => !notSugar.test(i.name) && !statement.test(i.name));
-    if (sugars.length) reasons.push(`the ingredient list includes ${list(sugars.map((i) => i.name))}`);
-    const containing = namesWith(pack, def.sugarContainingIngredients).filter((i) => !sugars.includes(i));
-    if (containing.length) reasons.push(`the ingredient list includes ${list(containing.map((i) => i.name))}, which contain sugars`);
-    const substitutes = namesWith(pack, def.sugarSubstituteIngredients).filter((i) => !sugars.includes(i) && !containing.includes(i));
-    if (substitutes.length) reasons.push(`the ingredient list includes ${list(substitutes.map((i) => i.name))}, which contain sugars that stand in for added sugar`);
+    const sugars = namesWith(src, def.sugarIngredients).filter((i) => !notSugar.test(i.name) && !statement.test(i.name));
+    if (sugars.length) reasons.push(`${where} ${list(sugars.map((i) => i.name))}`);
+    const containing = namesWith(src, def.sugarContainingIngredients).filter((i) => !sugars.includes(i));
+    if (containing.length) reasons.push(`${where} ${list(containing.map((i) => i.name))}, which contain sugars`);
+    const substitutes = namesWith(src, def.sugarSubstituteIngredients).filter((i) => !sugars.includes(i) && !containing.includes(i));
+    if (substitutes.length) reasons.push(`${where} ${list(substitutes.map((i) => i.name))}, which contain sugars that stand in for added sugar`);
     const added = reading(pack, 'addedSugarsG');
     if (added.ok && added.value - added.margin > 0) {
       reasons.push(`the nutrition table declares ${fmt(added.value)} g of added sugars per ${per}`);
