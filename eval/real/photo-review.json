@@ -86,5 +86,9 @@
   "8906074826640|TIME TO GET HEALTHY": "Correct. Printed on the front (checked on the photo); regulation 8(3) bars describing a food as healthy.",
   "8906074826640|Healthy Food": "Correct. Printed in the front tick list (checked on the photo); regulation 8(3) bars describing a food as healthy.",
   "8906009994291|refused": "Was a wrong refusal: the nutrition photo cut the ingredient list through the middle of the lines, so pieces ran across two entries. Fixed in merge.ts; now merges. All photos from the same day.",
-  "8906033745050|refused": "Correct refusal. Photos from 2018, 2020 and 2025 show different editions of the pack."
+  "8906033745050|refused": "Correct refusal. Photos from 2018, 2020 and 2025 show different editions of the pack.",
+  "8906161390658|HIGH FIBER": "Correct. The table prints dietary fibre 5.11 g per 100 g (checked on the photo) and 467.2 kcal, so about 1.1 g per 100 kcal: below both the 6 g per 100 g and the 3 g per 100 kcal conditions.",
+  "7435870713447|100% natural, simple & familiar ingredients": "Was a wrong flag: natural is one of a list of words describing the ingredients, the wording Schedule V allows. Fixed in rules/wording_claims.yaml; no longer flagged.",
+  "7435870713447|Tastes like a dessert... but a healthy one!": "Correct. Printed on the front (checked in the read); it presents the food as healthy, which regulation 8(3) bars.",
+  "8908013328130|refused": "Was a wrong refusal: the nutrition photo read split the compounds into their parts and missed the top line, so it had more entries than the full list and was used as the base. Fixed in merge.ts (the read with the most text is also tried, needing every entry to match); now merges. All photos from the same day."
 }

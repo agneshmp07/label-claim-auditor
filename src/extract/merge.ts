@@ -40,7 +40,8 @@ function compareTables(a: NutritionPanel, b: NutritionPanel, servingSize: number
   return { compared };
 }
 
-const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+// A printed percentage is compared on its own (declaredPercent), so it is left out of the name.
+const normName = (s: string) => s.toLowerCase().replace(/\d+(?:\.\d+)?\s*%/g, '').replace(/[^a-z0-9]+/g, '');
 const nameWords = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 /** A cropped read can drop words from the middle of a name: every word it kept appears, in order, in the full name. */
 function wordsInOrder(part: string[], full: string[]): boolean {
@@ -59,6 +60,20 @@ function mergeIngredients(lists: IngredientEntry[][]): IngredientEntry[] {
   // The fullest read first: most entries, then most text (a cropped read has shorter names).
   const chars = (l: IngredientEntry[]) => l.reduce((n, i) => n + i.name.length, 0);
   const sorted = [...lists].sort((a, b) => b.length - a.length || chars(b) - chars(a));
+  // A read that split compounds into their parts has the most entries but is not the fullest (a real pack):
+  // the read with the most text is tried as the base too.
+  const mostText = [...lists].sort((a, b) => chars(b) - chars(a))[0];
+  try {
+    return mergeOnto(sorted, INGREDIENT_OVERLAP);
+  } catch (e) {
+    if (!mostText || mostText === sorted[0]) throw e;
+    // Stricter: every entry of every other read must be found in it.
+    return mergeOnto([mostText, ...sorted.filter((l) => l !== mostText)], 1);
+  }
+}
+
+/** Checks every other read against the first one and returns the first. */
+function mergeOnto(sorted: IngredientEntry[][], overlap: number): IngredientEntry[] {
   const longest = sorted[0] ?? [];
   const names = longest.map((i) => ({ key: normName(i.name), words: nameWords(i.name), entry: i }));
   // A photo's edge can cut a name ("Refined W") or catch only a nested item ("Chocochips" inside "Choco Chips {...}").
@@ -91,7 +106,7 @@ function mergeIngredients(lists: IngredientEntry[][]): IngredientEntry[] {
       // A percentage one read missed (often cut off) is not a disagreement; two different ones are.
       return a === null || b === null || Math.abs(a - b) <= roundingMargin(a) + roundingMargin(b);
     });
-    if (matched.length < INGREDIENT_OVERLAP * other.length || !samePercents) {
+    if (matched.length < overlap * other.length || !samePercents) {
       throw new MergeConflictError('More than one photo lists different ingredients. Send one photo of the ingredient list.');
     }
   }

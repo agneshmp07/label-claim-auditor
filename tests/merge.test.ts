@@ -137,6 +137,13 @@ describe('mergePacks', () => {
     expect(() => mergePacks([ing(['REFINED', 'SUGAR', '211), COLOUR (INS 150', 'TARTRAZINE}, EGG', 'IODISED SALT']), full])).toThrow(/different ingredients/);
   });
 
+  it('accepts a read that split compounds into parts and missed the top line, checked against the fuller read (a real pack)', () => {
+    const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
+    const full = ing(['Almonds', 'Dark Compound [Sugar, Edible Vegetable Fat, Cocoa Solids, Emulsifiers (INS 322)]', 'Peanuts', 'Honey', 'Rice Crispies (Rice Flour, Sugar, Malt Extract, Calcium Carbonate)', 'Sunflower Oil', 'Cocoa Powder']);
+    const split = ing(['Dark Compound', 'Edible Vegetable Fat', 'Cocoa Solids', 'Emulsifiers', 'Peanuts', 'Honey', 'Rice Flour', 'Sugar', 'Calcium']);
+    expect(mergePacks([split, full]).ingredients).toHaveLength(7);
+  });
+
   it('refuses two recipes even when compounds end with the same item (a real pack)', () => {
     const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
     const old = ing(['Greek Yogurt (Toned Milk, Milk Solids, Permitted Lactic Acid Cultures)', 'Blueberry Pulp (Sugar, Blueberry, Natural Color (INS 163 (ii)), Lemon Juice Concentrate)']);

@@ -98,6 +98,10 @@ describe('restricted words (regulation 9(2), Schedule V)', () => {
     expect(by('R-RESTRICTED-DESCRIPTORS', pack(['100% Natural'], BISCUIT)).flags).toEqual(['100% Natural']);
     expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Made from natural ingredients'], BISCUIT)).flags).toEqual([]);
     expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Contains naturally occurring sugars'], BISCUIT)).flags).toEqual([]);
+    // A real pack: "natural" is one of a list of words describing the ingredients.
+    expect(by('R-RESTRICTED-DESCRIPTORS', pack(['100% natural, simple & familiar ingredients'], BISCUIT)).flags).toEqual([]);
+    expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Natural and wholesome ingredients'], BISCUIT)).flags).toEqual([]);
+    expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Natural biscuits with real ingredients'], BISCUIT)).flags).toEqual(['Natural biscuits with real ingredients']);
   });
   it('reports, not flags, "natural" naming one ingredient the list gives only by INS number', () => {
     // A real pack: "100% NATURAL STEVIA" on biscuits whose list says "Sweetener (INS 965(i), INS 960)".
