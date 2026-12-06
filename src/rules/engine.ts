@@ -140,11 +140,21 @@ const MODULES: Record<string, (pack: ExtractedPack, rule: Rule) => Results> = {
   'unqualified-hundred-percent': (p, r) => hundredResults(p, r),
 };
 
+/** The pack's own note that a percentage counts only the flour ("On % flour basis"), not the whole food. */
+const FLOUR_BASIS = /\bflour[\s-]basis\b|\b(?:of|in)\s+(?:the\s+)?total\s+flour\b|%\s*of\s+(?:the\s+)?flour\b/i;
+
 /** The percentage-claim rule, in the same shape as the modules. */
 function percentResults(pack: ExtractedPack, rule: Rule, aliases: Record<string, string[]>): Results {
   const out: Results = { flags: [], notSettled: [], passed: [] };
+  const basisNote = pack.claims.find((c) => FLOUR_BASIS.test(c.text));
   for (const m of percentMatches(pack, aliases)) {
-    if (m.verdict === 'contradicted') {
+    if (m.verdict === 'contradicted' && basisNote) {
+      out.notSettled.push({
+        ruleId: rule.id,
+        claimText: m.claimText,
+        evidence: `Front claim "${m.claimText}" and "${m.ingredientName}" declared at ${m.declared}%, but the pack says "${basisNote.text}": the claim counts only the flour, and ${m.declared}% of the whole food can be all of its flour. Whether that note is enough to stop the claim misleading needs a person to decide.`,
+      });
+    } else if (m.verdict === 'contradicted') {
       out.flags.push({
         ruleId: rule.id,
         claimText: m.claimText,

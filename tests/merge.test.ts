@@ -117,6 +117,14 @@ describe('mergePacks', () => {
     const full = ExtractedPack.parse({ ...ingredients, ingredients: ['Refined Wheat Flour (Maida)', 'Choco Chips {Chocochips [Sweetener]}', 'Oats', 'Milk Solids', 'Iodised Salt'].map((name, order) => ({ name, declaredPercent: null, order })) });
     const edge = ExtractedPack.parse({ ...ingredients, ingredients: ['Refined W', 'Chocochips', 'Milk Solids', 'Iodised Salt'].map((name, order) => ({ name, declaredPercent: null, order })) });
     expect(mergePacks([edge, full]).ingredients).toHaveLength(5);
+    // "Hydrogenat" is the start of one name and also inside another that has a percentage: the start wins.
+    const withFat = ExtractedPack.parse({ ...full, ingredients: [{ name: 'Choco Chips {Fat (Hydrogenated)}', declaredPercent: 18, order: 0 }, { name: 'Hydrogenated Oil (Palm)', declaredPercent: null, order: 1 }, { name: 'Oats', declaredPercent: 5, order: 2 }] });
+    const cut = ExtractedPack.parse({ ...full, ingredients: [{ name: 'Hydrogenat', declaredPercent: null, order: 0 }, { name: 'Oats', declaredPercent: null, order: 1 }] });
+    expect(() => mergePacks([cut, withFat])).not.toThrow();
+    // A real pack: the edge of the nutrition photo read "SWEETENED CONDENSED SOLIDS" for the full milk products entry.
+    const milk = ExtractedPack.parse({ ...full, ingredients: [{ name: 'Milk products [sweetened condensed partly skimmed milk & milk solids] 4%', declaredPercent: 4, order: 0 }, { name: 'Sugar', declaredPercent: null, order: 1 }] });
+    const gap = ExtractedPack.parse({ ...full, ingredients: [{ name: 'SWEETENED CONDENSED SOLIDS', declaredPercent: null, order: 0 }, { name: 'SUGAR', declaredPercent: null, order: 1 }] });
+    expect(() => mergePacks([gap, milk])).not.toThrow();
   });
 
   it('refuses the same ingredient with a different declared percentage', () => {

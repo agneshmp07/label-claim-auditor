@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { categoryStatus } from '../src/config';
 import { parsePercentClaim } from '../src/rules/claimParser';
-import { describeFlag, evaluatePack, loadRules, pendingRules } from '../src/rules/engine';
+import { describeFlag, evaluateAll, evaluatePack, loadRules, pendingRules } from '../src/rules/engine';
 import { ExtractedPack } from '../src/schema';
 
 const pack = (claim: string, ingredientName: string, declaredPercent: number | null) =>
@@ -50,6 +50,15 @@ describe('evaluatePack', () => {
     const text = describeFlag(flag!).toLowerCase();
     expect(text).toContain('conflicts with the listed ingredients');
     expect(text).not.toMatch(/lying|lies|fraud|cheat/);
+  });
+});
+
+describe('a percentage the pack says counts only the flour', () => {
+  it('reports, not flags, "100% Atta" when the pack notes the claim is on a flour basis', () => {
+    // A real pack: front "100% ATTA", back "Made with wheat flour (Atta). On % flour basis.", atta declared at 63%.
+    const p = { ...pack('100% Atta', 'Wheat flour (Atta)', 63), claims: [{ text: '100% Atta', location: 'front' as const }, { text: 'Made with wheat flour (Atta). On % flour basis.', location: 'back' as const }] };
+    expect(evaluatePack(p)).toHaveLength(0);
+    expect(evaluateAll(p).notSettled.map((r) => r.ruleId)).toContain('R-PCT-CLAIM-CONTRADICTION');
   });
 });
 

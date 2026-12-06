@@ -41,6 +41,13 @@ function compareTables(a: NutritionPanel, b: NutritionPanel, servingSize: number
 }
 
 const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+const nameWords = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/** A cropped read can drop words from the middle of a name: every word it kept appears, in order, in the full name. */
+function wordsInOrder(part: string[], full: string[]): boolean {
+  let i = 0;
+  for (const w of full) if (i < part.length && w.startsWith(part[i]!)) i++;
+  return i === part.length;
+}
 /** Share of the shorter list's names that the longer list also has, used to tell a cropped read from a different list. */
 const INGREDIENT_OVERLAP = 0.8;
 
@@ -49,20 +56,26 @@ const INGREDIENT_OVERLAP = 0.8;
  * how much of it was in frame; a different list, or a different declared percentage, is refused.
  */
 function mergeIngredients(lists: IngredientEntry[][]): IngredientEntry[] {
-  const sorted = [...lists].sort((a, b) => b.length - a.length);
+  // The fullest read first: most entries, then most text (a cropped read has shorter names).
+  const chars = (l: IngredientEntry[]) => l.reduce((n, i) => n + i.name.length, 0);
+  const sorted = [...lists].sort((a, b) => b.length - a.length || chars(b) - chars(a));
   const longest = sorted[0] ?? [];
-  const names = longest.map((i) => ({ key: normName(i.name), entry: i }));
+  const names = longest.map((i) => ({ key: normName(i.name), words: nameWords(i.name), entry: i }));
   // A photo's edge can cut a name ("Refined W") or catch only a nested item ("Chocochips" inside "Choco Chips {...}").
   const find = (name: string) => {
     const key = normName(name);
-    return names.find((n) => n.key === key) ?? (key.length >= 4 ? names.find((n) => n.key.startsWith(key) || n.key.includes(key)) : undefined);
+    if (key.length < 4) return names.find((n) => n.key === key);
+    const words = nameWords(name);
+    return names.find((n) => n.key === key) ?? names.find((n) => n.key.startsWith(key)) ?? names.find((n) => n.key.includes(key))
+      ?? (words.length >= 2 ? names.find((n) => wordsInOrder(words, n.words)) : undefined);
   };
   for (const other of sorted.slice(1)) {
     const matched = other.filter((i) => find(i.name));
     const samePercents = matched.every((i) => {
       const a = i.declaredPercent;
       const b = find(i.name)!.entry.declaredPercent;
-      return a === b || (a !== null && b !== null && Math.abs(a - b) <= roundingMargin(a) + roundingMargin(b));
+      // A percentage one read missed (often cut off) is not a disagreement; two different ones are.
+      return a === null || b === null || Math.abs(a - b) <= roundingMargin(a) + roundingMargin(b);
     });
     if (matched.length < INGREDIENT_OVERLAP * other.length || !samePercents) {
       throw new MergeConflictError('More than one photo lists different ingredients. Send one photo of the ingredient list.');
