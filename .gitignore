@@ -5,3 +5,6 @@ dist/
 *.log
 # Internal flag log. Never commit it: it may name brands.
 internal/
+
+.vercel
+.env*

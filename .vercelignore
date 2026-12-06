@@ -1,0 +1,4 @@
+.env
+.env.*
+internal/
+node_modules/
