@@ -1,5 +1,7 @@
 # Label Claim Auditor
 
+[![CI](https://github.com/agneshmp07/label-claim-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/agneshmp07/label-claim-auditor/actions/workflows/ci.yml)
+
 A shopper photographs an Indian packaged food and gets three answers on one phone screen:
 
 1. **Claim Check**: does each claim ("100% Milk", "low fat", "rich in calcium", "no added sugar", "no preservatives", "natural") hold up against the pack's own ingredient list, nutrition table and the FSSAI claims regulations? Each claim gets a card: conflicts show the evidence, cite the rule and offer copy-ready complaint text; claims that hold say why; what a label can't settle says what is missing.
@@ -87,7 +89,7 @@ Biscuits, dairy drinks and juices are enabled. Chips and protein powders are pla
 - [x] M5 Mobile web page: photo capture, result card with three tabs, retake flow, example pack
 - [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
-- [~] M8 Hardening: 148 unit tests and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); the Vitest run itself is blocked on this machine (see RISKS.md)
+- [x] M8 Hardening: 148 unit tests and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); GitHub Actions runs the typecheck, tests and eval on every push
 
 ## Disclaimer
 Gives information to help shoppers read labels. It is not medical or dietary advice, and a flag is not a legal finding.

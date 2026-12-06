@@ -4,7 +4,7 @@ Things that are uncertain, unverified or assumed. Update this file whenever some
 
 ## Not yet verified
 - **Legal review of every citation.** All 11 active rules carry `clauseVerified: false`, so the page says "citation awaiting legal review" on every flag. The clause text was read from the official compendium (FSSAI, Advertising and Claims Regulations, version II, 16.11.2021, 23 pages) and the "100%" press release (30 May 2025), but no lawyer has confirmed the reading. A person should compare `rules/nutrient_claims.yaml` and `rules/wording_claims.yaml` with the compendium line by line before any public use.
-- **Vitest** cannot start on this machine: Windows Application Control blocks the native `rollup` binary. All 148 unit tests were run through a scratch stand-in for the Vitest API. Run `npm test` on a machine that allows the binary before relying on the results.
+- **Vitest** cannot start on the development PC (Windows Application Control blocks the native `rollup` binary), so it runs on GitHub Actions instead: all 148 tests pass there with real Vitest, along with the typecheck and the golden eval, on every push.
 - **Photo reading** has been run live with Gemini on two real packs (Nescafé Choco Mocha, three photos; Real Activ coconut water, two photos). Both read correctly and gave no false flags. Two packs is a small sample; the confidence gate and the new `percentRIBasis`, `transFatG` and `cholesterolMg` fields have not yet been seen on a pack that prints them.
 - **Picking a photo through the phone's file chooser** was not clicked through in a browser; the upload was tested by sending the same request the page builds.
 
