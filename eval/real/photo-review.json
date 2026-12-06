@@ -32,5 +32,7 @@
   "8906032018520|100% ATTA": "Correct per the photos. The front says 100% ATTA with no qualifier and the list declares atta at 58.6% (both checked; same-day photos). A note on an unphotographed side could change this.",
   "8906032018810|100% ATTA": "Correct per the photos. The back declares Wheat Flour (Atta-58.6%) and shows no flour-basis note (checked); the front with 100% ATTA was uploaded a year earlier, so an edition change cannot be ruled out.",
   "8906032019671|RICH IN DIETARY FIBER & *EASY TO DIGEST": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo.",
-  "8906032019671|*Due to high fibre content [brand] Nariyal Biscuits are easy to digest.": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo."
+  "8906032019671|*Due to high fibre content [brand] Nariyal Biscuits are easy to digest.": "Wrong (fixed). The table photo is 283 x 412 px; zoomed in, the fibre value could be 0 g or 6 g, and the reader said 0 g every time. Flags resting on a photo under 800 px across are now reported with a request for a closer photo.",
+  "8904287005401|refused": "Correct retake: the ingredients photo is blurred and unreadable.",
+  "8908013328192|refused": "Correct retake: the nutrition photo cuts off the row labels, on a three-flavour table."
 }
