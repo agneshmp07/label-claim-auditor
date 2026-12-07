@@ -105,5 +105,11 @@
   "8908013328130|LOW SODIUM": "Correct. LOW SODIUM is a badge on the back; the table prints 16.38 mg sodium per 12.5 g cookie (checked on the photo), 131 mg per 100 g, above the 120 mg condition.",
   "8901233018362|2 serves daily as part of a varied balanced diet and healthy active lifestyle": "Was a wrong flag: healthy describes the lifestyle, not the drink. Fixed in rules/wording_claims.yaml; now reported as a healthy-diet statement for a person to check against regulation 8(1).",
   "8906151232715|refused": "Correct refusal. The two tables differ (30 g serving against 15 g, different energy and fat), so the photos are not of one table.",
-  "9899247649995|refused": "Was a wrong refusal (one read split the biscuit rolls and chocolate compounds); now merges with the fixes from this run, no flags."
+  "9899247649995|refused": "Was a wrong refusal (one read split the biscuit rolls and chocolate compounds); now merges with the fixes from this run, no flags.",
+  "8906153561707|HEALTHY": "Correct. STERILISED / NUTRITIOUS / HEALTHY is printed on the front beside the product name (checked on the zoomed photo); regulation 8(3) bars describing a food as healthy.",
+  "8901262151313|refused": "Was a wrong refusal (one read missed the 6.5% and the stabiliser); now merges with the fixes from this run. Photos one day apart.",
+  "8906084522075|LOW CALORIES": "Correct. Printed on the front; the table prints 54 kcal per 100 ml (checked on the photo, and protein, carbohydrate and fat add up to it), above the 20 kcal per 100 ml low-energy condition for liquids.",
+  "8906084522075|LOW SUGAR": "Correct. Printed on the front; the table prints total sugar 6.4 g per 100 ml (checked on the photo), above the 2.5 g per 100 ml low-sugars condition for liquids.",
+  "8906190870091|refused": "Correct, safe refusal. One read of the ingredient photo caught only part of the table, and the two reads disagree on trans fat (0.17 against 0.1 g).",
+  "8904083300403|refused": "Was a wrong refusal (a two-item read of the list from the nutrition photo); now merges with the fixes from this run, no flags."
 }
