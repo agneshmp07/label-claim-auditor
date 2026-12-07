@@ -4,11 +4,10 @@
 
 **Live demo: https://unpackt.vercel.app** (try the example pack, or photograph a real one). Unpackt was called Label Claim Auditor; the old address, label-claim-auditor.vercel.app, still works.
 
-A shopper photographs an Indian packaged food and gets three answers on one phone screen:
+A shopper photographs an Indian packaged food and gets two answers on one phone screen:
 
 1. **Claim Check**: does each claim ("100% Milk", "low fat", "rich in calcium", "no added sugar", "no preservatives", "natural") hold up against the pack's own ingredient list, nutrition table and the FSSAI claims regulations? Each claim gets a card: conflicts show the evidence, cite the rule and offer copy-ready complaint text; claims that hold say why; what a label can't settle says what is missing.
 2. **Food Facts**: what one serving gives, the good and the watch-outs in plain words, and each serving's share of a day's sugar, saturated fat and sodium.
-3. **Eat-it-Smart**: a portion that fits within general daily limits, with a short screening first and refusals when it isn't sensible to suggest one.
 
 Or search a product by name or barcode: the details come from [Open Food Facts](https://world.openfoodfacts.org) (`/api/search`), are checked the same way, and are labelled as a volunteer record that may not match the pack in hand (no complaint draft is offered for them). Foods outside the six categories show their nutrition and ingredients with no claim check.
 
@@ -17,8 +16,8 @@ Node.js with TypeScript, no front-end framework. Works for biscuits, milk drinks
 Status: **portfolio build, end to end.** The daily limits come from the project brief and the benefit and con wording from public UK and EU references, all marked not dietitian-reviewed. Every rule cites its regulation from the official FSSAI compendium and is marked awaiting legal review. See [RISKS.md](RISKS.md) for what a production version needs.
 
 ## Design rules
-1. A vision model only **reads** the pack and returns JSON that is validated against `src/schema.ts`. It never decides a flag, verdict or portion.
-2. Every flag, comparison and portion is deterministic code that can be re-run and unit-tested.
+1. A vision model only **reads** the pack and returns JSON that is validated against `src/schema.ts`. It never decides a flag or verdict.
+2. Every flag and comparison is deterministic code that can be re-run and unit-tested.
 3. Every flag shows its evidence and cites a rule id, clause and source URL.
 4. Flag wording is always "this claim conflicts with [the listed ingredients / the nutrition table] per [clause]" (or "this claim's wording conflicts with [clause]"), never an accusation. FSSAI advice (the "100%" advisory) is shown as advice and never flagged.
 5. No invented thresholds or clause numbers: every number is copied from the regulation text, and no RDA value of our own is used. A rule flags only when the pack's own figures or words contradict the claim even after rounding; what a label can't settle is reported, never flagged. Every citation is marked awaiting legal review.
@@ -38,7 +37,7 @@ Without a key the page still works with its built-in example pack.
 ```bash
 npm run serve                          # web page at http://127.0.0.1:3000 (phone-friendly)
 npm run audit -- front.jpg back.jpg    # command line, up to 4 photos of one pack
-npm run audit -- --json pack.json --age 30   # command line, from already-read pack JSON (no API key needed)
+npm run audit -- --json pack.json   # command line, from already-read pack JSON (no API key needed)
 npm test          # unit tests (Vitest)
 npm run eval      # golden rule cases; exits non-zero on any failure
 npm run typecheck
@@ -47,8 +46,6 @@ npm run typecheck
 ### Deployment
 
 Hosted on Vercel: `public/index.html` is served as a static page and `api/audit.ts` runs the check as a function (settings in `vercel.json`). Every push to `main` deploys. The function reads `GEMINI_API_KEY` from the project's environment variables, keeps no flag log, and allows `PHOTO_CHECKS_PER_HOUR` photo checks per visitor (default 10) so the public demo can't run through the key.
-
-Portion guidance needs an age. Following the brief, servings = (daily limit × 25%) ÷ amount per serving, for sugar, saturated fat and sodium; the smallest wins and is rounded down. It is refused for under-18s, pregnancy or breastfeeding, listed conditions, a matching allergen, and labels whose numbers don't reconcile.
 
 ## Layout
 ```
@@ -60,7 +57,6 @@ src/rules/engine.ts        deterministic rule engine and flag wording
 src/rules/nutrientClaims.ts nutrition claims: Schedule I/II, health claims 7(1)(b), comparative 5(4), "no added sugar" 6(1)
 src/rules/wordingClaims.ts  wording rules: no added salt 6(2), additives 6(3), "healthy" 8, Schedule V 9(2), prohibited 10, "100%" advisory
 src/nutrition/normalise.ts per-100 g conversion and energy consistency (M3)
-src/screening/portion.ts   Eat-it-Smart portion, screening, allergen warnings (M4)
 src/nutrition/facts.ts     Food Facts benefits and cons from config/nutrient_facts.yaml
 src/audit.ts               runs all checks; only enabled categories
 src/pipeline.ts            photo or JSON -> audit, shared by CLI and web page
@@ -109,7 +105,7 @@ Biscuits, dairy drinks, juices and chips are enabled. Chips were enabled after t
 - [x] M1 Extraction from a photo to the strict schema (run live with Gemini on two real packs)
 - [x] M2 Rules: 11 active rules covering regulations 4(1), 5 with Schedules I and II, 6(1)-(3), 7(1)(b), 8, 9(2) with Schedule V, 10(1)-(2), and the FSSAI "100%" advisory (shown as advice, never flagged). Citations await legal review.
 - [x] M3 Nutrition normalisation and Food Facts (benefits and cons from a lookup table, not dietitian-reviewed)
-- [x] M4 Screening and portion logic with refusals (limits from the brief, not dietitian-reviewed)
+- [x] M4 Screening and portion logic with refusals (removed 2026-12-07: how much a person should eat depends on the person, so the page no longer suggests a portion)
 - [x] M5 Mobile web page: photo capture, result card with three tabs, retake flow, example pack
 - [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)

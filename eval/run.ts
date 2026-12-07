@@ -41,8 +41,7 @@ console.log(
 );
 console.log('Reading the pack (OCR)    built (M1), run live on real packs; not part of this eval');
 console.log('Claim extraction          built (M1), schema-checked');
-console.log('Nutrition maths           built (M3), see tests/nutrition-portion.test.ts');
-console.log('Portion guidance          built (M4), limits from the brief, not dietitian-reviewed');
+console.log('Nutrition maths           built (M3), see tests/nutrition.test.ts');
 console.log(`Rules switched off        ${pendingRules().length} (see rules/claims.yaml)`);
 console.log(`Citations awaiting review ${loadRules().filter((r) => r.status === 'active' && !r.clauseVerified).length} of ${loadRules().filter((r) => r.status === 'active').length} active rules`);
 

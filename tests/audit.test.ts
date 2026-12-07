@@ -70,11 +70,6 @@ describe('auditPack', () => {
     expect(held.notSettled.find((n) => n.claimText === 'Low Fat')?.evidence).toContain("don't add up");
   });
 
-  it('refuses portion guidance when no nutrition table was read', () => {
-    const report = auditPack(biscuit(), { profile: { ageYears: 30 } });
-    expect(report.portion?.status).toBe('refused');
-  });
-
   it('carries the product name, every claim and a complaint draft on each flag', () => {
     const report = auditPack(biscuit({ productName: 'Test Biscuit', claims: [{ text: '100% Atta' }, { text: 'Crunchy' }] }));
     expect(report.productName).toBe('Test Biscuit');
@@ -101,17 +96,10 @@ describe('auditPack', () => {
           sodiumMg: 63.9,
         },
       }),
-      { profile: { ageYears: 30 } },
     );
     expect(report.nutrition.note).toContain('treated as grams');
     expect(report.nutrition.issues).toHaveLength(0);
     expect(report.nutrition.serving).toEqual({ size: 180, unit: 'ml' });
-    // Added sugar 6.9 g/100 ml x 180 ml = 12.42 g; a quarter of 50 g is 12.5 g, so 1 serving.
-    expect(report.portion).toMatchObject({ status: 'ok', servingsPerDay: 1, limiting: 'sugarG' });
-  });
-
-  it('gives no portion when no profile is given', () => {
-    expect(auditPack(biscuit()).portion).toBeNull();
   });
 });
 

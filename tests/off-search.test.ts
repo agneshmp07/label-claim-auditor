@@ -59,10 +59,8 @@ describe('product search (Open Food Facts)', () => {
       productName: 'Choco bar', category: 'other', claims: [{ text: 'Sugar free', location: 'front' }], ingredients: [],
       nutrition: { basis: 'per_100g', servingSizeG: null, energyKcal: 540, proteinG: 7, carbsG: 55, sugarsG: 45, fatG: 31, satFatG: 18, fibreG: 3, sodiumMg: 60 },
       ocrConfidence: 1,
-    } as unknown as Parameters<typeof auditPack>[0], { profile: { ageYears: 30 } } as Parameters<typeof auditPack>[1]);
+    } as unknown as Parameters<typeof auditPack>[0]);
     expect(report.status).toBe('unsupported_category');
-    // The portion question still gets an answer (here: no serving size printed).
-    expect(report.portion?.status).toBe('refused');
     expect(report.flags).toEqual([]);
     expect(report.nutritionView?.find((r) => r.key === 'sugars')?.per100).toBe(45);
   });
@@ -73,7 +71,7 @@ describe('product search (Open Food Facts)', () => {
       ingredients: [{ name: 'Wheat flour', declaredPercent: null, order: 0 }, { name: 'Jaggery', declaredPercent: null, order: 1 }],
       nutrition: { basis: 'per_100g', servingSizeG: 25, energyKcal: 480, proteinG: 7, carbsG: 65, sugarsG: 20, addedSugarsG: 0, fatG: 21, satFatG: 10, fibreG: 3, sodiumMg: 300 },
       ocrConfidence: 1,
-    } as unknown as Parameters<typeof auditPack>[0], { profile: { ageYears: 30 } } as Parameters<typeof auditPack>[1]);
+    } as unknown as Parameters<typeof auditPack>[0]);
     expect(report.flags.map((f) => f.ruleId)).toContain('R-NO-ADDED-SUGAR');
     expect(report.nutritionView?.find((r) => r.key === 'sugars')?.percentOfDailyLimit).toBeGreaterThan(0);
   });

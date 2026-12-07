@@ -5,7 +5,7 @@ import type { AuditReport } from '../audit.js';
 /** Internal only. Stored under internal/, which is git-ignored. */
 export const DEFAULT_LOG_PATH = resolve(process.cwd(), 'internal', 'flag-log.jsonl');
 
-/** Appends one line per flag. Stores no photo and no profile data. */
+/** Appends one line per flag. Stores no photo. */
 export function appendFlagLog(
   report: AuditReport,
   path: string = DEFAULT_LOG_PATH,

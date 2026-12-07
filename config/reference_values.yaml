@@ -1,4 +1,4 @@
-# Daily reference limits for the portion feature (Eat-it-Smart).
+# Daily reference limits used for the "share of a day's limit" figures in Food Facts.
 # Values are the adult defaults given in the project brief (WHO-style):
 #   free sugars under 10% of energy (50 g a day at 2,000 kcal),
 #   saturated fat under 10% of energy (about 22 g), sodium under 2,000 mg.
@@ -9,10 +9,6 @@ dailyLimits:
   sugarG: 50
   satFatG: 22
   sodiumMg: 2000
-allowance:
-  value: 0.25
-  status: ASSUMPTION
-  note: Share of a day's limit one food may use. A dietitian should set this.
 refusal:
   kcalReconciliationTolerance: 0.15
 # Software setting, not a regulatory value. Photos read below this are sent back for a retake.

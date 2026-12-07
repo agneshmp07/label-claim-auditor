@@ -8,7 +8,6 @@ const MAX_BODY_BYTES = MAX_PHOTOS * (Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024
 interface AuditBody {
   images?: Array<{ imageBase64?: string; mediaType?: string }>;
   pack?: unknown;
-  profile?: unknown;
 }
 
 export interface HandlerOptions {
@@ -86,7 +85,7 @@ export function createAuditHandler(opts: HandlerOptions) {
       if (images.length > 0 && allow && !allow(clientKey(req))) {
         return send(res, 429, { status: 'limited', reason: `This demo allows ${opts.photoChecksPerHour} photo checks an hour per visitor. Please try again later, or try the example pack.` });
       }
-      const input = images.length > 0 ? { images, profile: body.profile } : { pack: body.pack, profile: body.profile };
+      const input = images.length > 0 ? { images } : { pack: body.pack };
       const result = await runPipeline(input, opts.logFlags ? {} : { log: () => {} });
       return send(res, result.status === 'done' ? 200 : 422, result);
     } catch (err) {

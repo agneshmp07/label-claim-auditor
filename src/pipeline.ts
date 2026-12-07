@@ -5,7 +5,6 @@ import { imageSize } from './extract/imageSize.js';
 import { mergePacks, MergeConflictError } from './extract/merge.js';
 import { loadReferenceValues } from './config.js';
 import { ExtractedPack } from './schema.js';
-import { ProfileSchema, type Profile } from './screening/portion.js';
 
 export const MAX_PHOTOS = 4;
 
@@ -19,14 +18,13 @@ export interface PipelineInput {
   images?: PhotoInput[];
   /** Pack JSON already in the strict shape (skips the photo step). */
   pack?: unknown;
-  profile?: unknown;
 }
 
 export type PipelineResult =
   /** photo: which photo (1-based) could not be read, so the page can keep the others. */
   | { status: 'retake'; reason: string; photo?: number }
   | { status: 'invalid'; reason: string }
-  /** pack is returned so the page can re-check a portion without reading the photos again. */
+  /** pack is the merged read the report was built from. */
   | { status: 'done'; report: AuditReport; pack: ExtractedPack };
 
 export interface PipelineDeps {
@@ -35,12 +33,6 @@ export interface PipelineDeps {
 }
 
 export async function runPipeline(input: PipelineInput, deps: PipelineDeps = {}): Promise<PipelineResult> {
-  const profileParsed = ProfileSchema.safeParse(input.profile ?? {});
-  if (!profileParsed.success) {
-    return { status: 'invalid', reason: 'The profile fields are not valid.' };
-  }
-  const profile: Profile = profileParsed.data;
-
   let pack: ExtractedPack;
   // Each photo's longest side and what its read supplied, to check a flag's figures came from a photo big enough.
   const reads: Array<{ edge: number | null; nutrition: boolean; ingredients: boolean }> = [];
@@ -77,10 +69,10 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps = {})
     throw err;
   }
 
-  const report = auditPack(pack, { profile });
+  const report = auditPack(pack);
   holdFlagsFromSmallPhotos(report, reads);
   if (input.images && input.pack === undefined && report.flags.length > 0) {
-    await confirmFlagsWithSecondRead(report, input.images, deps.send, profile);
+    await confirmFlagsWithSecondRead(report, input.images, deps.send);
   }
   // Log fresh photo reads only, so re-checks and the sample pack do not repeat entries.
   const fromPhotos = input.pack === undefined;
@@ -117,13 +109,13 @@ const flagKey = (f: { ruleId: string; claimText: string }) => `${f.ruleId}|${f.c
  * figure can be read one way once and another way the next (a real pack: protein 4.13 g, then 4.53 g, printed 6.13 g).
  * Flags the second read does not repeat are reported instead, never dropped.
  */
-async function confirmFlagsWithSecondRead(report: AuditReport, images: PhotoInput[], send: Sender | undefined, profile: Profile): Promise<void> {
+async function confirmFlagsWithSecondRead(report: AuditReport, images: PhotoInput[], send: Sender | undefined): Promise<void> {
   let confirmed: Set<string> | null = null;
   try {
     const second: ExtractionResult[] = await Promise.all(images.map((image) => extractFromImage(image.data, image.mediaType, send, VERIFY_PROMPT)));
     if (second.every((r) => r.status === 'ok')) {
       const packs = second.map((r) => (r as Extract<ExtractionResult, { status: 'ok' }>).pack);
-      const again = auditPack(mergePacks(packs), { profile });
+      const again = auditPack(mergePacks(packs));
       confirmed = new Set(again.flags.map(flagKey));
     }
   } catch (err) {

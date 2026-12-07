@@ -28,7 +28,6 @@ export function categoryStatus(name: string): CategoryStatus {
 export interface ReferenceValues {
   status: string;
   dailyLimits: { sugarG: number | null; satFatG: number | null; sodiumMg: number | null };
-  allowance: { value: number; status: string };
   refusal: { kcalReconciliationTolerance: number };
   extraction: { minOcrConfidence: number; minFlagPhotoEdgePx: number; status: string };
 }

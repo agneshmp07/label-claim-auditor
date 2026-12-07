@@ -178,16 +178,7 @@
     .meter span { display: block; height: 100%; background: var(--brand); }
     .meter.hi span { background: var(--warn); }
     dl.defs { margin: 8px 0 0; } dl.defs dt { font-weight: 650; margin-top: 8px; } dl.defs dd { margin: 0; color: var(--muted); font-size: .9rem; }
-    fieldset { border: 0; padding: 0; margin: 16px 0 0; }
-    legend { font-weight: 650; margin-bottom: 6px; padding: 0; }
     input[type=number] { font: inherit; width: 120px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-    .check { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
-    .check input { width: 20px; height: 20px; accent-color: var(--brand); }
-    .toggle-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .toggle-chips label { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: .92rem; background: var(--card); }
-    .toggle-chips input { position: absolute; opacity: 0; pointer-events: none; }
-    .toggle-chips label:has(input:checked) { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-    .toggle-chips label:has(input:focus-visible) { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); }
     .big { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
     .alert { border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
     .alert.bad { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
@@ -294,8 +285,7 @@
       <div class="features">
         <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg></span><div><h3 data-i18n="tabClaims"></h3><p class="muted small" data-i18n="fClaimsText"></p></div></div>
         <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M10 19V9M16 19v-6M22 19H2"/></svg></span><div><h3 data-i18n="tabFacts"></h3><p class="muted small" data-i18n="fFactsText"></p></div></div>
-        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3 data-i18n="tabPortion"></h3><p class="muted small" data-i18n="fPortionText"></p></div></div>
-      </div>
+              </div>
     </main>
 
     <!-- Camera -->
@@ -354,45 +344,10 @@
       <div class="tabs" role="tablist" aria-label="Results">
         <button role="tab" id="tab-claims" aria-controls="panel-claims" aria-selected="true" data-i18n="tabClaims"></button>
         <button role="tab" id="tab-facts" aria-controls="panel-facts" aria-selected="false" tabindex="-1" data-i18n="tabFacts"></button>
-        <button role="tab" id="tab-portion" aria-controls="panel-portion" aria-selected="false" tabindex="-1" data-i18n="tabPortion"></button>
       </div>
 
       <div role="tabpanel" id="panel-claims" aria-labelledby="tab-claims"></div>
       <div role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden></div>
-      <div role="tabpanel" id="panel-portion" aria-labelledby="tab-portion" hidden>
-        <div class="card">
-          <h2 data-i18n="portionTitle"></h2>
-          <p class="muted small" data-i18n="portionIntro"></p>
-          <form id="profileForm">
-            <fieldset>
-              <legend><label for="age" data-i18n="age"></label></legend>
-              <input type="number" id="age" min="1" max="120" inputmode="numeric">
-            </fieldset>
-            <fieldset>
-              <legend data-i18n="applies"></legend>
-              <label class="check"><input type="checkbox" name="pregnant"> <span data-i18n="pregnant"></span></label>
-              <label class="check"><input type="checkbox" name="condition" value="diabetes"> <span data-i18n="diabetes"></span></label>
-              <label class="check"><input type="checkbox" name="condition" value="kidney"> <span data-i18n="kidney"></span></label>
-              <label class="check"><input type="checkbox" name="condition" value="heart"> <span data-i18n="heart"></span></label>
-            </fieldset>
-            <fieldset>
-              <legend data-i18n="allergies"></legend>
-              <div class="toggle-chips">
-                <label><input type="checkbox" name="allergen" value="milk"><span data-i18n="a_milk"></span></label>
-                <label><input type="checkbox" name="allergen" value="gluten"><span data-i18n="a_gluten"></span></label>
-                <label><input type="checkbox" name="allergen" value="nuts"><span data-i18n="a_nuts"></span></label>
-                <label><input type="checkbox" name="allergen" value="peanuts"><span data-i18n="a_peanuts"></span></label>
-                <label><input type="checkbox" name="allergen" value="soy"><span data-i18n="a_soy"></span></label>
-                <label><input type="checkbox" name="allergen" value="egg"><span data-i18n="a_egg"></span></label>
-                <label><input type="checkbox" name="allergen" value="sesame"><span data-i18n="a_sesame"></span></label>
-              </div>
-            </fieldset>
-            <div class="actions"><button class="btn-primary" type="submit" id="portionBtn" data-i18n="showPortion"></button></div>
-          </form>
-        </div>
-        <div id="portionOut"></div>
-      </div>
-
       <div class="actions"><button class="btn-soft" data-restart data-i18n="another"></button></div>
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </section>
@@ -405,9 +360,7 @@
     const MAX_EDGE = 2000; // px; keeps small print readable while staying well under the 5 MB limit
     const MAX_UPLOAD_BYTES = 750_000; // per photo; 4 photos as base64 stay near 4 MB
     const SMALL_EDGE = 1000; // px; below this on the long side, small print on a pack is rarely readable
-    const PROFILE_KEY = 'lca-profile';
     const LANG_KEY = 'lca-lang';
-    const LIMIT_UNITS = { sugarG: 'g', satFatG: 'g', sodiumMg: 'mg' };
 
     /* ---------- Words (English and Hindi) ---------- */
     // Text from the checker itself (evidence, rule citations, complaint drafts, nutrient notes) stays in English:
@@ -431,8 +384,7 @@
         ],
         fClaimsText: '"100% Atta", "low fat", "rich in calcium", "no added sugar": each claim checked against the label and the FSSAI rule it falls under.',
         fFactsText: 'What you actually get per serving, the good and the not-so-good, in plain words.',
-        fPortionText: "Love it anyway? See how much fits within a day's limits for sugar, fat and salt.",
-        shots: ['Front of the pack', 'Ingredient list', 'Nutrition table', 'Any other side'],
+                shots: ['Front of the pack', 'Ingredient list', 'Nutrition table', 'Any other side'],
         shotTips: ['The whole front, with every claim in view', 'Fill the frame with the list, every line sharp', 'The whole table, serving size included', 'Any side with more claims or text'],
         camCancel: 'Cancel', camFlip: 'Flip', camFlipAria: 'Switch camera', camDone: 'Done', camShoot: 'Take photo', camAll: `All ${MAX_PHOTOS} photos taken`,
         camHint: (n, s) => `${n} of ${MAX_PHOTOS}: ${s.toLowerCase()}`,
@@ -495,7 +447,7 @@
         makeupNote: (per) => `From the nutrition table: grams of each part in ${per}. The slices show the same amounts.`,
         makeupAria: (per, list) => `What ${per} is made of: ${list}`,
         glanceNote: 'Share of a general adult daily limit. Amber means more than 25%, the most one food should use.',
-        tabClaims: 'Claim Check', tabFacts: 'Food Facts', tabPortion: 'Eat-it-Smart',
+        tabClaims: 'Claim Check', tabFacts: 'Food Facts',
         englishNote: '',
         against: { ingredients: "Doesn't match the ingredients", 'nutrition table': "Doesn't match the nutrition table", 'claim wording': 'Wording not allowed' },
         advice: 'FSSAI advice', unsettled: "Can't be settled from the label", holds: 'Checked: holds up',
@@ -513,15 +465,6 @@
         notPrinted: (l) => `Not printed on this pack: ${l}.`, servingTitle: 'What one serving gives you', vitamins: 'Vitamins and minerals',
         asPrinted: (b) => `As printed, ${b}.`, perServingWord: 'per serving', perWord: (p) => `per ${p}`, wordsMean: 'What do these words mean?',
         nutrient: {},
-        portionTitle: 'How much fits your day?', portionIntro: 'A few questions first, so we only suggest a portion when it is sensible to. Your answers stay on this device.',
-        age: 'Your age', agePh: 'e.g. 28', applies: 'Does any of these apply to you?',
-        pregnant: 'Pregnant or breastfeeding', diabetes: 'Diabetes or pre-diabetes', kidney: 'Kidney condition', heart: 'Heart or blood-pressure condition',
-        allergies: 'Food allergies', a_milk: 'Milk', a_gluten: 'Gluten', a_nuts: 'Tree nuts', a_peanuts: 'Peanuts', a_soy: 'Soy', a_egg: 'Egg', a_sesame: 'Sesame',
-        showPortion: 'Show my portion', addAge: 'Add your age to see a portion.', noPortion: 'No portion suggested', factsStill: 'Food Facts are still there for you to read.',
-        fits: 'Fits within general daily limits', tipsHead: 'Tips', showMaths: 'Show the maths',
-        mathsText: (p) => `One food may use up to ${p}% of a day's limit. Servings = that share ÷ the amount in one serving, rounded down. The smallest number wins.`,
-        thPerServing: 'Per serving', thDay: (p) => `${p}% of day`, thServings: 'Servings',
-        limitLabels: { sugarG: 'Sugar', satFatG: 'Saturated fat', sodiumMg: 'Sodium' },
         wentWrong: 'Something went wrong.', another: 'Check another pack',
         disclaimer: "This tool gives information to help shoppers read labels. It does not diagnose, treat or replace professional medical or dietary advice. A flag shows a conflict between what a label says and what it lists, according to the rules cited. It is not a legal finding. People with diabetes, kidney disease, allergies, pregnancy or other conditions should follow their doctor's advice.",
       },
@@ -543,7 +486,6 @@
         ],
         fClaimsText: '"100% आटा", "कम वसा", "कैल्शियम से भरपूर", "कोई अतिरिक्त चीनी नहीं": हर दावा लेबल और उस पर लागू FSSAI नियम से जाँचा जाता है।',
         fFactsText: 'एक सर्विंग में असल में क्या मिलता है, अच्छा और कम अच्छा, आसान शब्दों में।',
-        fPortionText: 'फिर भी खाना है? देखें कि चीनी, वसा और नमक की दिन की सीमा में कितना आता है।',
         shots: ['पैक का सामने का हिस्सा', 'सामग्री सूची', 'पोषण तालिका', 'कोई और तरफ़'],
         shotTips: ['पूरा सामने का हिस्सा, हर दावा दिखे', 'सूची से पूरा फ़्रेम भरें, हर पंक्ति साफ़ हो', 'पूरी तालिका, सर्विंग साइज़ समेत', 'कोई भी तरफ़ जहाँ और दावे या जानकारी हो'],
         camCancel: 'रद्द करें', camFlip: 'पलटें', camFlipAria: 'कैमरा बदलें', camDone: 'हो गया', camShoot: 'फ़ोटो लें', camAll: `सभी ${MAX_PHOTOS} फ़ोटो ले ली गईं`,
@@ -607,7 +549,7 @@
         makeupNote: (per) => `पोषण तालिका से: ${per} में हर हिस्सा कितने ग्राम है। टुकड़े वही मात्रा दिखाते हैं।`,
         makeupAria: (per, list) => `${per} में क्या है: ${list}`,
         glanceNote: 'एक वयस्क की सामान्य दैनिक सीमा का हिस्सा। नारंगी रंग का मतलब 25% से ज़्यादा, जो एक खाने के लिए अधिकतम है।',
-        tabClaims: 'दावा जाँच', tabFacts: 'पोषण जानकारी', tabPortion: 'कितना खाएँ',
+        tabClaims: 'दावा जाँच', tabFacts: 'पोषण जानकारी',
         englishNote: 'प्रमाण, नियमों के हवाले और विवरण अंग्रेज़ी में ही दिखाए गए हैं, क्योंकि वे नियम और पैक के शब्दों को ज्यों का त्यों उद्धृत करते हैं।',
         against: { ingredients: 'सामग्री से मेल नहीं खाता', 'nutrition table': 'पोषण तालिका से मेल नहीं खाता', 'claim wording': 'ये शब्द अनुमत नहीं' },
         advice: 'FSSAI की सलाह', unsettled: 'लेबल से तय नहीं हो सकता', holds: 'जाँचा गया: सही है',
@@ -625,15 +567,6 @@
         notPrinted: (l) => `इस पैक पर नहीं छपा: ${l}।`, servingTitle: 'एक सर्विंग से आपको क्या मिलता है', vitamins: 'विटामिन और खनिज',
         asPrinted: (b) => `जैसा छपा है, ${b}।`, perServingWord: 'प्रति सर्विंग', perWord: (p) => `प्रति ${p}`, wordsMean: 'इन शब्दों का क्या मतलब है?',
         nutrient: { energy: 'ऊर्जा', protein: 'प्रोटीन', carbohydrate: 'कार्बोहाइड्रेट', sugars: 'शर्करा', addedSugars: 'अतिरिक्त चीनी', fat: 'वसा', saturates: 'संतृप्त वसा', transFat: 'ट्रांस वसा', cholesterol: 'कोलेस्ट्रॉल', fibre: 'फ़ाइबर', sodium: 'सोडियम', salt: 'नमक' },
-        portionTitle: 'आपके दिन में कितना आता है?', portionIntro: 'पहले कुछ सवाल, ताकि हम मात्रा तभी सुझाएँ जब ऐसा करना ठीक हो। आपके जवाब इसी डिवाइस पर रहते हैं।',
-        age: 'आपकी उम्र', agePh: 'जैसे 28', applies: 'क्या इनमें से कुछ आप पर लागू होता है?',
-        pregnant: 'गर्भवती हैं या स्तनपान करा रही हैं', diabetes: 'डायबिटीज़ या प्री-डायबिटीज़', kidney: 'किडनी की समस्या', heart: 'दिल या ब्लड प्रेशर की समस्या',
-        allergies: 'खाने से एलर्जी', a_milk: 'दूध', a_gluten: 'ग्लूटेन', a_nuts: 'मेवे', a_peanuts: 'मूँगफली', a_soy: 'सोया', a_egg: 'अंडा', a_sesame: 'तिल',
-        showPortion: 'मेरी मात्रा दिखाएँ', addAge: 'मात्रा देखने के लिए अपनी उम्र डालें।', noPortion: 'कोई मात्रा नहीं सुझाई गई', factsStill: 'पोषण जानकारी फिर भी पढ़ी जा सकती है।',
-        fits: 'सामान्य दैनिक सीमा के भीतर', tipsHead: 'सुझाव', showMaths: 'हिसाब दिखाएँ',
-        mathsText: (p) => `एक खाना दिन की सीमा का ज़्यादा से ज़्यादा ${p}% ले सकता है। सर्विंग = वह हिस्सा ÷ एक सर्विंग की मात्रा, नीचे की ओर पूर्णांक। सबसे छोटी संख्या मानी जाती है।`,
-        thPerServing: 'प्रति सर्विंग', thDay: (p) => `दिन का ${p}%`, thServings: 'सर्विंग',
-        limitLabels: { sugarG: 'चीनी', satFatG: 'संतृप्त वसा', sodiumMg: 'सोडियम' },
         wentWrong: 'कुछ गड़बड़ हुई।', another: 'दूसरा पैक जाँचें',
         disclaimer: 'यह टूल खरीदारों को लेबल समझने में मदद के लिए जानकारी देता है। यह किसी बीमारी की पहचान, इलाज या डॉक्टर/आहार विशेषज्ञ की सलाह की जगह नहीं है। फ़्लैग का मतलब है कि बताए गए नियमों के अनुसार लेबल के दावे और उसकी सूची में टकराव है। यह कोई कानूनी निष्कर्ष नहीं है। डायबिटीज़, किडनी की बीमारी, एलर्जी, गर्भावस्था या किसी और स्थिति में अपने डॉक्टर की सलाह मानें।',
       },
@@ -667,11 +600,9 @@
     };
 
     let photos = []; // { blob, url, name, edge }: bytes are copied in when added, so a moved or cloud-only file can't break the check later
-    let lastPack = null;
     // Set when the result came from a product search: { code }. Its data is a volunteer record, not the shopper's pack.
     let fromSearch = null;
     let lastReport = null;
-    let lastPortion = null;
     let lastProblem = null; // redraws the problem screen after a language switch
     let isSample = false;
 
@@ -700,7 +631,6 @@
       $('langBtn').setAttribute('lang', lang === 'hi' ? 'en' : 'hi');
       $('langBtn').setAttribute('aria-label', lang === 'hi' ? 'Show in English' : 'हिन्दी में दिखाएँ');
       $('tipList').replaceChildren(...t('tips').map((s) => el('li', { text: s })));
-      $('age').placeholder = t('agePh');
       $('searchBox').placeholder = t('searchPh');
       if (searchMsg) $('searchMsg').textContent = searchMsg();
       $('camFlip').setAttribute('aria-label', t('camFlipAria'));
@@ -862,32 +792,6 @@
     for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, () => drop.classList.remove('over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles(e.dataTransfer.files); });
 
-    /* ---------- Profile (kept on this device) ---------- */
-    function readProfile() {
-      const f = $('profileForm');
-      const profile = {};
-      const age = $('age').value;
-      if (age !== '') profile.ageYears = Math.round(Number(age));
-      if (f.pregnant.checked) { profile.pregnant = true; profile.breastfeeding = true; }
-      const conditions = [...f.querySelectorAll('input[name=condition]:checked')].map((i) => i.value);
-      if (conditions.length) profile.conditions = conditions;
-      const allergens = [...f.querySelectorAll('input[name=allergen]:checked')].map((i) => i.value);
-      if (allergens.length) profile.allergens = allergens;
-      return profile;
-    }
-    function loadProfile() {
-      try {
-        const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
-        const f = $('profileForm');
-        if (p.ageYears) $('age').value = p.ageYears;
-        f.pregnant.checked = !!p.pregnant;
-        for (const i of f.querySelectorAll('input[name=condition]')) i.checked = (p.conditions || []).includes(i.value);
-        for (const i of f.querySelectorAll('input[name=allergen]')) i.checked = (p.allergens || []).includes(i.value);
-        return p;
-      } catch { return {}; }
-    }
-    function saveProfile(p) { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* private mode: fine */ } }
-
     /* ---------- Calling the server ---------- */
     async function audit(body) {
       const res = await fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -931,7 +835,7 @@
       $('check').disabled = true;
       try {
         const images = await Promise.all(photos.map((p) => toUpload(p)));
-        await run({ images, profile: loadProfile() }, true);
+        await run({ images }, true);
       } catch (err) {
         show('scan');
         showPhotoError(() => err.message);
@@ -939,7 +843,7 @@
         $('check').disabled = photos.length === 0;
       }
     });
-    $('sample').addEventListener('click', () => { isSample = true; fromSearch = null; run({ pack: SAMPLE_PACK, profile: loadProfile() }, false); });
+    $('sample').addEventListener('click', () => { isSample = true; fromSearch = null; run({ pack: SAMPLE_PACK }, false); });
     /* ---------- Product search ---------- */
     let searchMsg = null; // re-drawn on a language switch
     let searchSeq = 0;
@@ -995,7 +899,7 @@
           return searchProblem(() => t(key));
         }
         if (!found.pack.nutrition && !found.pack.ingredients.length) return searchProblem(() => t('emptyRecord'));
-        const data = await audit({ pack: found.pack, profile: loadProfile() });
+        const data = await audit({ pack: found.pack });
         if (mine !== flight) return;
         isSample = false;
         fromSearch = { code };
@@ -1065,8 +969,6 @@
         const setup = /API_KEY/.test(data.reason || '');
         return problem(() => ({ title: t(setup ? 'setupTitle' : 'errTitle'), text: t(setup ? 'setupText' : 'errText'), action: [t('tryAgain'), backToScan] }));
       }
-      lastPack = data.pack;
-      lastPortion = null;
       const r = data.report;
       if (r.status === 'unsupported_category' && !fromSearch) {
         return problem(() => ({ title: t('unsupportedTitle', t('cat')[r.category] || t('thisKind')), text: t('unsupportedText'), action: [t('backToPhotos'), backToScan] }));
@@ -1118,7 +1020,6 @@
       renderMakeup(r);
       renderClaims(r);
       renderFacts(r);
-      renderPortion(lastPortion ?? r.portion);
       selectTab(tab);
       show('result');
     }
@@ -1378,65 +1279,8 @@
       return ul;
     }
 
-    function renderPortion(p) {
-      const out = $('portionOut');
-      out.replaceChildren();
-      if (!p) return;
-      for (const w of p.allergenWarnings || []) out.append(el('div', { className: 'alert bad', text: `⚠ ${w}`, attrs: { lang: 'en' } }));
-      if (p.status === 'refused') {
-        // Asking for age is the normal first state, not an error.
-        if (/Add your age/.test(p.reason)) return;
-        out.append(el('div', { className: 'card' }, el('h3', { text: t('noPortion') }), el('p', { className: 'muted', text: p.reason, attrs: { lang: 'en' } }),
-          el('p', { className: 'small muted', text: t('factsStill') })));
-        return;
-      }
-      const card = el('div', { className: 'card' });
-      card.append(el('span', { className: 'pill good', text: t('fits') }), el('p', { className: 'big', attrs: { style: 'margin-top:10px', lang: 'en' }, text: p.headline }));
-      if (p.tips.length) {
-        card.append(el('h3', { text: t('tipsHead'), attrs: { style: 'margin-top:12px' } }));
-        card.append(el('ul', { className: 'small', attrs: { lang: 'en' } }, ...p.tips.map((s) => el('li', { text: s }))));
-      }
-      const pct = Math.round(p.allowance * 100);
-      const tbl = el('table');
-      tbl.append(el('thead', {}, el('tr', {}, el('th', { text: t('thNutrient') }), el('th', { text: t('thPerServing') }), el('th', { text: t('thDay', pct) }), el('th', { text: t('thServings') }))));
-      const body = el('tbody');
-      for (const m of p.maths) {
-        const u = LIMIT_UNITS[m.limit];
-        const tr = el('tr', {}, el('td', { text: t('limitLabels')[m.limit] }), el('td', { text: `${fmt(m.perServing)} ${u}` }),
-          el('td', { text: `${fmt(m.share)} ${u}` }), el('td', { text: m.servingsAllowed === null || !isFinite(m.servingsAllowed) ? '–' : fmt(m.servingsAllowed) }));
-        if (m.limit === p.limiting) tr.style.fontWeight = '700';
-        body.append(tr);
-      }
-      tbl.append(body);
-      card.append(el('details', {}, el('summary', { text: t('showMaths') }),
-        el('p', { className: 'small muted', text: t('mathsText', pct) }), tbl));
-      card.append(el('p', { className: 'small muted', attrs: { style: 'margin:10px 0 0', lang: 'en' }, text: p.note }));
-      out.append(card);
-    }
-
-    $('profileForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const profile = readProfile();
-      saveProfile(profile);
-      if (profile.ageYears === undefined) {
-        $('portionOut').replaceChildren(el('div', { className: 'alert grey small', text: t('addAge') }));
-        return;
-      }
-      if (!lastPack) return;
-      $('portionBtn').disabled = true;
-      try {
-        const data = await audit({ pack: lastPack, profile });
-        if (data.status === 'done') { lastPortion = data.report.portion; renderPortion(lastPortion); }
-        else $('portionOut').replaceChildren(el('div', { className: 'alert warn', text: data.reason || t('wentWrong') }));
-      } catch {
-        $('portionOut').replaceChildren(el('div', { className: 'alert warn', text: t('netText') }));
-      } finally {
-        $('portionBtn').disabled = false;
-      }
-    });
-
     /* ---------- Tabs ---------- */
-    const TABS = ['claims', 'facts', 'portion'];
+    const TABS = ['claims', 'facts'];
     const currentTab = () => TABS.find((tb) => $(`tab-${tb}`).getAttribute('aria-selected') === 'true') || 'claims';
     function selectTab(name) {
       for (const tb of TABS) {
@@ -1456,7 +1300,7 @@
       });
     }
 
-    loadProfile();
+    try { localStorage.removeItem('lca-profile'); } catch { /* private mode: nothing saved */ }
     applyLanguage();
   </script>
 </body>

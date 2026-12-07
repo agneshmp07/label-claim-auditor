@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Strict shape of what the vision model must return after reading a pack.
- * The model only READS the pack. It never decides a flag, verdict or portion.
+ * The model only READS the pack. It never decides a flag or verdict.
  */
 
 export const IngredientEntry = z.object({

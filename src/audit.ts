@@ -6,7 +6,6 @@ import { buildNutritionView, type NutritionRow } from './nutrition/view.js';
 import { describeFlag, evaluateAll, type Flag, type NotSettled } from './rules/engine.js';
 import { isLiquid } from './rules/nutrientClaims.js';
 import type { ExtractedPack, NutritionPanel } from './schema.js';
-import { portionGuidance, type PortionResult, type Profile } from './screening/portion.js';
 
 export interface AuditReport {
   status: 'audited' | 'unsupported_category';
@@ -35,15 +34,13 @@ export interface AuditReport {
     /** Serving size as printed, or null when the pack prints none. */
     serving: { size: number; unit: 'g' | 'ml' } | null;
   };
-  /** Null when no profile was given, so no portion is worked out. */
-  portion: PortionResult | null;
 }
 
 /**
  * Runs every deterministic check on an extracted pack. Only categories enabled
  * in config/categories.yaml (status "demo") are audited; the rest are refused.
  */
-export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {}): AuditReport {
+export function auditPack(pack: ExtractedPack): AuditReport {
   const claims = pack.claims.map((c) => c.text);
   const productName = pack.productName ?? null;
   let per100g: Per100g | null = null;
@@ -62,16 +59,8 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     }
     if (pack.nutrition.servingUnit === 'ml' && servingG !== null) {
       // Density is assumed to be 1 g/ml, which is close for milk-based drinks.
-      note = 'The serving is printed in ml and is treated as grams for portion maths.';
+      note = 'The serving is printed in ml and is treated as grams for per-serving figures.';
     }
-  }
-
-  let portion: PortionResult | null = null;
-  if (opts.profile) {
-    portion =
-      per100g === null
-        ? { status: 'refused', reason: note ?? 'No nutrition table was read from the pack.' }
-        : portionGuidance(per100g, servingG, opts.profile, undefined, { dataIssues: issues, ingredients: pack.ingredients });
   }
 
   // A category the rules are not set up for: no claim is checked, but what the table says is still shown.
@@ -89,7 +78,6 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       facts: buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: pack.nutrition?.micronutrients ?? [] }),
       micronutrients: null,
       nutrition: { per100g, issues, note: note ?? 'This category is not enabled for auditing yet.', serving: servingG === null ? null : { size: servingG, unit: pack.nutrition?.servingUnit ?? 'g' } },
-      portion,
     };
   }
 
@@ -126,7 +114,6 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       note,
       serving: servingG === null ? null : { size: servingG, unit: pack.nutrition?.servingUnit ?? 'g' },
     },
-    portion,
   };
 }
 
