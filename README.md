@@ -1,8 +1,8 @@
 # Unpackt
 
-[![CI](https://github.com/agneshmp07/label-claim-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/agneshmp07/label-claim-auditor/actions/workflows/ci.yml)
+[![CI](https://github.com/agneshmp07/unpackt/actions/workflows/ci.yml/badge.svg)](https://github.com/agneshmp07/unpackt/actions/workflows/ci.yml)
 
-**Live demo: https://label-claim-auditor.vercel.app** (try the example pack, or photograph a real one). Unpackt was called Label Claim Auditor; the web address and repository keep the old name.
+**Live demo: https://unpackt.vercel.app** (try the example pack, or photograph a real one). Unpackt was called Label Claim Auditor; the old address, label-claim-auditor.vercel.app, still works.
 
 A shopper photographs an Indian packaged food and gets three answers on one phone screen:
 
