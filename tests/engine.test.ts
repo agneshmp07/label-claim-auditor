@@ -99,7 +99,7 @@ describe('rules and config', () => {
   });
   it('treats unknown categories as unsupported', () => {
     expect(categoryStatus('biscuits')).toBe('demo');
-    expect(categoryStatus('protein_powders')).toBe('planned');
+    expect(categoryStatus('protein_powders')).toBe('demo');
     expect(categoryStatus('baby_food')).toBe('unsupported');
   });
 });

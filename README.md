@@ -10,7 +10,7 @@ A shopper photographs an Indian packaged food and gets three answers on one phon
 2. **Food Facts**: what one serving gives, the good and the watch-outs in plain words, and each serving's share of a day's sugar, saturated fat and sodium.
 3. **Eat-it-Smart**: a portion that fits within general daily limits, with a short screening first and refusals when it isn't sensible to suggest one.
 
-Node.js with TypeScript, no front-end framework. Works for biscuits, milk drinks, juices and chips. The page is in English and Hindi (the evidence, rule citations and complaint drafts stay in English, since they quote the regulations and the pack).
+Node.js with TypeScript, no front-end framework. Works for biscuits, milk drinks, juices, chips and protein powders. The page is in English and Hindi (the evidence, rule citations and complaint drafts stay in English, since they quote the regulations and the pack).
 
 Status: **portfolio build, end to end.** The daily limits come from the project brief and the benefit and con wording from public UK and EU references, all marked not dietitian-reviewed. Every rule cites its regulation from the official FSSAI compendium and is marked awaiting legal review. See [RISKS.md](RISKS.md) for what a production version needs.
 
@@ -100,7 +100,7 @@ Product data © Open Food Facts contributors, available under the [Open Database
 Every one of the 26 flags and 74 refusals was checked against the photos by a person (`eval/real/photo-review.json`): 22 flags are correct, 3 can't be confirmed because the claim and the list come from photos taken years apart, 1 comes from two different products filed under one barcode, and none is known to be wrong. The review found and fixed about 20 problems on the way (wrong flags, wrong refusals, one crash), each with a test.
 
 ## Categories
-Biscuits, dairy drinks, juices and chips are enabled. Chips were enabled after their 13 real packs from the photo check were read (one flag, "Low Calorie" at 500 kcal per 100 g, confirmed on the photos) and two golden cases were added. Protein powders stay off: many are sold as health supplements under separate FSSAI regulations whose claim rules are not encoded here. Only categories with status `demo` are audited. Enable one at a time, only after its golden cases pass.
+Biscuits, dairy drinks, juices and chips are enabled. Chips were enabled after their 13 real packs from the photo check were read (one flag, "Low Calorie" at 500 kcal per 100 g, confirmed on the photos) and two golden cases were added. Protein powders were enabled after 134 of them from Open Food Facts were run with `TRY_CATEGORIES=protein_powders npx tsx eval/real/photo-test.ts --only protein-powders,protein-shakes`: the first run gave 17 flags, 11 of them wrong (a figure "1.0 g Fat" read as "0 g fat", a "Not a significant source of" disclaimer, "healthy" describing people or metabolism, the mandatory "natural and artificial flavouring substances" line, "tastes like homemade"); each was fixed with a test, the 1,274-product run was replayed with no change, and the 6 flags left were all confirmed on the photos (`eval/real/protein-review.json`). Nutrient figures on a powder are reported, never flagged, because the powder is mixed before use. Only categories with status `demo` are audited. Enable one at a time, only after its golden cases pass.
 
 ## Milestones
 - [x] M0 Scaffold, config, eval harness
@@ -112,6 +112,7 @@ Biscuits, dairy drinks, juices and chips are enabled. Chips were enabled after t
 - [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
 - [x] M8 Hardening: 190 unit tests (148 at M8) and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); GitHub Actions runs the typecheck, tests and eval on every push
+- [x] M11 Protein powders enabled after a 134-product photo check
 - [x] M10 Chips enabled; Hindi page; photo tips, a small-photo warning and a retake that keeps the other photos; an "In one serving" strip of sugar, saturated fat and sodium
 - [x] M9 Real-photo check: 1,274 Open Food Facts products read from their label photos; every flag and refusal reviewed against the photos (see above)
 

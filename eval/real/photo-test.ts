@@ -1,6 +1,8 @@
 // Runs real Open Food Facts label photos through the same pipeline the website uses, and saves what it read
 // next to the volunteers' typed data, for photo-report.ts to compare. Resumable: done products are skipped.
 // Run: npx tsx eval/real/photo-test.ts [--extra N]   (--extra adds N products without a claim tag; --extra all for every one)
+//      npx tsx eval/real/photo-test.ts --only protein-powders,protein-shakes   (every product in those OFF categories,
+//      results in photo-results.only.json; set TRY_CATEGORIES=protein_powders to audit a planned category)
 // Each photo's raw reply is cached by content hash, so a rerun replays reads through the current merge and rules
 // for free; only photos never read before cost an API call.
 // Photos (CC BY-SA, Open Food Facts contributors) and results go to git-ignored files under eval/real/.
@@ -14,7 +16,9 @@ import { getJson, sleep, trim, UA } from './off-api';
 try { process.loadEnvFile(); } catch { /* key from the shell */ }
 
 const DIR = new URL('./', import.meta.url);
-const RESULTS = new URL('./photo-results.json', DIR);
+const onlyArg = process.argv.indexOf('--only');
+const only = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : null;
+const RESULTS = new URL(only ? './photo-results.only.json' : './photo-results.json', DIR);
 const ROLES = ['front', 'ingredients', 'nutrition'] as const;
 const FIELDS = 'code,product_name,brands,labels_tags,ingredients,nutriments,serving_size,selected_images,images';
 // About 12 photo reads a minute, under the Gemini free-tier rate. A paid key can set PHOTO_GAP_MS=0 and PHOTO_WORKERS=4.
@@ -59,13 +63,13 @@ const allCached = (files: URL[]) => files.every((f) => existsSync(f) && cache[ca
 
 // Which products: every claim-tagged pack, plus an even spread of others if asked.
 const tagged = JSON.parse(readFileSync(new URL('./off-packs.json', DIR), 'utf8')).products as Array<{ code: string; offCategory: string }>;
-const todo = new Map(tagged.map((p) => [p.code, p.offCategory]));
+const todo = new Map(only ? [] : tagged.map((p) => [p.code, p.offCategory]));
 const extraArg = process.argv.indexOf('--extra');
 const extraVal = extraArg > 0 ? process.argv[extraArg + 1] : '0';
-const extra = extraVal === 'all' ? Infinity : Number(extraVal);
+const extra = only || extraVal === 'all' ? Infinity : Number(extraVal);
 if (extra > 0) {
   const others: Array<[string, string]> = [];
-  for (const tag of Object.keys(CATEGORIES)) {
+  for (const tag of only ?? Object.keys(CATEGORIES)) {
     for (let page = 1; ; page++) {
       const q = encodeURIComponent(`countries:"en:india" AND categories:"en:${tag}"`);
       const data = await getJson(`https://search.openfoodfacts.org/search?q=${q}&page_size=100&page=${page}&fields=code`);
@@ -75,7 +79,7 @@ if (extra > 0) {
     }
   }
   const step = Number.isFinite(extra) ? Math.max(1, Math.floor(others.length / extra)) : 1;
-  for (let i = 0; i < others.length && todo.size < tagged.length + extra; i += step) todo.set(others[i]![0], others[i]![1]);
+  for (let i = 0; i < others.length && todo.size < (only ? 0 : tagged.length) + extra; i += step) todo.set(others[i]![0], others[i]![1]);
 }
 
 async function download(url: string, path: URL): Promise<boolean> {

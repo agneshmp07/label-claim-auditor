@@ -168,3 +168,16 @@ describe('"100%" (FSSAI advisory)', () => {
     expect(r.all.notSettled.filter((n) => n.ruleId === 'R-UNQUALIFIED-100').every((n) => n.advisory)).toBe(true);
   });
 });
+
+describe('real protein powder labels (wording)', () => {
+  it('does not flag healthy about people or the body, a flavour declaration or a taste comparison', () => {
+    const rda = 'As per ICMR, RDA of Protein is 0.83g/kg/day for Healthy Indian Adults)';
+    expect(by('R-HEALTHY-DESCRIPTOR', pack([rda, 'Supports Healthy Metabolism and Lean Muscle Recovery'], BISCUIT)).flags).toEqual([]);
+    const flavour = 'CONTAINS ADDED FLAVOUR - MALAI KULFI (NATURAL AND ARTIFICIAL FLAVOURING SUBSTANCES)';
+    const taste = "That tastes like mom's homemade mango milkshake!";
+    expect(by('R-RESTRICTED-DESCRIPTORS', pack([flavour, taste], BISCUIT)).flags).toEqual([]);
+    // Still flagged: the food described as healthy, home-made or pure.
+    expect(by('R-HEALTHY-DESCRIPTOR', pack(['PURE & HEALTHY SUPPLEMENTS'], BISCUIT)).flags).toEqual(['PURE & HEALTHY SUPPLEMENTS']);
+    expect(by('R-RESTRICTED-DESCRIPTORS', pack(['Homemade taste', 'FRESH AND PURE'], BISCUIT)).flags).toEqual(['Homemade taste', 'FRESH AND PURE']);
+  });
+});

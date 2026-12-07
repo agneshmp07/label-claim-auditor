@@ -80,8 +80,9 @@ healthy:
   # presents the food as imparting health (regulation 8(3)) needs a person, so it is reported, never flagged.
   # Also the idiom "a healthy dose of" (a lot of), as in "A HEALTHY DOSE OF FRESHNESS" on a real juice pack,
   # and "healthy" as an idea ("we believe that healthy is happy", a real juice pack).
-  lifestylePattern: '\b(live|living|stay|staying|be|keep|feel|eat|eating)\s+healthy\b|\bhealthy\s+dose\s+of\b|\bhealthy\s+is\b'
-  bodyPattern: '\bhealthy[\s-](immune|heart|bones?|skin|hair|gut|digestion|digestive|growth|development|brain|eyes?|vision|teeth|muscles?|blood|nerves?|nervous)'
+  # Also "healthy" describing people ("RDA ... for Healthy Indian Adults", printed under a real protein powder's table).
+  lifestylePattern: '\b(live|living|stay|staying|be|keep|feel|eat|eating)\s+healthy\b|\bhealthy\s+dose\s+of\b|\bhealthy\s+is\b|\bhealthy\s+(indian\s+)?(adults?|individuals?|people|persons?|children|kids|men|women)\b'
+  bodyPattern: '\bhealthy[\s-](immune|heart|bones?|skin|hair|gut|digestion|digestive|growth|development|brain|eyes?|vision|teeth|muscles?|blood|nerves?|nervous|metabolism)'
 
 # Regulation 9(2) and Schedule V.
 scheduleV:
@@ -89,11 +90,13 @@ scheduleV:
   banned:
     - pattern: '\bnatural[\s-]goodness\b|\bnaturally[\s-]better\b|\bnature''?s[\s-]way\b'
       text: 'Schedule V, item 1 says claims such as "natural goodness", "naturally better" and "nature''s way" shall not be used.'
-    - pattern: '\bhome[\s-]?(made|cooked)\b'
+    # Not a taste comparison ("tastes like mom's homemade mango milkshake", a real protein powder).
+    - pattern: '(?<!\blike\b[^.!?]{0,40})\bhome[\s-]?(made|cooked)\b'
       text: 'Regulation 9(2) says words such as "home-made" and "home cooked", which may give an erroneous impression, shall not be used.'
   # "natural" describing the food itself. Words after it that make it about something else are allowed.
   # Also allowed: "natural" in a list of words that all describe the ingredients ("100% natural, simple & familiar ingredients", a real pack).
-  natural: '\bnatural\b(?![\s-](occur+ing|flavou?r|colou?r|sweeten|source|identical|ingredients?|fib(re|er)|sugars?|antioxidants?|preservatives?|low|free|high|rich)|\s*(?:,|&|and\b)\s*[a-z]+(?:[\s,&]+(?:and\s+)?[a-z]+){0,2}[\s,&-]+ingredients?\b)'
+  # The mandatory flavour declaration ("NATURAL AND ARTIFICIAL FLAVOURING SUBSTANCES", a real pack) is not a claim.
+  natural: '\bnatural\b(?![\s-](occur+ing|flavou?r|colou?r|sweeten|source|identical|ingredients?|fib(re|er)|sugars?|antioxidants?|preservatives?|low|free|high|rich)|\s*(?:,|&|and\b)\s*[a-z]+(?:[\s,&]+(?:and\s+)?[a-z]+){0,2}[\s,&-]+ingredients?\b|\s*(?:,|&|and\b|or\b)\s*(?:nature[\s-]identical|artificial)\b)'
   naturalAllowed: '\bmade[\s-](from|with)[\s-](all[\s-])?natural\b|\bnature[\s-]identical\b'
   pure: '\bpure\b(?![\s-]ingredients?)'
   # The word right after "natural"/"pure" when it still describes the whole food ("100% natural biscuits",

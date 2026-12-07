@@ -11,13 +11,14 @@
 # the Schedule sets none for it, and the claim is not checked in that state.
 # patterns: wordings that are clearly the claim. softPatterns: Schedule II synonyms ("contains",
 # "provides") that can also be plain statements, so a failing figure is reported, never flagged.
+# The lookbehind before "(zero|no|0" keeps a figure such as "1.0 g fat" from reading as "0 g fat" (a real pack).
 # All matching rows are checked, so "Low fat, high fibre" is two checks. Patterns exclude each other
 # where one wording contains another ("very low sodium" is not also "low sodium").
 schedule: Schedule I (as substituted w.e.f. 26.10.2021)
 claims:
   - id: energy-free
     label: energy free
-    patterns: ['\b(calorie|energy)[\s-]?free\b', '\b(zero|no|0|without|negligible)[\s-]?(calorie|calories|kcal|cal)\b']
+    patterns: ['\b(calorie|energy)[\s-]?free\b', '(?<![\d.,])\b(zero|no|0|without|negligible)[\s-]?(calorie|calories|kcal|cal)\b']
     nutrient: energyKcal
     unit: kcal
     max: { liquid: 4 }
@@ -29,7 +30,7 @@ claims:
     max: { solid: 40, liquid: 20 }
   - id: fat-free
     label: fat free
-    patterns: ['(?<!saturated[\s-])(?<!trans[\s-])\bfat[\s-]?free\b', '\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?fat\b(?![\s-]added)']
+    patterns: ['(?<!saturated[\s-])(?<!trans[\s-])\bfat[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?fat\b(?![\s-]added)']
     nutrient: fatG
     unit: g
     max: { solid: 0.5, liquid: 0.5 }
@@ -41,7 +42,7 @@ claims:
     max: { solid: 3, liquid: 1.5 }
   - id: saturated-fat-free
     label: saturated fat free
-    patterns: ['\bsaturated[\s-]?fat[\s-]?free\b', '\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?saturated[\s-]?fats?\b']
+    patterns: ['\bsaturated[\s-]?fat[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?saturated[\s-]?fats?\b']
     nutrient: satFatG
     unit: g
     max: { solid: 0.1, liquid: 0.1 }
@@ -55,7 +56,7 @@ claims:
     energyPercent: { nutrient: satFatG, percent: 10, kcalPerGram: 9 }
   - id: trans-fat-free
     label: trans fat free
-    patterns: ['\btrans[\s-]?fats?[\s-]?free\b', '\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?trans[\s-]?fats?\b']
+    patterns: ['\btrans[\s-]?fats?[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?trans[\s-]?fats?\b']
     nutrient: transFatG
     unit: g
     # "less than 0.2g trans fat per 100 g or 100ml of food". The 1 g limit for edible oils/fats is
@@ -63,7 +64,7 @@ claims:
     lessThan: { solid: 0.2, liquid: 0.2 }
   - id: cholesterol-free
     label: cholesterol free
-    patterns: ['\bcholesterol[\s-]?free\b', '\b(zero|no|0\s?mg|0\s?%|without|negligible)[\s-]?cholesterol\b']
+    patterns: ['\bcholesterol[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?mg|0\s?%|without|negligible)[\s-]?cholesterol\b']
     nutrient: cholesterolMg
     unit: mg
     max: { solid: 5, liquid: 5 }
@@ -79,7 +80,7 @@ claims:
     energyPercent: { nutrient: satFatG, percent: 10, kcalPerGram: 9 }
   - id: sugar-free
     label: sugar free
-    patterns: ['\bsugars?[\s-]?free\b', '\bsugarless\b', '\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?sugars?\b(?![\s-]added)']
+    patterns: ['\bsugars?[\s-]?free\b', '\bsugarless\b', '(?<![\d.,])\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?sugars?\b(?![\s-]added)']
     nutrient: sugarsG
     unit: g
     max: { solid: 0.5, liquid: 0.5 }
@@ -91,7 +92,7 @@ claims:
     max: { solid: 6, liquid: 2.5 }
   - id: sodium-free
     label: sodium free
-    patterns: ['\b(sodium|salt)[\s-]?free\b', '\b(zero|no|0\s?mg|without|negligible)[\s-]?sodium\b', '\bno[\s-]salt\b(?![\s-]added)']
+    patterns: ['\b(sodium|salt)[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?mg|without|negligible)[\s-]?sodium\b', '\bno[\s-]salt\b(?![\s-]added)']
     nutrient: sodiumMg
     unit: mg
     max: { solid: 5, liquid: 5 }

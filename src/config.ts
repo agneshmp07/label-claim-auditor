@@ -20,6 +20,8 @@ interface CategoriesFile {
 /** Unknown categories are unsupported, never guessed. */
 export function categoryStatus(name: string): CategoryStatus {
   const data = loadYaml<CategoriesFile>('config/categories.yaml');
+  // Test runs only (eval/real/photo-test.ts --only): audit a planned category without enabling it on the site.
+  if (data.categories[name]?.status === 'planned' && (process.env.TRY_CATEGORIES ?? '').split(',').includes(name)) return 'demo';
   return data.categories[name]?.status ?? 'unsupported';
 }
 

@@ -12,6 +12,7 @@ internal/
 # Real-pack photo test: photos and raw results stay local (CC BY-SA photos; results name brands)
 eval/real/photos/
 eval/real/photo-results.json
+eval/real/photo-results.only.json
 eval/real/photo-cache.json
 eval/real/photo-run.log
 # Golden dataset build output and corrections (name brands; photos are CC BY-SA)

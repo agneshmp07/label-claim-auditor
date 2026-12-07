@@ -262,3 +262,19 @@ describe('no added sugar (regulation 6(1))', () => {
     expect(r.notSettled).toEqual(['No Added Sugar']);
   });
 });
+
+describe('real protein powder labels', () => {
+  it('does not read a figure or a disclaimer as a claim', () => {
+    // "1.0 g Fat" is a figure, not "0 g fat"; "Not a significant source of dietary fiber" is a US-style disclaimer.
+    const r = result(pack(['1.0 g Fat', 'Not a significant source of dietary fiber.'], { fatG: 3, fibreG: 0, energyKcal: 380 }));
+    expect(r).toEqual({ flags: [], notSettled: [], passed: [] });
+    expect(result(pack(['0 g Fat'], { fatG: 3 })).flags).toEqual(['0 g Fat']);
+  });
+  it('reports, never flags, a Schedule I failure on a powder', () => {
+    const p = pack(['LOW CALORIES SERVING', 'No sugar'], { energyKcal: 337, sugarsG: 0.72 }, { category: 'protein_powders' });
+    expect(result(p)).toMatchObject({ flags: [], notSettled: ['LOW CALORIES SERVING', 'No sugar'] });
+    expect(evaluateNotSettled(p)[0]!.evidence).toMatch(/powder/);
+    // The same claim on a biscuit is still flagged.
+    expect(result(pack(['LOW CALORIES SERVING'], { energyKcal: 337 })).flags).toEqual(['LOW CALORIES SERVING']);
+  });
+});

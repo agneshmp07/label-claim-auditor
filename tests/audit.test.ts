@@ -28,8 +28,8 @@ describe('auditPack', () => {
     expect(report.flags[0]?.description).toContain('conflicts with the listed ingredients');
   });
 
-  it('does not audit a category that is only planned', () => {
-    const report = auditPack(biscuit({ category: 'protein_powders' }));
+  it('does not audit a category that is not enabled', () => {
+    const report = auditPack(biscuit({ category: 'other' }));
     expect(report.status).toBe('unsupported_category');
     expect(report.flags).toHaveLength(0);
   });

@@ -13,5 +13,5 @@ categories:
     status: demo
     notes: Added for the Nescafe Choco Mocha test. Golden cases cover milk claims only. No dairy-specific rules yet.
   protein_powders:
-    status: planned
-    notes: Kept off. Many are sold as health supplements under the FSS (Health Supplements, Nutraceuticals ...) Regulations, which have their own claim rules that are not encoded here, and no real pack has been checked. Verify before enabling.
+    status: demo
+    notes: Enabled after the real-photo check of 134 Open Food Facts protein powders (115 read, 6 flags, every one checked against the photos; 11 wrong flags found and fixed first). About 4 in 10 say "health supplement"; secondary sources say those regulations defer to the 2018 claims regulations, which awaits legal review. Schedule I figures on a powder are reported, never flagged.

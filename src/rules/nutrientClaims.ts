@@ -71,6 +71,7 @@ export interface NutrientClaimsConfig {
 export const loadNutrientClaims = (): NutrientClaimsConfig => loadYaml<NutrientClaimsConfig>('rules/nutrient_claims.yaml');
 
 const DRINK_CATEGORIES = new Set(['dairy_drinks', 'juices']);
+const POWDER_CATEGORIES = new Set(['protein_powders']);
 
 /** Liquids use the per-100 ml limits. A serving printed in ml, or a drink category, means liquid. */
 export function isLiquid(pack: ExtractedPack): boolean {
@@ -275,13 +276,17 @@ function settle(
   verdicts: Verdict[],
   soft: boolean,
   against: NonNullable<Flag['against']> = 'nutrition table',
+  /** Why a failure is reported instead of flagged (a powder), or undefined. */
+  held?: string,
 ) {
   const fails = verdicts.filter((v) => v.state === 'fail');
   const unknown = verdicts.filter((v) => v.state === 'unknown');
   const near = verdicts.filter((v) => v.state === 'near');
   if (fails.length) {
     const body = `the pack's own figures give ${list(fails.map((v) => v.shown))}. ${where} allows "${label}" only with ${list(fails.map((v) => v.need))}.`;
-    if (soft) {
+    if (held) {
+      c.unsettled(claimText, `"${claimText}": ${body} ${held}`);
+    } else if (soft) {
       c.unsettled(claimText, `"${claimText}": Schedule II treats this wording as "${label}", but it can also be a plain statement. If it is meant as a claim, ${body}`);
     } else {
       c.flag(claimText, `Claim "${claimText}" but ${body}`, against);
@@ -389,19 +394,26 @@ export function nutrientClaimResults(pack: ExtractedPack, rule: Rule, cfg = load
   const c = collector(rule);
   const state: State = isLiquid(pack) ? 'liquid' : 'solid';
   const per = state === 'liquid' ? '100 ml' : '100 g';
+  // A powder is mixed before it is eaten or drunk: whether Schedule I applies to the powder or to the food as prepared
+  // is a legal reading we do not have, so a failure on the powder's figures is reported, never flagged.
+  const held = POWDER_CATEGORIES.has(pack.category)
+    ? 'These figures are for the powder, which is mixed with water or milk before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.'
+    : undefined;
 
   for (const claim of pack.claims) {
     const text = claim.text;
+    // A US-style disclaimer ("Not a significant source of dietary fiber") is not a claim to be a source.
+    const said = text.replace(/\bnot\s+a\s+significant\s+source\s+of\b[^.;]*/gi, '');
     for (const def of cfg.claims) {
-      const strong = matchesAny(def.patterns, text);
-      if (!strong && !matchesAny(def.softPatterns, text)) continue;
+      const strong = matchesAny(def.patterns, said);
+      if (!strong && !matchesAny(def.softPatterns, said)) continue;
       const verdicts = defVerdicts(pack, def, state, per);
-      if (verdicts) settle(c, text, def.label, cfg.schedule, verdicts, !strong);
+      if (verdicts) settle(c, text, def.label, cfg.schedule, verdicts, !strong, undefined, held);
     }
 
-    for (const { name, level } of microClaims(text, cfg.micronutrients)) {
+    for (const { name, level } of microClaims(said, cfg.micronutrients)) {
       const v = microVerdict(pack, name, level === 'high' ? 'high' : 'source', cfg.micronutrients, state, per);
-      settle(c, text, `${level === 'high' ? 'high in' : 'source of'} ${display(name)}`, cfg.schedule, [v], level === 'soft');
+      settle(c, text, `${level === 'high' ? 'high in' : 'source of'} ${display(name)}`, cfg.schedule, [v], level === 'soft', undefined, held);
     }
 
     for (const def of cfg.labOnly) {
