@@ -1,6 +1,7 @@
 import { loadYaml } from '../config.js';
 import type { ExtractedPack } from '../schema.js';
 import { parsePercentClaim } from './claimParser.js';
+import { withHindiRead } from './hindi.js';
 import {
   comparativeResults,
   healthClaimResults,
@@ -208,13 +209,14 @@ export function evaluateAll(
   aliases: Record<string, string[]> = loadAliases(),
 ): Results {
   const all: Results = { flags: [], notSettled: [], passed: [] };
+  const { pack: read, back } = withHindiRead(pack);
   for (const rule of rules) {
     if (rule.status !== 'active') continue;
-    const run = rule.type === 'percent-claim-contradiction' ? percentResults(pack, rule, aliases) : MODULES[rule.type]?.(pack, rule);
+    const run = rule.type === 'percent-claim-contradiction' ? percentResults(read, rule, aliases) : MODULES[rule.type]?.(read, rule);
     if (!run) throw new Error(`Rule ${rule.id} has an unknown type "${rule.type}".`);
-    all.flags.push(...run.flags);
-    all.notSettled.push(...run.notSettled);
-    all.passed.push(...run.passed);
+    all.flags.push(...run.flags.map(back));
+    all.notSettled.push(...run.notSettled.map(back));
+    all.passed.push(...run.passed.map(back));
   }
   return all;
 }

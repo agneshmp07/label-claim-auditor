@@ -17,8 +17,8 @@ Regenerate with `npx tsx eval/real/photo-test.ts` then `npx tsx eval/real/photo-
 | Category read as expected | 1098 of 1135 |
 | Claims read from the photos | 3697 |
 | Volunteers' claim tags also read from the photos | 48 of 62 |
-| Flags | 26 (26 reviewed) |
-| Flags reviewed: Correct per the photos | 1 |
+| Flags | 27 (27 reviewed) |
+| Flags reviewed: Correct per the photos | 2 |
 | Flags reviewed: Correct | 21 |
 | Flags reviewed: Not a real case | 1 |
 | Flags reviewed: Unconfirmed | 3 |
@@ -309,78 +309,78 @@ Per 100 g/ml. "Differ" means more than 15% apart (or more than 0.5 g / 5 kcal / 
 | 8000500347508 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct refusal. The two photos show different printed tables (510 and 516 kcal per 100 g), from two editions of the pack. |
 | 8906059635090 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. The ingredient photo (2023) and nutrition photo (2025) show different recipes (colour INS 163(ii) against grape skin extract). |
 | 8901262153331 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. Same bottle, but each read made a different mistake (stabiliser 412 against 418; nature-identical against artificial flavouring); merging would have kept one misread. |
-| 4901265162532 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The only photo shows the barcode, not a nutrition table or claims. |
-| 7622202203381 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The photo filed as the front is a cut-off back panel. |
-| 7622202225512 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The front photo is small and soft; little of its text can be read. |
+| 4901265162532 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The only photo shows the barcode, not a nutrition table or claims. |
+| 7622202203381 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The photo filed as the front is a cut-off back panel. |
+| 7622202225512 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The front photo is small and soft; little of its text can be read. |
 | 8000500418512 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. Two editions: the 2024 nutrition photo lists milk chocolate 18% and a different recipe from the 2026 ingredient photo (18.5%). |
 | 8901063017399 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct refusal. The 2023 front prints 60 kcal per 12 g (500 kcal per 100 g, checked on the photo); the 2024 table gives 525 kcal per 100 g (63 kcal per 12 g). The photos disagree, likely two editions. |
-| 8901063035102 | retake | Photo 3: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The nutrition photo is a small, cut-off corner of the table. |
+| 8901063035102 | retake | Photo 3: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The nutrition photo is a small, cut-off corner of the table. |
 | 8901063142022 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. Two editions: the 2018 nutrition photo lists refined and whole wheat flour (20%), the 2024 ingredient photo wheat flour (atta) 63%. |
-| 8901063162143 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The only photo is a blurred front. |
-| 8901063164321 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The only photo is a motion-blurred front. |
+| 8901063162143 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The only photo is a blurred front. |
+| 8901063164321 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The only photo is a motion-blurred front. |
 | 8901401000458 | invalid | The photos disagree on the category: biscuits, protein_powders. | Correct refusal, weak read. Both photos show the same ingredient strip of a casein-based drink powder; one read guessed biscuits, the other protein powder. The two reads disagree, so the merge refuses rather than pick. |
-| 8901719135118 | retake | Photo 3: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake. The nutrition photo shows the barcode; the table is an unreadable sliver at the edge. |
+| 8901719135118 | retake | Photo 3: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake. The nutrition photo shows the barcode; the table is an unreadable sliver at the edge. |
 | 8901719135248 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal (now refused again). The 2025 front and 2026 back photos list different additives (341(i) added, acidity regulator 330 dropped): two editions. A name whose numbers differ between reads is now refused. |
 | 8901972062930 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. The two lists declare cocoa solids 2.58% and 2.1% and different colours (INS 122 against 150a): two versions of the pack. |
-| 8904287005401 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the ingredients photo is blurred and unreadable. |
-| 8908013328192 | retake | Photo 3: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the nutrition photo cuts off the row labels, on a three-flavour table. |
+| 8904287005401 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the ingredients photo is blurred and unreadable. |
+| 8908013328192 | retake | Photo 3: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the nutrition photo cuts off the row labels, on a three-flavour table. |
 | 8992760221028 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct: photos uploaded years apart show different editions of the ingredient list. |
-| 9556439887138 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the nutrition photo is blurred. |
+| 9556439887138 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the nutrition photo is blurred. |
 | 0001241000224 | invalid | The photos disagree on the category: biscuits, protein_powders. | Correct: a casein-based powder, not a biscuit; the photos are read as two categories. |
-| 4901464033817 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the table is tiny and at an angle. |
-| 7622202236938 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the front is photographed sideways and small. |
+| 4901464033817 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the table is tiny and at an angle. |
+| 7622202236938 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the front is photographed sideways and small. |
 | 8901063017481 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct (safe): read right, but the pack disagrees with itself: front icon 63 kcal per 12 g, table 502 kcal per 100 g (60 kcal per 12 g). |
 | 8901063021037 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct: the nutrition photo, uploaded a year later, shows a different edition of the ingredient list. |
-| 8901063035263 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the pack is crumpled and the bottom text is cut off. |
+| 8901063035263 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the pack is crumpled and the bottom text is cut off. |
 | 8901063093621 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct: two photos show different ingredient lists (cashew 1.4% vs 4.5%), so two variants or editions. |
-| 8901063162518 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Debatable retake: the front is soft but readable; only the small print at the bottom is cut off. |
-| 8901719112393 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the nutrition photo is a blurred screen photo. |
-| 8902041020431 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the pack is sideways with a sticker over the text. |
-| 8906043348586 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the ingredient photo is blurred and cut off on the right. |
+| 8901063162518 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Debatable retake: the front is soft but readable; only the small print at the bottom is cut off. |
+| 8901719112393 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the nutrition photo is a blurred screen photo. |
+| 8902041020431 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the pack is sideways with a sticker over the text. |
+| 8906043348586 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the ingredient photo is blurred and cut off on the right. |
 | 8901063017627 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct: the front energy icon (2023) and the table (2024) are different editions (60 kcal per 12 g against 525 kcal per 100 g). |
-| 8901063029217 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the front is soft, and the small print down the side is unreadable. |
+| 8901063029217 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the front is soft, and the small print down the side is unreadable. |
 | 8901063093355 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct: the two tables were photographed six years apart and differ (carbohydrate 67.7 g against 65 g). |
-| 8901719116063 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the whole pack is photographed from far away; the small print cannot be read. |
-| 8901719124365 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the ingredient photo is unreadable. |
-| 8901719124419 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the left edge of the list is cut off and there is glare across it. |
-| 8901725017552 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: the front is small and glossy; the small print cannot be read. |
+| 8901719116063 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the whole pack is photographed from far away; the small print cannot be read. |
+| 8901719124365 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the ingredient photo is unreadable. |
+| 8901719124419 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the left edge of the list is cut off and there is glare across it. |
+| 8901725017552 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: the front is small and glossy; the small print cannot be read. |
 | 8901928350456 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct (safe): the ingredients photo has a tiny, angled copy of the table and misread trans fat (0.02 for 0.22 g) and cholesterol (0 for 42 mg); the close-up read is right. Refusing beats merging a misread. |
-| 8902351998390 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | Correct retake: only the end of the ingredient list is in frame. |
+| 8902351998390 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | Correct retake: only the end of the ingredient list is in frame. |
 | 8906033745050 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. Photos from 2018, 2020 and 2025 show different editions of the pack. |
-| 8909106038714 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 4906409077291 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 5604260227174 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8909106038714 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 4906409077291 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 5604260227174 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8000500126936 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct refusal. The two table photos are two different packs (packed 2 Sep 2023 and 2 Sep 2024, MRP 159 and 169, checked on the photos); the older one is too blurry to settle the added sugars figure (32.2 against 33.3 g). |
-| 8901719702051 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8901725015435 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8901719702051 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8901725015435 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8901725116828 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct, safe refusal. The two reads of the same-day photos disagree on the choco creme percentage (28.5% against 38.5%); a number the reads do not agree on is never used. |
-| 8902335011190 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8902335011190 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8906151232715 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct refusal. The two tables differ (30 g serving against 15 g, different energy and fat), so the photos are not of one table. |
-| 8906158360107 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8901725001124 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8902579004262 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8906158360107 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8901725001124 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8902579004262 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8906190870091 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct, safe refusal. One read of the ingredient photo caught only part of the table, and the two reads disagree on trans fat (0.17 against 0.1 g). |
-| 8902133055297 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8904025407504 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8902133055297 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8904025407504 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8904057397651 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct, safe refusal. The two reads of the table disagree on energy (99 against 90 kcal per serving); protein, carbohydrate and fat add up to 98.7 kcal, so 90 is the misread, but a figure the reads disagree on is never used. |
-| 8901207004421 | retake | Photo 2: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8902153000031 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8904132973084 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8901207004421 | retake | Photo 2: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8902153000031 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8904132973084 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 4796008920049 | invalid | More than one photo has a different nutrition table. Send one photo of the nutrition panel. | Correct refusal. The ingredient photo (2018) and the nutrition photo (2023) are two editions with different tables. |
-| 8901725006341 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8902579002442 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8901725006341 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8902579002442 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8906080604539 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. The ingredient photo (June 2025) and nutrition photo (December 2025) list different recipes (apple against pineapple juice concentrate at 6.5%, lychee 0.1% against 0.7%). |
-| 8908020496440 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8901044473572 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8901764122613 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8901764362750 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8902080404025 | retake | Photo 3: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
-| 8904132900820 | retake | The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8908020496440 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8901044473572 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8901764122613 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8901764362750 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8902080404025 | retake | Photo 3: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
+| 8904132900820 | retake | The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 | 8902579001605 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. The 2023 and 2024 photos list different recipes (stabiliser INS 440 against 466, a different order): two editions. |
 | 8901764972065 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. The photos are two different drinks: one lists sugar, the other sweeteners (955, 950) with 0 kcal, the regular and the zero-sugar version under one barcode. |
-| 8902579103170 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
+| 8902579103170 | retake | Photo 1: The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame. | NOT YET REVIEWED |
 
-## Flags (26)
+## Flags (27)
 
 ### [8939111450584](https://world.openfoodfacts.org/product/8939111450584) · biscuits
 
@@ -419,6 +419,13 @@ Per 100 g/ml. "Differ" means more than 15% apart (or more than 0.5 g / 5 kcal / 
 - **Evidence:** Front claim "100% ATTA" but the ingredient list declares "Wheat Flour (Atta)" at 58.6%.
 - **Photos uploaded on different days** (front 2024-03-23, ingredients 2025-03-22, nutrition 2025-03-22): they may show different editions of the pack.
 - **Review:** Correct per the photos. The back declares Wheat Flour (Atta-58.6%) and shows no flour-basis note (checked); the front with 100% ATTA was uploaded a year earlier, so an edition change cannot be ruled out.
+
+### [8906032018810](https://world.openfoodfacts.org/product/8906032018810) · biscuits
+
+- **Claim read from the photo:** "100% आटा" (R-PCT-CLAIM-CONTRADICTION)
+- **Evidence:** Front claim "100% आटा" (read as "100% atta") but the ingredient list declares "Wheat Flour (Atta)" at 58.6%.
+- **Photos uploaded on different days** (front 2024-03-23, ingredients 2025-03-22, nutrition 2025-03-22): they may show different editions of the pack.
+- **Review:** Correct per the photos. The same 100% atta claim printed in Hindi beside the English one; same finding as the English flag, with the same caveat about the photo dates.
 
 ### [8901063142534](https://world.openfoodfacts.org/product/8901063142534) · biscuits
 

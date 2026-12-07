@@ -1,0 +1,25 @@
+# Hindi claim wording, read as the English wording the rules already check.
+# Only plain wording with one clear meaning is listed. Anything else is left as printed, so no rule matches it
+# and nothing is flagged: a false flag against a brand costs more than a missed claim.
+# The result always quotes the pack's own Hindi text, with the English it was read as.
+# hi: alternatives as a regular expression (Devanagari, matched as whole words); en: what the rules see.
+# Not reviewed by a native speaker yet (see RISKS.md).
+words:
+  # Longer phrases first, so "चीनी नहीं मिलाई" is read before any shorter word inside it.
+  - { hi: 'चीनी नहीं मिलाई(?: गई)?|कोई अतिरिक्त चीनी नहीं|अतिरिक्त चीनी नहीं', en: 'no added sugar' }
+  - { hi: 'शुगर फ्री|शुगर फ़्री|चीनी मुक्त', en: 'sugar free' }
+  - { hi: 'कोई परिरक्षक नहीं|परिरक्षक रहित|बिना परिरक्षक|बिना प्रिज़र्वेटिव|बिना प्रिजर्वेटिव|नो प्रिज़र्वेटिव|नो प्रिजर्वेटिव', en: 'no preservatives' }
+  - { hi: 'वसा रहित|वसा मुक्त|फैट फ्री|फ़ैट फ़्री', en: 'fat free' }
+  - { hi: 'कम वसा|लो फैट|लो फ़ैट', en: 'low fat' }
+  - { hi: 'अधिक फाइबर|अधिक फ़ाइबर|उच्च फाइबर|उच्च फ़ाइबर|हाई फाइबर|हाई फ़ाइबर|फाइबर से भरपूर|फ़ाइबर से भरपूर', en: 'high fibre' }
+  - { hi: 'अधिक प्रोटीन|उच्च प्रोटीन|हाई प्रोटीन|प्रोटीन से भरपूर', en: 'high protein' }
+  - { hi: 'घर का बना|घर पर बना|होममेड', en: 'home made' }
+  - { hi: 'सेहतमंद|स्वास्थ्यवर्धक|हेल्दी', en: 'healthy' }
+  - { hi: 'प्राकृतिक|नैचुरल|नेचुरल|कुदरती', en: 'natural' }
+  - { hi: 'शुद्ध|प्योर', en: 'pure' }
+  # "शुद्ध शाकाहारी" is "pure vegetarian", which the rules report for a person, never flag.
+  - { hi: 'शाकाहारी', en: 'vegetarian' }
+  - { hi: 'ताज़ा|ताज़े|ताज़ी|ताजा|ताजे|ताजी', en: 'fresh' }
+  # "100% आटा" is checked like "100% atta" against the ingredient list.
+  - { hi: 'आटा|आटे', en: 'atta' }
+  - { hi: 'गेहूँ|गेहूं', en: 'wheat' }
