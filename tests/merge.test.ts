@@ -156,6 +156,10 @@ describe('mergePacks', () => {
     const e = ing(['Milk solids', 'Water', 'Sweetener (965, 960)', 'Blueberry preparation [stabilizer (440)]', 'Acidity regulator (330)', 'Stabilizers (440, 412)', 'Flavouring (blueberry)']);
     const f = ing(['Milk solids', 'Water', 'Sweetener (965, 960)', 'Blueberry preparation [stabiliser (440)]', 'Acidity regulator (330)', 'Stabilisers (466, 407)', 'Flavouring (blueberry)']);
     expect(() => mergePacks([e, f])).toThrow(/different ingredients/);
+    // A list cut at the photo edge keeps the first numbers of an entry: not a disagreement.
+    const full = ing(['Water', 'Sugar', 'Milk solids', 'Cocoa solids', 'Emulsifiers (471, 322)', 'Salt']);
+    const cut = ing(['Water', 'Sugar', 'Milk solids', 'Cocoa solids', 'Emulsifiers (471', 'Salt']);
+    expect(mergePacks([full, cut]).ingredients).toHaveLength(6);
   });
 
   it('refuses two recipes even when compounds end with the same item (a real pack)', () => {

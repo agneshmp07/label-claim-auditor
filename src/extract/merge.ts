@@ -125,9 +125,15 @@ function mergeOnto(sorted: IngredientEntry[][], overlap: number): IngredientEntr
     });
     // The same name with different numbers ("Stabilisers (466, 407)" against "(440, 412)", a real pack) is a disagreement,
     // not a cropped or misread entry: one read is wrong, and nothing says which.
-    const letters = (s: string) => normName(s).replace(/\d/g, '');
-    const otherNumbers = other.some((i) => !find(i.name) && names.some((n) => n.key !== normName(i.name) && /\d/.test(n.key + normName(i.name))
-      && (letters(i.name) === n.key.replace(/\d/g, '') || misread(letters(i.name), n.key.replace(/\d/g, '')))));
+    // A photo edge that cut the list short keeps the first numbers and leaves a bracket open ("Emulsifiers (471" for
+    // "(471, 322)"): not a disagreement. A closed "[270, 296]" against "[270, 296, 330]" is a different list (a real pack).
+    const open = (s: string) => count(s, /[([{]/g) > count(s, /[)\]}]/g);
+    const otherNumbers = other.some((i) => !find(i.name) && names.some((n) => {
+      const [a, b] = [normName(i.name), n.key];
+      const [la, lb, da, db] = [a.replace(/\d/g, ''), b.replace(/\d/g, ''), a.replace(/\D/g, ''), b.replace(/\D/g, '')];
+      const cut = (db.startsWith(da) && open(i.name)) || (da.startsWith(db) && open(n.entry.name));
+      return (la === lb || misread(la, lb)) && da !== db && !cut;
+    }));
     if (matched.length < overlap * other.length || !samePercents || otherNumbers) {
       throw new MergeConflictError('More than one photo lists different ingredients. Send one photo of the ingredient list.');
     }
