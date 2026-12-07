@@ -72,7 +72,8 @@ additives:
 # statement relating the food to the ICMR dietary guidelines.
 healthy:
   pattern: '\bhealthy\b'
-  dietPattern: '\b(part\s+of\s+(a\s+)?)?healthy[\s-](diet|lifestyle|eating|living|habits?|breakfast|meal)\b'
+  dietPattern: '\b(part\s+of\s+(a\s+)?)?healthy[\s-]((and[\s-])?(active|balanced)[\s-])?(diet|lifestyle|eating|living|habits?|breakfast|meal)\b'
+  # "as part of a varied balanced diet and healthy active lifestyle" (a real pack): healthy is about the lifestyle.
   # "healthy" about a body function is a health claim (regulation 7, Schedule IV item 7 "Zinc supports a
   # healthy immune system"), not a description of the food.
   # "healthy" about the person, not the food ("snack well, live healthy" on a real pack). Whether such a slogan

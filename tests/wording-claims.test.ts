@@ -81,6 +81,10 @@ describe('"healthy" (regulation 8)', () => {
   });
   it('reports "part of a healthy diet" and leaves "healthy immune system" to the health-claim check', () => {
     expect(by('R-HEALTHY-DESCRIPTOR', pack(['Part of a healthy diet'], BISCUIT)).notSettled).toEqual(['Part of a healthy diet']);
+    // A real pack: healthy is about the lifestyle, with one word between.
+    const serves = '2 serves daily as part of a varied balanced diet and healthy active lifestyle';
+    expect(by('R-HEALTHY-DESCRIPTOR', pack([serves], BISCUIT))).toMatchObject({ flags: [], notSettled: [serves] });
+    expect(by('R-HEALTHY-DESCRIPTOR', pack(['Healthy tasty breakfast'], BISCUIT)).flags).toEqual(['Healthy tasty breakfast']);
     const r = by('R-HEALTHY-DESCRIPTOR', pack(['Zinc supports a healthy immune system'], BISCUIT));
     expect([...r.flags, ...r.notSettled]).toEqual([]);
   });

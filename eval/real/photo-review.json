@@ -102,5 +102,8 @@
   "8906152260885|refused": "Was a wrong refusal (a blurry second read that dropped words); now merges with the fixes from this run. All photos from the same day.",
   "8906188960131|refused": "Data error in Open Food Facts: the front photo is a box of sugar-free cashew cookies, the ingredient and nutrition photos are a different pack (potato-flake crackers), checked on the photos. Now merges and would flag Sugar free; that flag is not about one real pack, so it does not count. The front photo is six weeks newer than the others.",
   "8906188960131|Sugar free": "Not a real case: the photos are of two different products (see the refused entry).",
-  "8908013328130|LOW SODIUM": "Correct. LOW SODIUM is a badge on the back; the table prints 16.38 mg sodium per 12.5 g cookie (checked on the photo), 131 mg per 100 g, above the 120 mg condition."
+  "8908013328130|LOW SODIUM": "Correct. LOW SODIUM is a badge on the back; the table prints 16.38 mg sodium per 12.5 g cookie (checked on the photo), 131 mg per 100 g, above the 120 mg condition.",
+  "8901233018362|2 serves daily as part of a varied balanced diet and healthy active lifestyle": "Was a wrong flag: healthy describes the lifestyle, not the drink. Fixed in rules/wording_claims.yaml; now reported as a healthy-diet statement for a person to check against regulation 8(1).",
+  "8906151232715|refused": "Correct refusal. The two tables differ (30 g serving against 15 g, different energy and fat), so the photos are not of one table.",
+  "9899247649995|refused": "Was a wrong refusal (one read split the biscuit rolls and chocolate compounds); now merges with the fixes from this run, no flags."
 }
