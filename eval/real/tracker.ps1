@@ -11,7 +11,7 @@ while ($true) {
   $alive = Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*photo-test*' }
   $age = [math]::Round(((Get-Date) - (Get-Item $log).LastWriteTime).TotalSeconds)
   $count = { param($p) ($lines | Select-String -Pattern $p).Count }
-  Write-Host "LABEL CLAIM AUDITOR - real photo test" -ForegroundColor Cyan
+  Write-Host "UNPACKT - real photo test" -ForegroundColor Cyan
   Write-Host ""
   Write-Host "  [$bar] $pct%"
   Write-Host "  $n of $total products   ($($total - $n) left, about $([math]::Round(($total - $n) / 94, 1)) hours)"

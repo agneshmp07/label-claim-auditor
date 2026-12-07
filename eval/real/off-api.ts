@@ -1,5 +1,5 @@
 // Shared helpers for reading Open Food Facts (open data, ODbL; photos CC BY-SA).
-export const UA = 'LabelClaimAuditor/0.1 (portfolio test)';
+export const UA = 'Unpackt/0.1 (portfolio test)';
 const NUTRIENT_KEYS = ['energy-kcal_100g', 'proteins_100g', 'carbohydrates_100g', 'sugars_100g', 'added-sugars_100g', 'fat_100g', 'saturated-fat_100g', 'trans-fat_100g', 'cholesterol_100g', 'fiber_100g', 'sodium_100g'];
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

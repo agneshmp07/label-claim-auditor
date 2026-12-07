@@ -24,5 +24,5 @@ const server = createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Label Claim Auditor running at http://${HOST}:${PORT}`);
+  console.log(`Unpackt running at http://${HOST}:${PORT}`);
 });
