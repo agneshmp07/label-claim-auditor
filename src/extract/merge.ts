@@ -42,6 +42,22 @@ function compareTables(a: NutritionPanel, b: NutritionPanel, servingSize: number
 
 // A printed percentage is compared on its own (declaredPercent), so it is left out of the name.
 const normName = (s: string) => s.toLowerCase().replace(/\d+(?:\.\d+)?\s*%/g, '').replace(/[^a-z0-9]+/g, '');
+/** Edit distance between two strings (letters added, dropped or changed). */
+function editDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length]!;
+}
+/**
+ * The same name with a misread letter or two ("Jeera Chhas" and "Jeera Chaas", "Black Paper" and "Black Pepper", a real pack):
+ * at most one letter in ten differs, and every digit is the same, so "INS 471" never matches "INS 472".
+ */
+const misread = (a: string, b: string) =>
+  Math.min(a.length, b.length) >= 8 && a.replace(/\D/g, '') === b.replace(/\D/g, '') && editDistance(a, b) <= Math.floor(Math.max(a.length, b.length) / 10);
 const nameWords = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 /** A cropped read can drop words from the middle of a name: every word it kept appears, in order, in the full name. */
 function wordsInOrder(part: string[], full: string[]): boolean {
@@ -87,7 +103,8 @@ function mergeOnto(sorted: IngredientEntry[][], overlap: number): IngredientEntr
       // Only a cut at the start of the name: matching any part of it let a sub-item match a whole compound
       // and merged two different recipes (tested on the real refusals).
       // A cut loses a word or two, never a whole compound before its last item.
-      ?? names.find((n) => n.key.length >= 8 && key.length - n.key.length <= 15 && key.endsWith(n.key));
+      ?? names.find((n) => n.key.length >= 8 && key.length - n.key.length <= 15 && key.endsWith(n.key))
+      ?? names.find((n) => misread(key, n.key));
   };
   // A crop through the middle of the lines reads pieces that run across two entries ("202), ANTIOXIDANTS", a real pack).
   // An unbalanced bracket marks such a piece; it is the same list when its text runs on in the full list.
@@ -100,13 +117,18 @@ function mergeOnto(sorted: IngredientEntry[][], overlap: number): IngredientEntr
     const samePercents = other.filter((i) => find(i.name)).every((i) => {
       const hit = find(i.name)!;
       // A part found inside a compound ("Cocoa solids 1.37%" inside "Choco covering {...} 22.9%") has its own percentage.
-      if (!hit.key.startsWith(normName(i.name))) return true;
+      if (!hit.key.startsWith(normName(i.name)) && !misread(hit.key, normName(i.name))) return true;
       const a = i.declaredPercent;
       const b = hit.entry.declaredPercent;
       // A percentage one read missed (often cut off) is not a disagreement; two different ones are.
       return a === null || b === null || Math.abs(a - b) <= roundingMargin(a) + roundingMargin(b);
     });
-    if (matched.length < overlap * other.length || !samePercents) {
+    // The same name with different numbers ("Stabilisers (466, 407)" against "(440, 412)", a real pack) is a disagreement,
+    // not a cropped or misread entry: one read is wrong, and nothing says which.
+    const letters = (s: string) => normName(s).replace(/\d/g, '');
+    const otherNumbers = other.some((i) => !find(i.name) && names.some((n) => n.key !== normName(i.name) && /\d/.test(n.key + normName(i.name))
+      && (letters(i.name) === n.key.replace(/\d/g, '') || misread(letters(i.name), n.key.replace(/\d/g, '')))));
+    if (matched.length < overlap * other.length || !samePercents || otherNumbers) {
       throw new MergeConflictError('More than one photo lists different ingredients. Send one photo of the ingredient list.');
     }
   }

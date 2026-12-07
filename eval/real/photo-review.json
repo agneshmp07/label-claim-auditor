@@ -26,7 +26,7 @@
   "8901063164321|refused": "Correct retake. The only photo is a motion-blurred front.",
   "8901401000458|refused": "Correct refusal, weak read. Both photos show the same ingredient strip of a casein-based drink powder; one read guessed biscuits, the other protein powder. The two reads disagree, so the merge refuses rather than pick.",
   "8901719135118|refused": "Correct retake. The nutrition photo shows the barcode; the table is an unreadable sliver at the edge.",
-  "8901719135248|refused": "Now merges. The 2025 front and 2026 back show near-identical lists (one additive changed); the merge keeps the fuller list. Refusing was also defensible.",
+  "8901719135248|refused": "Correct refusal (now refused again). The 2025 front and 2026 back photos list different additives (341(i) added, acidity regulator 330 dropped): two editions. A name whose numbers differ between reads is now refused.",
   "8901928014501|refused": "Wrong (fixed). Same-day photos; the nutrition photo caught a cropped copy of the list. Merges with the current code.",
   "8901972062930|refused": "Correct refusal. The two lists declare cocoa solids 2.58% and 2.1% and different colours (INS 122 against 150a): two versions of the pack.",
   "8906032018520|100% ATTA": "Correct per the photos. The front says 100% ATTA with no qualifier and the list declares atta at 58.6% (both checked; same-day photos). A note on an unphotographed side could change this.",
@@ -111,5 +111,9 @@
   "8906084522075|LOW CALORIES": "Correct. Printed on the front; the table prints 54 kcal per 100 ml (checked on the photo, and protein, carbohydrate and fat add up to it), above the 20 kcal per 100 ml low-energy condition for liquids.",
   "8906084522075|LOW SUGAR": "Correct. Printed on the front; the table prints total sugar 6.4 g per 100 ml (checked on the photo), above the 2.5 g per 100 ml low-sugars condition for liquids.",
   "8906190870091|refused": "Correct, safe refusal. One read of the ingredient photo caught only part of the table, and the two reads disagree on trans fat (0.17 against 0.1 g).",
-  "8904083300403|refused": "Was a wrong refusal (a two-item read of the list from the nutrition photo); now merges with the fixes from this run, no flags."
+  "8904083300403|refused": "Was a wrong refusal (a two-item read of the list from the nutrition photo); now merges with the fixes from this run, no flags.",
+  "8906036676665|STERILISED NUTRITIOUS HEALTHY": "Correct. The same front wording as 8906153561707 (checked on that photo), read here from the front photo; regulation 8(3) bars describing a food as healthy.",
+  "8901262151931|ALL NATURAL": "Correct. ALL NATURAL is printed under the product name (checked on the photo) and the ingredient list is milk and sugar; Schedule V item 1(c) bars calling a food of more than one ingredient natural.",
+  "8906059638732|source of calcium": "Correct. The table prints calcium 10% of RDA per 150 ml serving (read twice, same figure), 6.67% per 100 ml; even with rounding (10.5%) it is 7.0%, below the 7.5% per 100 ml source condition for liquids.",
+  "7908006335276|refused": "Was a wrong refusal: two reads of a six-item list differed by one misread letter each (Chhas/Chaas, Paper/Pepper). Fixed in merge.ts (a letter or two in ten may differ when every digit is the same); now merges, no flags."
 }

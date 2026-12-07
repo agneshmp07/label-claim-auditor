@@ -144,6 +144,20 @@ describe('mergePacks', () => {
     expect(mergePacks([split, full]).ingredients).toHaveLength(7);
   });
 
+  it('accepts a short list read twice with a misread letter, but not a different INS number (a real pack)', () => {
+    const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
+    const a = ing(['Curd', 'Water', 'Sugar', 'Jeera Chhas Masala', 'Salt', 'Spices & Condiments (Cumin Seed, Black Paper, Asafoetida)']);
+    const b = ing(['Curd', 'Water', 'Sugar', 'Jeera Chaas Masala', 'Salt', 'Spices & Condiments (Cumin Seed, Black Pepper, Asafoetida)']);
+    expect(mergePacks([a, b]).ingredients).toHaveLength(6);
+    const c = ing(['Curd', 'Water', 'Sugar', 'Emulsifier (INS 471)', 'Stabiliser (INS 412)', 'Salt']);
+    const d = ing(['Curd', 'Water', 'Sugar', 'Emulsifier (INS 472)', 'Stabiliser (INS 415)', 'Salt']);
+    expect(() => mergePacks([c, d])).toThrow(/different ingredients/);
+    // A real pack: one entry differs only in its INS numbers, the rest match: refused, though 6 of 7 match.
+    const e = ing(['Milk solids', 'Water', 'Sweetener (965, 960)', 'Blueberry preparation [stabilizer (440)]', 'Acidity regulator (330)', 'Stabilizers (440, 412)', 'Flavouring (blueberry)']);
+    const f = ing(['Milk solids', 'Water', 'Sweetener (965, 960)', 'Blueberry preparation [stabiliser (440)]', 'Acidity regulator (330)', 'Stabilisers (466, 407)', 'Flavouring (blueberry)']);
+    expect(() => mergePacks([e, f])).toThrow(/different ingredients/);
+  });
+
   it('refuses two recipes even when compounds end with the same item (a real pack)', () => {
     const ing = (names: string[]) => ExtractedPack.parse({ ...ingredients, ingredients: names.map((name, order) => ({ name, declaredPercent: null, order })) });
     const old = ing(['Greek Yogurt (Toned Milk, Milk Solids, Permitted Lactic Acid Cultures)', 'Blueberry Pulp (Sugar, Blueberry, Natural Color (INS 163 (ii)), Lemon Juice Concentrate)']);
