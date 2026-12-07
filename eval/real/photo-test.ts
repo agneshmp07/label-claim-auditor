@@ -17,7 +17,9 @@ const DIR = new URL('./', import.meta.url);
 const RESULTS = new URL('./photo-results.json', DIR);
 const ROLES = ['front', 'ingredients', 'nutrition'] as const;
 const FIELDS = 'code,product_name,brands,labels_tags,ingredients,nutriments,serving_size,selected_images,images';
-const PRODUCT_GAP_MS = 15_000; // about 12 photo reads a minute, under the Gemini free-tier rate
+// About 12 photo reads a minute, under the Gemini free-tier rate. A paid key can set PHOTO_GAP_MS=0 and PHOTO_WORKERS=4.
+const PRODUCT_GAP_MS = Number(process.env.PHOTO_GAP_MS ?? 15_000);
+const WORKERS = Math.max(1, Number(process.env.PHOTO_WORKERS ?? 1));
 
 type Result = {
   code: string; offCategory: string; off: ReturnType<typeof trim>; photos: string[]; skipped?: string;
@@ -96,12 +98,10 @@ function photoDates(p: any, roles: string[]): Record<string, string> {
   return out;
 }
 
-let n = 0;
-for (const [code, offCategory] of todo) {
-  n++;
+async function checkProduct(code: string, offCategory: string, n: number): Promise<void> {
   const callsBefore = apiCalls;
   const prev = results[code];
-  if (prev?.skipped) continue;
+  if (prev?.skipped) return;
   const folder = new URL(`./photos/${code}/`, DIR);
   // Read before: replay through the current code with no network or API call.
   const replay = prev?.status && prev.photos.length > 0 && allCached(prev.photos.map((role) => new URL(`${role}.jpg`, folder)));
@@ -152,4 +152,14 @@ for (const [code, offCategory] of todo) {
   console.log(`${n}/${todo.size} ${code} ${r.skipped ?? r.status}${rep ? ` flags=${rep.flags?.length ?? 0}` : ''}${r.reason ? ` (${r.reason.slice(0, 80)})` : ''}`);
   if (!r.skipped && apiCalls > callsBefore) await sleep(PRODUCT_GAP_MS);
 }
+
+// Several products at once when PHOTO_WORKERS is set; results and cache live in this one process, so writes never clash.
+const entries = [...todo];
+let next = 0;
+await Promise.all(Array.from({ length: WORKERS }, async () => {
+  while (next < entries.length) {
+    const i = next++;
+    await checkProduct(entries[i]![0], entries[i]![1], i + 1);
+  }
+}));
 console.log('finished');
