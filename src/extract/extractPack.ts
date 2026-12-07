@@ -90,7 +90,7 @@ export function parseExtraction(text: string, minConfidence: number): Extraction
     return {
       status: 'retake',
       reason:
-        'The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims.',
+        'The text is too blurry, small or cut off to read reliably. Retake it closer, in good light, with the whole panel in the frame.',
       ocrConfidence: pack.ocrConfidence,
     };
   }

@@ -240,7 +240,7 @@ describe('runPipeline with several photos', () => {
       { send: async () => replies[call++]!, log: () => {} },
     );
     expect(result.status).toBe('retake');
-    if (result.status === 'retake') expect(result.reason.startsWith('Photo 2:')).toBe(true);
+    if (result.status === 'retake') { expect(result.reason.startsWith('Photo 2:')).toBe(true); expect(result.photo).toBe(2); }
   });
 
   it('refuses more than four photos', async () => {

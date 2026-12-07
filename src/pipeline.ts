@@ -23,7 +23,9 @@ export interface PipelineInput {
 }
 
 export type PipelineResult =
-  | { status: 'retake' | 'invalid'; reason: string }
+  /** photo: which photo (1-based) could not be read, so the page can keep the others. */
+  | { status: 'retake'; reason: string; photo?: number }
+  | { status: 'invalid'; reason: string }
   /** pack is returned so the page can re-check a portion without reading the photos again. */
   | { status: 'done'; report: AuditReport; pack: ExtractedPack };
 
@@ -60,7 +62,7 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps = {})
       for (const [i, result] of results.entries()) {
         if (result.status === 'retake') {
           const which = input.images.length > 1 ? `Photo ${i + 1}: ` : '';
-          return { status: 'retake', reason: which + result.reason };
+          return { status: 'retake', reason: which + result.reason, photo: i + 1 };
         }
         packs.push(result.pack);
         const size = imageSize(input.images[i]!.data);

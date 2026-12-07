@@ -178,6 +178,21 @@
     @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
     @media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
     [hidden] { display: none !important; }
+    .lang { margin-left: 6px; background: var(--card); color: var(--brand); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: .85rem; font-weight: 650; }
+    @media (max-width: 420px) { header.bar .tag { display: none; } .lang { margin-left: auto; } }
+    details.tips { margin-top: 12px; }
+    details.tips summary { display: flex; align-items: center; gap: 8px; }
+    ol.tiplist { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+    ol.tiplist li::marker { color: var(--brand); font-weight: 700; }
+    .cam-sub { display: block; font-weight: 500; font-size: .8rem; opacity: .8; }
+    .glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+    .glance .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+    .glance .tile b { display: block; font-size: 1.45rem; letter-spacing: -.02em; line-height: 1.2; }
+    .glance .tile.hi b { color: var(--warn); }
+    .glance .tile span { display: block; font-size: .75rem; color: var(--muted); line-height: 1.3; }
+    .glance .meter { width: 100%; margin-top: 6px; }
+    .glance-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 0 6px; }
+    .glance-head h2 { font-size: 1rem; margin: 0; }
   </style>
 </head>
 <body>
@@ -187,54 +202,60 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
       <strong>Label Claim Auditor</strong>
-      <span class="tag">FSSAI claim rules</span>
+      <span class="tag" data-i18n="tag"></span>
+      <button class="lang" id="langBtn" type="button"></button>
     </header>
 
     <!-- 1. Scan -->
     <main id="scan" class="fade">
       <div class="hero">
-        <h1>Is this pack telling the truth?</h1>
-        <p class="lead">Snap the pack. We check every front claim against its own ingredient list, nutrition table and FSSAI's claim rules, then explain what you're really eating.</p>
-        <div class="badges"><span>Biscuits</span><span>Milk drinks</span><span>Juices</span></div>
+        <h1 data-i18n="heroTitle"></h1>
+        <p class="lead" data-i18n="heroLead"></p>
+        <div class="badges"><span data-i18n="catBiscuits"></span><span data-i18n="catMilk"></span><span data-i18n="catJuices"></span><span data-i18n="catChips"></span></div>
       </div>
 
       <div class="drop" id="drop">
-        <div class="drop-head"><h2>Add photos of the pack</h2><span class="small muted" id="photoCount">0 of 4</span></div>
+        <div class="drop-head"><h2 data-i18n="addPhotos"></h2><span class="small muted" id="photoCount"></span></div>
         <div class="pick">
           <button class="btn cam" id="openCamera" type="button">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
-            Use camera<small>Capture each side</small>
+            <span data-i18n="useCamera"></span><small data-i18n="useCameraSub"></small>
           </button>
           <label class="btn up">
             <input type="file" id="photo" class="sr-only" multiple accept="image/*">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-            Upload photos<small>Or drag them here</small>
+            <span data-i18n="upload"></span><small data-i18n="uploadSub"></small>
           </label>
         </div>
         <!-- Fallback for browsers without live camera access: opens the phone's own camera app. -->
         <input type="file" id="nativeCamera" class="sr-only" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <div class="thumbs" id="thumbs"></div>
         <p class="small" id="photoError" role="alert" style="color: var(--bad); margin: 10px 0 0" hidden></p>
+        <p class="small muted" id="photoWarn" role="status" style="margin: 10px 0 0" hidden></p>
+        <details class="tips" id="photoTips">
+          <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i18n="tipsTitle"></span></summary>
+          <ol class="tiplist small" id="tipList"></ol>
+        </details>
       </div>
 
       <div class="actions">
-        <button class="btn-primary" id="check" disabled>Check this pack</button>
-        <button class="btn-ghost" id="sample">No pack handy? See an example</button>
+        <button class="btn-primary" id="check" disabled></button>
+        <button class="btn-ghost" id="sample" data-i18n="sample"></button>
       </div>
 
       <div class="features">
-        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg></span><div><h3>Claim Check</h3><p class="muted small">"100% Atta", "low fat", "rich in calcium", "no added sugar": each claim checked against the label and the FSSAI rule it falls under.</p></div></div>
-        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M10 19V9M16 19v-6M22 19H2"/></svg></span><div><h3>Food Facts</h3><p class="muted small">What you actually get per serving, the good and the not-so-good, in plain words.</p></div></div>
-        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Eat-it-Smart</h3><p class="muted small">Love it anyway? See how much fits within a day's limits for sugar, fat and salt.</p></div></div>
+        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg></span><div><h3 data-i18n="tabClaims"></h3><p class="muted small" data-i18n="fClaimsText"></p></div></div>
+        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M10 19V9M16 19v-6M22 19H2"/></svg></span><div><h3 data-i18n="tabFacts"></h3><p class="muted small" data-i18n="fFactsText"></p></div></div>
+        <div class="feature"><span class="n" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3 data-i18n="tabPortion"></h3><p class="muted small" data-i18n="fPortionText"></p></div></div>
       </div>
     </main>
 
     <!-- Camera -->
     <dialog class="camera" id="camera" aria-label="Camera">
       <div class="cam-top">
-        <button type="button" id="camClose">Cancel</button>
-        <span class="cam-hint" id="camHint">Front of the pack</span>
-        <button type="button" id="camFlip" aria-label="Switch camera">Flip</button>
+        <button type="button" id="camClose" data-i18n="camCancel"></button>
+        <span class="cam-hint"><span id="camHint"></span><span class="cam-sub" id="camSub"></span></span>
+        <button type="button" id="camFlip" data-i18n="camFlip"></button>
       </div>
       <div class="cam-view">
         <video id="camVideo" playsinline muted></video>
@@ -244,16 +265,16 @@
       </div>
       <div class="cam-bottom">
         <div class="cam-strip" id="camStrip"></div>
-        <button type="button" class="shutter" id="camShoot" aria-label="Take photo"></button>
-        <button type="button" class="cam-done" id="camDone" disabled>Done</button>
+        <button type="button" class="shutter" id="camShoot"></button>
+        <button type="button" class="cam-done" id="camDone" disabled data-i18n="camDone"></button>
       </div>
     </dialog>
 
     <!-- 2. Loading -->
     <section id="loading" class="loading" hidden aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
-      <p class="big" id="loadingStep">Reading the label…</p>
-      <p class="muted small">This usually takes 10 to 20 seconds.</p>
+      <p class="big" id="loadingStep"></p>
+      <p class="muted small" data-i18n="usually"></p>
       <ul class="progress" id="progress"></ul>
     </section>
 
@@ -262,9 +283,13 @@
       <div class="card">
         <h2 id="problemTitle"></h2>
         <p id="problemText" class="muted"></p>
-        <ul id="problemTips" class="muted small"></ul>
+        <p id="problemDetail" class="small muted" hidden></p>
+        <ul id="problemTips" class="small"></ul>
       </div>
-      <button class="btn-primary" data-restart>Try again</button>
+      <div class="actions">
+        <button class="btn-primary" id="problemAction"></button>
+        <button class="btn-ghost" data-restart data-i18n="startOver"></button>
+      </div>
     </section>
 
     <!-- 4. Result -->
@@ -273,52 +298,53 @@
         <div class="chips" id="productChips"></div>
         <h1 id="productName"></h1>
       </div>
-      <div class="verdict" id="verdict"><span class="dot" id="verdictDot"></span><div><strong id="verdictTitle"></strong><span id="verdictText" class="small"></span></div></div>
+      <div class="verdict" id="verdict"><span class="dot" id="verdictDot" aria-hidden="true"></span><div><strong id="verdictTitle"></strong><span id="verdictText" class="small"></span></div></div>
+      <div id="glance"></div>
 
       <div class="tabs" role="tablist" aria-label="Results">
-        <button role="tab" id="tab-claims" aria-controls="panel-claims" aria-selected="true">Claim Check</button>
-        <button role="tab" id="tab-facts" aria-controls="panel-facts" aria-selected="false" tabindex="-1">Food Facts</button>
-        <button role="tab" id="tab-portion" aria-controls="panel-portion" aria-selected="false" tabindex="-1">Eat-it-Smart</button>
+        <button role="tab" id="tab-claims" aria-controls="panel-claims" aria-selected="true" data-i18n="tabClaims"></button>
+        <button role="tab" id="tab-facts" aria-controls="panel-facts" aria-selected="false" tabindex="-1" data-i18n="tabFacts"></button>
+        <button role="tab" id="tab-portion" aria-controls="panel-portion" aria-selected="false" tabindex="-1" data-i18n="tabPortion"></button>
       </div>
 
       <div role="tabpanel" id="panel-claims" aria-labelledby="tab-claims"></div>
       <div role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden></div>
       <div role="tabpanel" id="panel-portion" aria-labelledby="tab-portion" hidden>
         <div class="card">
-          <h2>How much fits your day?</h2>
-          <p class="muted small">A few questions first, so we only suggest a portion when it is sensible to. Your answers stay on this device.</p>
+          <h2 data-i18n="portionTitle"></h2>
+          <p class="muted small" data-i18n="portionIntro"></p>
           <form id="profileForm">
             <fieldset>
-              <legend><label for="age">Your age</label></legend>
-              <input type="number" id="age" min="1" max="120" inputmode="numeric" placeholder="e.g. 28">
+              <legend><label for="age" data-i18n="age"></label></legend>
+              <input type="number" id="age" min="1" max="120" inputmode="numeric">
             </fieldset>
             <fieldset>
-              <legend>Does any of these apply to you?</legend>
-              <label class="check"><input type="checkbox" name="pregnant"> Pregnant or breastfeeding</label>
-              <label class="check"><input type="checkbox" name="condition" value="diabetes"> Diabetes or pre-diabetes</label>
-              <label class="check"><input type="checkbox" name="condition" value="kidney"> Kidney condition</label>
-              <label class="check"><input type="checkbox" name="condition" value="heart"> Heart or blood-pressure condition</label>
+              <legend data-i18n="applies"></legend>
+              <label class="check"><input type="checkbox" name="pregnant"> <span data-i18n="pregnant"></span></label>
+              <label class="check"><input type="checkbox" name="condition" value="diabetes"> <span data-i18n="diabetes"></span></label>
+              <label class="check"><input type="checkbox" name="condition" value="kidney"> <span data-i18n="kidney"></span></label>
+              <label class="check"><input type="checkbox" name="condition" value="heart"> <span data-i18n="heart"></span></label>
             </fieldset>
             <fieldset>
-              <legend>Food allergies</legend>
+              <legend data-i18n="allergies"></legend>
               <div class="toggle-chips">
-                <label><input type="checkbox" name="allergen" value="milk">Milk</label>
-                <label><input type="checkbox" name="allergen" value="gluten">Gluten</label>
-                <label><input type="checkbox" name="allergen" value="nuts">Tree nuts</label>
-                <label><input type="checkbox" name="allergen" value="peanuts">Peanuts</label>
-                <label><input type="checkbox" name="allergen" value="soy">Soy</label>
-                <label><input type="checkbox" name="allergen" value="egg">Egg</label>
-                <label><input type="checkbox" name="allergen" value="sesame">Sesame</label>
+                <label><input type="checkbox" name="allergen" value="milk"><span data-i18n="a_milk"></span></label>
+                <label><input type="checkbox" name="allergen" value="gluten"><span data-i18n="a_gluten"></span></label>
+                <label><input type="checkbox" name="allergen" value="nuts"><span data-i18n="a_nuts"></span></label>
+                <label><input type="checkbox" name="allergen" value="peanuts"><span data-i18n="a_peanuts"></span></label>
+                <label><input type="checkbox" name="allergen" value="soy"><span data-i18n="a_soy"></span></label>
+                <label><input type="checkbox" name="allergen" value="egg"><span data-i18n="a_egg"></span></label>
+                <label><input type="checkbox" name="allergen" value="sesame"><span data-i18n="a_sesame"></span></label>
               </div>
             </fieldset>
-            <div class="actions"><button class="btn-primary" type="submit" id="portionBtn">Show my portion</button></div>
+            <div class="actions"><button class="btn-primary" type="submit" id="portionBtn" data-i18n="showPortion"></button></div>
           </form>
         </div>
         <div id="portionOut"></div>
       </div>
 
-      <div class="actions"><button class="btn-soft" data-restart>Check another pack</button></div>
-      <p class="disclaimer">This tool gives information to help shoppers read labels. It does not diagnose, treat or replace professional medical or dietary advice. A flag shows a conflict between what a label says and what it lists, according to the rules cited. It is not a legal finding. People with diabetes, kidney disease, allergies, pregnancy or other conditions should follow their doctor's advice.</p>
+      <div class="actions"><button class="btn-soft" data-restart data-i18n="another"></button></div>
+      <p class="disclaimer" data-i18n="disclaimer"></p>
     </section>
   </div>
 
@@ -328,11 +354,198 @@
     const MAX_PHOTOS = 4;
     const MAX_EDGE = 2000; // px; keeps small print readable while staying well under the 5 MB limit
     const MAX_UPLOAD_BYTES = 750_000; // per photo; 4 photos as base64 stay near 4 MB
-    const SHOTS = ['Front of the pack', 'Ingredient list', 'Nutrition table', 'Any other side'];
-    const CATEGORY_LABELS = { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice', chips: 'Chips', protein_powders: 'Protein powder', other: 'Other' };
-    const LIMIT_LABELS = { sugarG: 'Sugar', satFatG: 'Saturated fat', sodiumMg: 'Sodium' };
-    const LIMIT_UNITS = { sugarG: 'g', satFatG: 'g', sodiumMg: 'mg' };
+    const SMALL_EDGE = 1000; // px; below this on the long side, small print on a pack is rarely readable
     const PROFILE_KEY = 'lca-profile';
+    const LANG_KEY = 'lca-lang';
+    const LIMIT_UNITS = { sugarG: 'g', satFatG: 'g', sodiumMg: 'mg' };
+
+    /* ---------- Words (English and Hindi) ---------- */
+    // Text from the checker itself (evidence, rule citations, complaint drafts, nutrient notes) stays in English:
+    // it quotes the regulations and the pack, and a translation there would need a legal and a dietitian review.
+    const STR = {
+      en: {
+        langOther: 'हिन्दी', langOtherName: 'Hindi', tag: 'FSSAI claim rules',
+        heroTitle: 'Is this pack telling the truth?',
+        heroLead: "Snap the pack. We check every front claim against its own ingredient list, nutrition table and FSSAI's claim rules, then explain what you're really eating.",
+        catBiscuits: 'Biscuits', catMilk: 'Milk drinks', catJuices: 'Juices', catChips: 'Chips',
+        addPhotos: 'Add photos of the pack', photoCount: (n) => `${n} of ${MAX_PHOTOS}`,
+        useCamera: 'Use camera', useCameraSub: 'Capture each side', upload: 'Upload photos', uploadSub: 'Or drag them here',
+        check: 'Check this pack', checkN: (n) => `Check this pack (${n} photos)`, sample: 'No pack handy? See an example',
+        tipsTitle: 'How to take a photo we can read',
+        tips: [
+          'One side per photo: the front, the ingredient list, the nutrition table.',
+          'Move close until the text fills the screen, with all four edges of the panel in view.',
+          'Tap the text to focus, then hold still for a second. Resting your elbows helps.',
+          "Use daylight or a bright room. Tilt the pack so lights don't shine off it, and smooth out crinkles.",
+          "Zoom into the photo before you send it: if you can't read the small print, we can't either.",
+        ],
+        fClaimsText: '"100% Atta", "low fat", "rich in calcium", "no added sugar": each claim checked against the label and the FSSAI rule it falls under.',
+        fFactsText: 'What you actually get per serving, the good and the not-so-good, in plain words.',
+        fPortionText: "Love it anyway? See how much fits within a day's limits for sugar, fat and salt.",
+        shots: ['Front of the pack', 'Ingredient list', 'Nutrition table', 'Any other side'],
+        shotTips: ['The whole front, with every claim in view', 'Fill the frame with the list, every line sharp', 'The whole table, serving size included', 'Any side with more claims or text'],
+        camCancel: 'Cancel', camFlip: 'Flip', camFlipAria: 'Switch camera', camDone: 'Done', camShoot: 'Take photo', camAll: `All ${MAX_PHOTOS} photos taken`,
+        camHint: (n, s) => `${n} of ${MAX_PHOTOS}: ${s.toLowerCase()}`,
+        camBlocked: 'Camera access was blocked. Allow the camera for this site in your browser settings, or use "Upload photos" instead.',
+        camNone: 'No camera could be started on this device. Use "Upload photos" instead.',
+        removePhoto: (n) => `Remove photo ${n}`, photoAlt: (n) => `Photo ${n}`,
+        tooMany: `Up to ${MAX_PHOTOS} photos per pack.`, notPhoto: (f) => `"${f}" is not a photo.`,
+        cloud: (f) => `Couldn't read "${f}". If it is in OneDrive or another cloud folder, download it to this device first, then add it again.`,
+        heic: (f) => `"${f}" is a HEIC photo, which this browser can't open. Set your camera to "Most compatible" (JPEG) or send it as JPEG.`,
+        badImage: (f) => `"${f}" could not be opened as a photo. Please use a JPEG or PNG.`,
+        reopen: (f) => `"${f}" could not be opened. Remove it and add it again.`,
+        small: (list) => `Photo ${list} is small, so fine print may not be readable. A closer photo works better.`,
+        steps: ['Reading the label…', 'Finding the claims…', 'Checking them against the ingredients…', 'Reading the nutrition table…'],
+        checkingPack: 'Checking the pack…', usually: 'This usually takes 10 to 20 seconds.',
+        retakeTitle: "We couldn't read the label clearly",
+        retakeText: (n) => (n ? `Photo ${n} was too blurry, small or cut off to read. Your other photos are kept.` : 'The photo was too blurry, small or cut off to read.'),
+        retakeBtn: (n) => `Retake photo ${n}`,
+        retakeRemoved: (n) => `Photo ${n} was taken out. Add it again closer up, with the text filling the frame.`,
+        invalidTitle: 'Those photos did not work together', invalidTip: 'Make sure all photos are of the same pack, and take one photo of each side.',
+        backToPhotos: 'Back to my photos', tryAgain: 'Try again', startOver: 'Start over',
+        limitedTitle: 'Photo checks are paused for now',
+        setupTitle: "Photo reading isn't switched on here", setupText: 'This copy of the app has no key for the photo reader. Try the example pack, or set GEMINI_API_KEY and restart the server.',
+        errTitle: 'Something went wrong on our side', errText: 'Please try again in a moment.',
+        netTitle: 'We could not reach the checker', netText: 'Check your connection and try again.',
+        unsupportedTitle: (what) => `We can't check ${what.toLowerCase()} yet`, thisKind: 'this kind of product',
+        unsupportedText: 'Right now we check biscuits, milk drinks, juices and chips. More categories are coming.',
+        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice', chips: 'Chips', protein_powders: 'Protein powder', other: 'Other' },
+        yourPack: 'Your pack', examplePack: 'Example pack',
+        vBad: (n) => (n === 1 ? "1 claim doesn't match the label" : `${n} claims don't match the label`),
+        vBadText: "The pack's own label, or FSSAI's wording rules, say otherwise. See the evidence below.",
+        vWarn: "A claim can't be settled from the label", vWarnText: "The pack's own figures neither confirm nor contradict it. See why below.",
+        vGood: (n) => (n === 1 ? '1 claim checked: it holds up' : `${n} claims checked: they hold up`),
+        vGoodText: "Checked against FSSAI rules and the pack's own ingredient list and nutrition table.",
+        vNone: 'No conflicts found', vNoneText: 'None of the claims on this pack has a rule we can check yet.',
+        vNoClaims: 'No claims to check', vNoClaimsText: 'We did not find any front-of-pack claims in these photos.',
+        glanceTitle: 'In one serving', glanceServing: (s) => `one serving = ${s}`, glanceOf: "of a day's limit",
+        glanceLabels: { sugar: 'Sugar', satFat: 'Saturated fat', sodium: 'Sodium' },
+        glanceNote: 'Share of a general adult daily limit. Amber means more than 25%, the most one food should use.',
+        tabClaims: 'Claim Check', tabFacts: 'Food Facts', tabPortion: 'Eat-it-Smart',
+        englishNote: '',
+        against: { ingredients: "Doesn't match the ingredients", 'nutrition table': "Doesn't match the nutrition table", 'claim wording': 'Wording not allowed' },
+        advice: 'FSSAI advice', unsettled: "Can't be settled from the label", holds: 'Checked: holds up',
+        checkedAgainst: 'Checked against', awaitingReview: 'citation awaiting legal review', claimRules: 'FSSAI claims rules',
+        copy: 'Copy complaint text', copied: 'Copied ✓', complaintAria: 'Complaint text', report: 'Report it to FSSAI',
+        reportText: "Copy this ready-made text, fill in the bracketed parts, and file it in FSSAI's Food Safety Connect app or at foscos.fssai.gov.in/consumergrievance with a photo of the front of the pack and of the part it conflicts with. Nothing is sent from here.",
+        otherClaims: 'Other claims on the pack', otherClaimsText: 'Not checked: there is no rule for these yet, or they cannot be checked from a label.',
+        noClaims: 'No front-of-pack claims were found. Add a clear photo of the front to check them.',
+        noTable: 'No nutrition table read', noTableText: 'Add a clear photo of the nutrition table to see how much sugar, fat and salt it has.',
+        good: 'The good', watch: 'Watch out for', added: "What's added to it", addedText: 'Additives as printed on the pack, and what each kind does.',
+        notAddUp: (i) => `The label's numbers don't add up: ${i}`,
+        thNutrient: 'Nutrient', thPer: (p) => `Per ${p}`, thServing: (s) => (s ? `Per serving (${s})` : 'Per serving'), thShare: 'Daily share',
+        ofWhich: (l) => `of which ${l.toLowerCase()}`,
+        shareNote: 'Daily share is one serving as a share of a general adult daily limit (50 g added sugar, 22 g saturated fat, 2,000 mg sodium). Total sugars are used when added sugars are not printed. "RI" is the reference intake printed on the pack.',
+        notPrinted: (l) => `Not printed on this pack: ${l}.`, servingTitle: 'What one serving gives you', vitamins: 'Vitamins and minerals',
+        asPrinted: (b) => `As printed, ${b}.`, perServingWord: 'per serving', perWord: (p) => `per ${p}`, wordsMean: 'What do these words mean?',
+        nutrient: {},
+        portionTitle: 'How much fits your day?', portionIntro: 'A few questions first, so we only suggest a portion when it is sensible to. Your answers stay on this device.',
+        age: 'Your age', agePh: 'e.g. 28', applies: 'Does any of these apply to you?',
+        pregnant: 'Pregnant or breastfeeding', diabetes: 'Diabetes or pre-diabetes', kidney: 'Kidney condition', heart: 'Heart or blood-pressure condition',
+        allergies: 'Food allergies', a_milk: 'Milk', a_gluten: 'Gluten', a_nuts: 'Tree nuts', a_peanuts: 'Peanuts', a_soy: 'Soy', a_egg: 'Egg', a_sesame: 'Sesame',
+        showPortion: 'Show my portion', addAge: 'Add your age to see a portion.', noPortion: 'No portion suggested', factsStill: 'Food Facts are still there for you to read.',
+        fits: 'Fits within general daily limits', tipsHead: 'Tips', showMaths: 'Show the maths',
+        mathsText: (p) => `One food may use up to ${p}% of a day's limit. Servings = that share ÷ the amount in one serving, rounded down. The smallest number wins.`,
+        thPerServing: 'Per serving', thDay: (p) => `${p}% of day`, thServings: 'Servings',
+        limitLabels: { sugarG: 'Sugar', satFatG: 'Saturated fat', sodiumMg: 'Sodium' },
+        wentWrong: 'Something went wrong.', another: 'Check another pack',
+        disclaimer: "This tool gives information to help shoppers read labels. It does not diagnose, treat or replace professional medical or dietary advice. A flag shows a conflict between what a label says and what it lists, according to the rules cited. It is not a legal finding. People with diabetes, kidney disease, allergies, pregnancy or other conditions should follow their doctor's advice.",
+      },
+      hi: {
+        langOther: 'English', langOtherName: 'English', tag: 'FSSAI दावा नियम',
+        heroTitle: 'क्या यह पैक सच कह रहा है?',
+        heroLead: 'पैक की फ़ोटो लें। हम सामने लिखे हर दावे को उसी पैक की सामग्री सूची, पोषण तालिका और FSSAI के दावा नियमों से मिलाते हैं, फिर बताते हैं कि आप असल में क्या खा रहे हैं।',
+        catBiscuits: 'बिस्कुट', catMilk: 'दूध वाले पेय', catJuices: 'जूस', catChips: 'चिप्स',
+        addPhotos: 'पैक की फ़ोटो जोड़ें', photoCount: (n) => `${MAX_PHOTOS} में से ${n}`,
+        useCamera: 'कैमरा खोलें', useCameraSub: 'हर तरफ़ की फ़ोटो लें', upload: 'फ़ोटो अपलोड करें', uploadSub: 'या यहाँ खींचकर छोड़ें',
+        check: 'यह पैक जाँचें', checkN: (n) => `यह पैक जाँचें (${n} फ़ोटो)`, sample: 'पैक पास नहीं है? एक उदाहरण देखें',
+        tipsTitle: 'ऐसी फ़ोटो कैसे लें जो पढ़ी जा सके',
+        tips: [
+          'हर फ़ोटो में एक ही तरफ़: सामने का हिस्सा, सामग्री सूची, पोषण तालिका।',
+          'इतना पास जाएँ कि लिखावट स्क्रीन भर दे, और पैनल के चारों किनारे दिखें।',
+          'लिखावट पर टैप करके फ़ोकस करें, फिर एक पल स्थिर रहें। कोहनियाँ टिकाने से मदद मिलती है।',
+          'दिन की रोशनी या उजले कमरे में फ़ोटो लें। पैक को थोड़ा झुकाएँ ताकि बत्ती की चमक न पड़े, और सिलवटें सीधी कर लें।',
+          'भेजने से पहले फ़ोटो ज़ूम करके देखें: अगर बारीक अक्षर आप नहीं पढ़ पा रहे, तो हम भी नहीं पढ़ पाएँगे।',
+        ],
+        fClaimsText: '"100% आटा", "कम वसा", "कैल्शियम से भरपूर", "कोई अतिरिक्त चीनी नहीं": हर दावा लेबल और उस पर लागू FSSAI नियम से जाँचा जाता है।',
+        fFactsText: 'एक सर्विंग में असल में क्या मिलता है, अच्छा और कम अच्छा, आसान शब्दों में।',
+        fPortionText: 'फिर भी खाना है? देखें कि चीनी, वसा और नमक की दिन की सीमा में कितना आता है।',
+        shots: ['पैक का सामने का हिस्सा', 'सामग्री सूची', 'पोषण तालिका', 'कोई और तरफ़'],
+        shotTips: ['पूरा सामने का हिस्सा, हर दावा दिखे', 'सूची से पूरा फ़्रेम भरें, हर पंक्ति साफ़ हो', 'पूरी तालिका, सर्विंग साइज़ समेत', 'कोई भी तरफ़ जहाँ और दावे या जानकारी हो'],
+        camCancel: 'रद्द करें', camFlip: 'पलटें', camFlipAria: 'कैमरा बदलें', camDone: 'हो गया', camShoot: 'फ़ोटो लें', camAll: `सभी ${MAX_PHOTOS} फ़ोटो ले ली गईं`,
+        camHint: (n, s) => `${MAX_PHOTOS} में से ${n}: ${s}`,
+        camBlocked: 'कैमरे की अनुमति नहीं मिली। ब्राउज़र की सेटिंग में इस साइट के लिए कैमरा चालू करें, या "फ़ोटो अपलोड करें" चुनें।',
+        camNone: 'इस डिवाइस पर कैमरा शुरू नहीं हो सका। "फ़ोटो अपलोड करें" चुनें।',
+        removePhoto: (n) => `फ़ोटो ${n} हटाएँ`, photoAlt: (n) => `फ़ोटो ${n}`,
+        tooMany: `एक पैक की ज़्यादा से ज़्यादा ${MAX_PHOTOS} फ़ोटो।`, notPhoto: (f) => `"${f}" फ़ोटो नहीं है।`,
+        cloud: (f) => `"${f}" पढ़ी नहीं जा सकी। अगर यह OneDrive या किसी क्लाउड फ़ोल्डर में है, तो पहले इसे इस डिवाइस पर डाउनलोड करें, फिर दोबारा जोड़ें।`,
+        heic: (f) => `"${f}" HEIC फ़ोटो है, जिसे यह ब्राउज़र नहीं खोल सकता। कैमरे को "Most compatible" (JPEG) पर रखें या JPEG भेजें।`,
+        badImage: (f) => `"${f}" फ़ोटो के रूप में नहीं खुल सकी। JPEG या PNG का उपयोग करें।`,
+        reopen: (f) => `"${f}" नहीं खुल सकी। इसे हटाकर दोबारा जोड़ें।`,
+        small: (list) => `फ़ोटो ${list} छोटी है, इसलिए बारीक अक्षर शायद न पढ़े जा सकें। पास से ली गई फ़ोटो बेहतर रहती है।`,
+        steps: ['लेबल पढ़ रहे हैं…', 'दावे ढूँढ रहे हैं…', 'उन्हें सामग्री से मिला रहे हैं…', 'पोषण तालिका पढ़ रहे हैं…'],
+        checkingPack: 'पैक जाँच रहे हैं…', usually: 'इसमें आमतौर पर 10 से 20 सेकंड लगते हैं।',
+        retakeTitle: 'हम लेबल साफ़ नहीं पढ़ पाए',
+        retakeText: (n) => (n ? `फ़ोटो ${n} इतनी धुंधली, छोटी या कटी हुई थी कि पढ़ी नहीं जा सकी। आपकी बाकी फ़ोटो रखी गई हैं।` : 'फ़ोटो इतनी धुंधली, छोटी या कटी हुई थी कि पढ़ी नहीं जा सकी।'),
+        retakeBtn: (n) => `फ़ोटो ${n} दोबारा लें`,
+        retakeRemoved: (n) => `फ़ोटो ${n} हटा दी गई। इसे पास से दोबारा जोड़ें, ताकि लिखावट पूरा फ़्रेम भर दे।`,
+        invalidTitle: 'ये फ़ोटो आपस में मेल नहीं खातीं', invalidTip: 'देखें कि सभी फ़ोटो एक ही पैक की हों, और हर तरफ़ की एक फ़ोटो हो।',
+        backToPhotos: 'मेरी फ़ोटो पर वापस जाएँ', tryAgain: 'फिर से कोशिश करें', startOver: 'नए सिरे से शुरू करें',
+        limitedTitle: 'फ़ोटो जाँच अभी कुछ देर के लिए रुकी है',
+        setupTitle: 'यहाँ फ़ोटो पढ़ना चालू नहीं है', setupText: 'इस ऐप में फ़ोटो पढ़ने की कुंजी नहीं है। उदाहरण पैक आज़माएँ, या GEMINI_API_KEY सेट करके सर्वर दोबारा चलाएँ।',
+        errTitle: 'हमारी तरफ़ कुछ गड़बड़ हुई', errText: 'थोड़ी देर बाद फिर कोशिश करें।',
+        netTitle: 'जाँच सेवा से संपर्क नहीं हो सका', netText: 'अपना इंटरनेट देखें और फिर कोशिश करें।',
+        unsupportedTitle: (what) => `${what} की जाँच अभी नहीं हो सकती`, thisKind: 'इस तरह के उत्पाद',
+        unsupportedText: 'अभी हम बिस्कुट, दूध वाले पेय, जूस और चिप्स जाँचते हैं। और श्रेणियाँ जल्द आएँगी।',
+        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस', chips: 'चिप्स', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
+        yourPack: 'आपका पैक', examplePack: 'उदाहरण पैक',
+        vBad: (n) => (n === 1 ? '1 दावा लेबल से मेल नहीं खाता' : `${n} दावे लेबल से मेल नहीं खाते`),
+        vBadText: 'पैक का अपना लेबल, या FSSAI के शब्दों वाले नियम, कुछ और कहते हैं। नीचे प्रमाण देखें।',
+        vWarn: 'एक दावा लेबल से तय नहीं हो सकता', vWarnText: 'पैक के अपने आँकड़े न इसकी पुष्टि करते हैं, न खंडन। नीचे कारण देखें।',
+        vGood: (n) => (n === 1 ? '1 दावा जाँचा गया: यह सही है' : `${n} दावे जाँचे गए: ये सही हैं`),
+        vGoodText: 'FSSAI नियमों और पैक की अपनी सामग्री सूची व पोषण तालिका से जाँचा गया।',
+        vNone: 'कोई टकराव नहीं मिला', vNoneText: 'इस पैक के किसी दावे के लिए अभी जाँचने लायक नियम नहीं है।',
+        vNoClaims: 'जाँचने के लिए कोई दावा नहीं', vNoClaimsText: 'इन फ़ोटो में सामने की तरफ़ कोई दावा नहीं मिला।',
+        glanceTitle: 'एक सर्विंग में', glanceServing: (s) => `एक सर्विंग = ${s}`, glanceOf: 'दिन की सीमा का',
+        glanceLabels: { sugar: 'चीनी', satFat: 'संतृप्त वसा', sodium: 'सोडियम' },
+        glanceNote: 'एक वयस्क की सामान्य दैनिक सीमा का हिस्सा। नारंगी रंग का मतलब 25% से ज़्यादा, जो एक खाने के लिए अधिकतम है।',
+        tabClaims: 'दावा जाँच', tabFacts: 'पोषण जानकारी', tabPortion: 'कितना खाएँ',
+        englishNote: 'प्रमाण, नियमों के हवाले और विवरण अंग्रेज़ी में ही दिखाए गए हैं, क्योंकि वे नियम और पैक के शब्दों को ज्यों का त्यों उद्धृत करते हैं।',
+        against: { ingredients: 'सामग्री से मेल नहीं खाता', 'nutrition table': 'पोषण तालिका से मेल नहीं खाता', 'claim wording': 'ये शब्द अनुमत नहीं' },
+        advice: 'FSSAI की सलाह', unsettled: 'लेबल से तय नहीं हो सकता', holds: 'जाँचा गया: सही है',
+        checkedAgainst: 'किस नियम से जाँचा', awaitingReview: 'हवाले की कानूनी समीक्षा बाकी', claimRules: 'FSSAI दावा नियम',
+        copy: 'शिकायत का टेक्स्ट कॉपी करें', copied: 'कॉपी हो गया ✓', complaintAria: 'शिकायत का टेक्स्ट', report: 'FSSAI को शिकायत करें',
+        reportText: 'यह तैयार टेक्स्ट कॉपी करें, कोष्ठक वाले हिस्से भरें, और इसे FSSAI के Food Safety Connect ऐप में या foscos.fssai.gov.in/consumergrievance पर दर्ज करें, साथ में पैक के सामने के हिस्से और टकराव वाले हिस्से की फ़ोटो लगाएँ। यहाँ से कुछ भी नहीं भेजा जाता।',
+        otherClaims: 'पैक पर बाकी दावे', otherClaimsText: 'जाँचे नहीं गए: इनके लिए अभी कोई नियम नहीं है, या इन्हें लेबल से जाँचा नहीं जा सकता।',
+        noClaims: 'सामने की तरफ़ कोई दावा नहीं मिला। दावे जाँचने के लिए सामने के हिस्से की साफ़ फ़ोटो जोड़ें।',
+        noTable: 'पोषण तालिका नहीं पढ़ी गई', noTableText: 'चीनी, वसा और नमक की मात्रा देखने के लिए पोषण तालिका की साफ़ फ़ोटो जोड़ें।',
+        good: 'अच्छी बातें', watch: 'इन पर ध्यान दें', added: 'इसमें क्या मिलाया गया है', addedText: 'पैक पर छपे योजक (एडिटिव), और हर तरह का योजक क्या करता है।',
+        notAddUp: (i) => `लेबल के आँकड़े आपस में मेल नहीं खाते: ${i}`,
+        thNutrient: 'पोषक तत्व', thPer: (p) => `प्रति ${p}`, thServing: (s) => (s ? `प्रति सर्विंग (${s})` : 'प्रति सर्विंग'), thShare: 'दिन का हिस्सा',
+        ofWhich: (l) => `जिसमें ${l}`,
+        shareNote: 'दिन का हिस्सा: एक सर्विंग, एक वयस्क की सामान्य दैनिक सीमा का कितना हिस्सा है (50 g अतिरिक्त चीनी, 22 g संतृप्त वसा, 2,000 mg सोडियम)। अतिरिक्त चीनी न छपी हो तो कुल शर्करा ली जाती है। "RI" पैक पर छपा संदर्भ सेवन (reference intake) है।',
+        notPrinted: (l) => `इस पैक पर नहीं छपा: ${l}।`, servingTitle: 'एक सर्विंग से आपको क्या मिलता है', vitamins: 'विटामिन और खनिज',
+        asPrinted: (b) => `जैसा छपा है, ${b}।`, perServingWord: 'प्रति सर्विंग', perWord: (p) => `प्रति ${p}`, wordsMean: 'इन शब्दों का क्या मतलब है?',
+        nutrient: { energy: 'ऊर्जा', protein: 'प्रोटीन', carbohydrate: 'कार्बोहाइड्रेट', sugars: 'शर्करा', addedSugars: 'अतिरिक्त चीनी', fat: 'वसा', saturates: 'संतृप्त वसा', transFat: 'ट्रांस वसा', cholesterol: 'कोलेस्ट्रॉल', fibre: 'फ़ाइबर', sodium: 'सोडियम', salt: 'नमक' },
+        portionTitle: 'आपके दिन में कितना आता है?', portionIntro: 'पहले कुछ सवाल, ताकि हम मात्रा तभी सुझाएँ जब ऐसा करना ठीक हो। आपके जवाब इसी डिवाइस पर रहते हैं।',
+        age: 'आपकी उम्र', agePh: 'जैसे 28', applies: 'क्या इनमें से कुछ आप पर लागू होता है?',
+        pregnant: 'गर्भवती हैं या स्तनपान करा रही हैं', diabetes: 'डायबिटीज़ या प्री-डायबिटीज़', kidney: 'किडनी की समस्या', heart: 'दिल या ब्लड प्रेशर की समस्या',
+        allergies: 'खाने से एलर्जी', a_milk: 'दूध', a_gluten: 'ग्लूटेन', a_nuts: 'मेवे', a_peanuts: 'मूँगफली', a_soy: 'सोया', a_egg: 'अंडा', a_sesame: 'तिल',
+        showPortion: 'मेरी मात्रा दिखाएँ', addAge: 'मात्रा देखने के लिए अपनी उम्र डालें।', noPortion: 'कोई मात्रा नहीं सुझाई गई', factsStill: 'पोषण जानकारी फिर भी पढ़ी जा सकती है।',
+        fits: 'सामान्य दैनिक सीमा के भीतर', tipsHead: 'सुझाव', showMaths: 'हिसाब दिखाएँ',
+        mathsText: (p) => `एक खाना दिन की सीमा का ज़्यादा से ज़्यादा ${p}% ले सकता है। सर्विंग = वह हिस्सा ÷ एक सर्विंग की मात्रा, नीचे की ओर पूर्णांक। सबसे छोटी संख्या मानी जाती है।`,
+        thPerServing: 'प्रति सर्विंग', thDay: (p) => `दिन का ${p}%`, thServings: 'सर्विंग',
+        limitLabels: { sugarG: 'चीनी', satFatG: 'संतृप्त वसा', sodiumMg: 'सोडियम' },
+        wentWrong: 'कुछ गड़बड़ हुई।', another: 'दूसरा पैक जाँचें',
+        disclaimer: 'यह टूल खरीदारों को लेबल समझने में मदद के लिए जानकारी देता है। यह किसी बीमारी की पहचान, इलाज या डॉक्टर/आहार विशेषज्ञ की सलाह की जगह नहीं है। फ़्लैग का मतलब है कि बताए गए नियमों के अनुसार लेबल के दावे और उसकी सूची में टकराव है। यह कोई कानूनी निष्कर्ष नहीं है। डायबिटीज़, किडनी की बीमारी, एलर्जी, गर्भावस्था या किसी और स्थिति में अपने डॉक्टर की सलाह मानें।',
+      },
+    };
+    let lang = (() => { try { return localStorage.getItem(LANG_KEY) || ''; } catch { return ''; } })() || (/^hi\b/i.test(navigator.language || '') ? 'hi' : 'en');
+    if (!STR[lang]) lang = 'en';
+    function t(key, ...args) {
+      const v = STR[lang][key] ?? STR.en[key];
+      return typeof v === 'function' ? v(...args) : v;
+    }
 
     // A made-up pack for people without one to hand. Sent as already-read JSON, so no photo reading is used.
     const SAMPLE_PACK = {
@@ -355,8 +568,11 @@
       ocrConfidence: 0.98,
     };
 
-    let photos = []; // { blob, url, name }: bytes are copied in when added, so a moved or cloud-only file can't break the check later
+    let photos = []; // { blob, url, name, edge }: bytes are copied in when added, so a moved or cloud-only file can't break the check later
     let lastPack = null;
+    let lastReport = null;
+    let lastPortion = null;
+    let lastProblem = null; // redraws the problem screen after a language switch
     let isSample = false;
 
     function el(tag, opts = {}, ...children) {
@@ -373,54 +589,84 @@
       window.scrollTo({ top: 0 });
     }
 
+    /* ---------- Language ---------- */
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+      $('langBtn').textContent = t('langOther');
+      $('langBtn').setAttribute('lang', lang === 'hi' ? 'en' : 'hi');
+      $('langBtn').setAttribute('aria-label', lang === 'hi' ? 'Show in English' : 'हिन्दी में दिखाएँ');
+      $('tipList').replaceChildren(...t('tips').map((s) => el('li', { text: s })));
+      $('age').placeholder = t('agePh');
+      $('camFlip').setAttribute('aria-label', t('camFlipAria'));
+      $('camShoot').setAttribute('aria-label', t('camShoot'));
+      renderThumbs();
+      if (!$('photoError').hidden && photoError) $('photoError').textContent = photoError();
+      if ($('camera').open) updateCamUi();
+      if (!$('result').hidden && lastReport) renderResult(lastReport, currentTab());
+      if (!$('problem').hidden && lastProblem) lastProblem();
+    }
+    $('langBtn').addEventListener('click', () => {
+      lang = lang === 'hi' ? 'en' : 'hi';
+      try { localStorage.setItem(LANG_KEY, lang); } catch { /* private mode: fine */ }
+      applyLanguage();
+    });
+
     /* ---------- Photos ---------- */
     async function addFiles(list) {
       $('photoError').hidden = true;
       const problems = [];
       for (const file of [...list]) {
-        if (photos.length >= MAX_PHOTOS) { problems.push(`Up to ${MAX_PHOTOS} photos per pack.`); break; }
-        if (file.type && !file.type.startsWith('image/')) { problems.push(`"${file.name}" is not a photo.`); continue; }
+        if (photos.length >= MAX_PHOTOS) { problems.push(() => t('tooMany')); break; }
+        if (file.type && !file.type.startsWith('image/')) { problems.push(() => t('notPhoto', file.name)); continue; }
         let blob;
         try {
           blob = new Blob([await file.arrayBuffer()], { type: file.type });
         } catch {
-          problems.push(`Couldn't read "${file.name}". If it is in OneDrive or another cloud folder, download it to this device first, then add it again.`);
+          problems.push(() => t('cloud', file.name));
           continue;
         }
+        let edge;
         try {
-          (await createImageBitmap(blob)).close();
+          const bitmap = await createImageBitmap(blob);
+          edge = Math.max(bitmap.width, bitmap.height);
+          bitmap.close();
         } catch {
           const heic = /hei[cf]/i.test(file.type + file.name);
-          problems.push(heic
-            ? `"${file.name}" is a HEIC photo, which this browser can't open. Set your camera to "Most compatible" (JPEG) or send it as JPEG.`
-            : `"${file.name}" could not be opened as a photo. Please use a JPEG or PNG.`);
+          problems.push(() => (heic ? t('heic', file.name) : t('badImage', file.name)));
           continue;
         }
-        photos.push({ blob, url: URL.createObjectURL(blob), name: file.name });
+        photos.push({ blob, url: URL.createObjectURL(blob), name: file.name, edge });
       }
-      if (problems.length) showPhotoError(problems.join(' '));
+      if (problems.length) showPhotoError(() => problems.map((say) => say()).join(' '));
       renderThumbs();
     }
-    function showPhotoError(msg) { $('photoError').textContent = msg; $('photoError').hidden = false; }
+    // Takes a function, so the message can be redrawn in the other language.
+    let photoError = null;
+    function showPhotoError(say) { photoError = say; $('photoError').textContent = say(); $('photoError').hidden = false; }
     function renderThumbs() {
       const box = $('thumbs');
       box.replaceChildren();
       photos.forEach((p, i) => {
-        const remove = el('button', { text: '×', attrs: { type: 'button', 'aria-label': `Remove photo ${i + 1}` } });
+        const remove = el('button', { text: '×', attrs: { type: 'button', 'aria-label': t('removePhoto', i + 1) } });
         remove.addEventListener('click', () => { URL.revokeObjectURL(p.url); photos.splice(i, 1); renderThumbs(); });
-        box.append(el('div', { className: 'thumb' }, el('img', { attrs: { src: p.url, alt: `Photo ${i + 1}` } }), el('span', { className: 'n', text: String(i + 1) }), remove));
+        box.append(el('div', { className: 'thumb' }, el('img', { attrs: { src: p.url, alt: t('photoAlt', i + 1) } }), el('span', { className: 'n', text: String(i + 1) }), remove));
       });
-      for (let i = photos.length; i < MAX_PHOTOS; i++) box.append(el('div', { className: 'slot', text: SHOTS[i], attrs: { 'aria-hidden': 'true' } }));
-      $('photoCount').textContent = `${photos.length} of ${MAX_PHOTOS}`;
+      for (let i = photos.length; i < MAX_PHOTOS; i++) box.append(el('div', { className: 'slot', text: t('shots')[i], attrs: { 'aria-hidden': 'true' } }));
+      $('photoCount').textContent = t('photoCount', photos.length);
       $('check').disabled = photos.length === 0;
-      $('check').textContent = photos.length > 1 ? `Check this pack (${photos.length} photos)` : 'Check this pack';
+      $('check').textContent = photos.length > 1 ? t('checkN', photos.length) : t('check');
+      // A small photo is the commonest reason the reader gives up; say so before the wait, not after.
+      const small = photos.map((p, i) => (p.edge && p.edge < SMALL_EDGE ? i + 1 : 0)).filter(Boolean);
+      $('photoWarn').hidden = small.length === 0;
+      if (small.length) $('photoWarn').textContent = t('small', small.join(', '));
     }
 
     // Shrinks phone photos in the browser so they upload fast and fit the server limit.
     async function toUpload(photo) {
       let bitmap;
       try { bitmap = await createImageBitmap(photo.blob); } catch {
-        throw new Error(`"${photo.name}" could not be opened. Remove it and add it again.`);
+        throw new Error(t('reopen', photo.name));
       }
       let edge = Math.min(MAX_EDGE, Math.max(bitmap.width, bitmap.height));
       let blob;
@@ -438,7 +684,7 @@
       const dataUrl = await new Promise((resolve, reject) => {
         const fr = new FileReader();
         fr.onload = () => resolve(String(fr.result));
-        fr.onerror = () => reject(new Error('A photo could not be read.'));
+        fr.onerror = () => reject(new Error(t('reopen', photo.name)));
         fr.readAsDataURL(blob);
       });
       return { imageBase64: dataUrl.split(',')[1], mediaType: 'image/jpeg' };
@@ -447,7 +693,7 @@
     /* ---------- Camera ---------- */
     // Live viewfinder through getUserMedia (needs https or localhost). Where that isn't available,
     // the phone's own camera app opens through a file input with capture="environment".
-    const cam = { stream: null, facing: 'environment' };
+    const cam = { stream: null, facing: 'environment', error: '' };
     async function startStream() {
       stopStream();
       $('camMsg').hidden = true;
@@ -458,21 +704,21 @@
         await $('camVideo').play();
         $('camShoot').disabled = photos.length >= MAX_PHOTOS;
       } catch (err) {
-        const denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
-        $('camMsg').textContent = denied
-          ? 'Camera access was blocked. Allow the camera for this site in your browser settings, or use "Upload photos" instead.'
-          : 'No camera could be started on this device. Use "Upload photos" instead.';
+        cam.error = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? 'camBlocked' : 'camNone';
+        $('camMsg').textContent = t(cam.error);
         $('camMsg').hidden = false;
       }
     }
     function stopStream() {
-      if (cam.stream) for (const t of cam.stream.getTracks()) t.stop();
+      if (cam.stream) for (const tr of cam.stream.getTracks()) tr.stop();
       cam.stream = null;
       $('camVideo').srcObject = null;
     }
     function updateCamUi() {
       const full = photos.length >= MAX_PHOTOS;
-      $('camHint').textContent = full ? 'All 4 photos taken' : `${photos.length + 1} of ${MAX_PHOTOS}: ${SHOTS[photos.length].toLowerCase()}`;
+      $('camHint').textContent = full ? t('camAll') : t('camHint', photos.length + 1, t('shots')[photos.length]);
+      $('camSub').textContent = full ? '' : t('shotTips')[photos.length];
+      if (!$('camMsg').hidden && cam.error) $('camMsg').textContent = t(cam.error);
       $('camShoot').disabled = full || !cam.stream;
       $('camDone').disabled = photos.length === 0;
       $('camStrip').replaceChildren(...photos.slice(-3).map((p) => el('img', { attrs: { src: p.url, alt: '' } })));
@@ -496,7 +742,7 @@
       if (!blob) return;
       $('camFlash').classList.add('on');
       requestAnimationFrame(() => requestAnimationFrame(() => $('camFlash').classList.remove('on')));
-      photos.push({ blob, url: URL.createObjectURL(blob), name: `camera-${photos.length + 1}.jpg` });
+      photos.push({ blob, url: URL.createObjectURL(blob), name: `camera-${photos.length + 1}.jpg`, edge: Math.max(canvas.width, canvas.height) });
       renderThumbs();
       updateCamUi();
     });
@@ -545,19 +791,19 @@
       return data;
     }
 
-    const STEPS = ['Reading the label…', 'Finding the claims…', 'Checking them against the ingredients…', 'Reading the nutrition table…'];
     let stepTimer;
     function startLoading(fromPhotos) {
       show('loading');
+      const steps = t('steps');
       let i = 0;
-      $('loadingStep').textContent = fromPhotos ? STEPS[0] : 'Checking the pack…';
-      const items = fromPhotos ? STEPS.map((s) => el('li', { text: s.replace('…', '') })) : [];
+      $('loadingStep').textContent = fromPhotos ? steps[0] : t('checkingPack');
+      const items = fromPhotos ? steps.map((s) => el('li', { text: s.replace('…', '') })) : [];
       $('progress').replaceChildren(...items);
       clearInterval(stepTimer);
       if (fromPhotos) stepTimer = setInterval(() => {
         items[i].className = 'done';
-        i = Math.min(i + 1, STEPS.length - 1);
-        $('loadingStep').textContent = STEPS[i];
+        i = Math.min(i + 1, steps.length - 1);
+        $('loadingStep').textContent = steps[i];
       }, 3500);
     }
 
@@ -567,7 +813,7 @@
         const data = await audit(body);
         handle(data);
       } catch (err) {
-        problem('We could not reach the checker', 'Check your connection and try again.', []);
+        problem(() => ({ title: t('netTitle'), text: t('netText'), action: [t('tryAgain'), backToScan] }));
       } finally {
         clearInterval(stepTimer);
       }
@@ -581,106 +827,154 @@
         await run({ images, profile: loadProfile() }, true);
       } catch (err) {
         show('scan');
-        showPhotoError(err.message);
+        showPhotoError(() => err.message);
       } finally {
         $('check').disabled = photos.length === 0;
       }
     });
     $('sample').addEventListener('click', () => { isSample = true; run({ pack: SAMPLE_PACK, profile: loadProfile() }, false); });
+    function clearPhotos() { for (const p of photos) URL.revokeObjectURL(p.url); photos = []; }
+    function backToScan() { $('photoError').hidden = true; renderThumbs(); show('scan'); }
     for (const b of document.querySelectorAll('[data-restart]')) {
-      b.addEventListener('click', () => { for (const p of photos) URL.revokeObjectURL(p.url); photos = []; renderThumbs(); show('scan'); });
+      b.addEventListener('click', () => { clearPhotos(); $('photoTips').open = false; backToScan(); });
     }
 
-    function problem(title, text, tips) {
-      $('problemTitle').textContent = title;
-      $('problemText').textContent = text;
-      $('problemTips').replaceChildren(...tips.map((t) => el('li', { text: t })));
+    // draw() returns { title, text, detail?, tips?, action: [label, onClick] } in the current language.
+    function problem(draw) {
+      lastProblem = () => {
+        const p = draw();
+        $('problemTitle').textContent = p.title;
+        $('problemText').textContent = p.text;
+        $('problemDetail').hidden = !p.detail;
+        $('problemDetail').textContent = p.detail || '';
+        $('problemTips').replaceChildren(...(p.tips || []).map((s) => el('li', { text: s })));
+        $('problemAction').textContent = p.action[0];
+        $('problemAction').onclick = p.action[1];
+      };
+      lastProblem();
       show('problem');
     }
 
     function handle(data) {
       if (data.status === 'retake') {
-        return problem("We couldn't read the label clearly", data.reason, [
-          'Lay the pack flat and fill the frame with the text.',
-          'Avoid glare: tilt the pack away from lights.',
-          'Take a separate photo of the ingredient list and the nutrition table.',
-        ]);
+        const n = data.photo && photos.length >= data.photo ? data.photo : 0;
+        return problem(() => ({
+          title: t('retakeTitle'),
+          text: t('retakeText', n),
+          // The server's own words, in English, for the record of what it could not read.
+          detail: lang === 'en' ? '' : data.reason,
+          tips: t('tips').slice(1),
+          action: n
+            ? [t('retakeBtn', n), () => {
+              const [gone] = photos.splice(n - 1, 1);
+              URL.revokeObjectURL(gone.url);
+              backToScan();
+              showPhotoError(() => t('retakeRemoved', n));
+              $('photoTips').open = true;
+            }]
+            : [t('tryAgain'), () => { backToScan(); $('photoTips').open = true; }],
+        }));
       }
-      if (data.status === 'invalid') return problem('Those photos did not work together', data.reason, ['Make sure all photos are of the same pack.']);
-      if (data.status === 'limited') return problem('Photo checks are paused for now', data.reason, []);
+      if (data.status === 'invalid') return problem(() => ({ title: t('invalidTitle'), text: data.reason, tips: [t('invalidTip')], action: [t('backToPhotos'), backToScan] }));
+      if (data.status === 'limited') return problem(() => ({ title: t('limitedTitle'), text: data.reason, action: [t('tryAgain'), backToScan] }));
       if (data.status !== 'done') {
         const setup = /API_KEY/.test(data.reason || '');
-        return problem(
-          setup ? "Photo reading isn't switched on here" : 'Something went wrong on our side',
-          setup ? 'This copy of the app has no key for the photo reader. Try the example pack, or set GEMINI_API_KEY and restart the server.' : 'Please try again in a moment.',
-          [],
-        );
+        return problem(() => ({ title: t(setup ? 'setupTitle' : 'errTitle'), text: t(setup ? 'setupText' : 'errText'), action: [t('tryAgain'), backToScan] }));
       }
       lastPack = data.pack;
+      lastPortion = null;
       const r = data.report;
       if (r.status === 'unsupported_category') {
-        const what = CATEGORY_LABELS[r.category] || 'this kind of product';
-        return problem(`We can't check ${what.toLowerCase()} yet`, 'Right now we check biscuits, milk drinks and juices. More categories are coming.', []);
+        return problem(() => ({ title: t('unsupportedTitle', t('cat')[r.category] || t('thisKind')), text: t('unsupportedText'), action: [t('backToPhotos'), backToScan] }));
       }
       renderResult(r);
     }
 
     /* ---------- Result ---------- */
-    function renderResult(r) {
-      $('productName').textContent = r.productName || 'Your pack';
-      const chips = [el('span', { className: 'pill', text: CATEGORY_LABELS[r.category] || r.category })];
-      if (isSample) chips.push(el('span', { className: 'pill grey', text: 'Example pack' }));
+    const nutrientLabel = (row) => t('nutrient')[row.key] || row.label;
+    function englishNote() { const s = t('englishNote'); return s ? el('p', { className: 'small muted', attrs: { style: 'margin:4px 2px 0' }, text: s }) : null; }
+
+    function renderResult(r, tab = 'claims') {
+      lastReport = r;
+      $('productName').textContent = r.productName || t('yourPack');
+      const chips = [el('span', { className: 'pill', text: t('cat')[r.category] || r.category })];
+      if (isSample) chips.push(el('span', { className: 'pill grey', text: t('examplePack') }));
       $('productChips').replaceChildren(...chips);
 
       const v = $('verdict');
       if (r.flags.length) {
         v.className = 'verdict bad'; $('verdictDot').textContent = '!';
-        $('verdictTitle').textContent = r.flags.length === 1 ? "1 claim doesn't match the label" : `${r.flags.length} claims don't match the label`;
-        $('verdictText').textContent = "The pack's own label, or FSSAI's wording rules, say otherwise. See the evidence below.";
+        $('verdictTitle').textContent = t('vBad', r.flags.length);
+        $('verdictText').textContent = t('vBadText');
       } else if (r.notSettled.some((n) => !n.advisory)) {
         v.className = 'verdict warn'; $('verdictDot').textContent = '~';
-        $('verdictTitle').textContent = "A claim can't be settled from the label";
-        $('verdictText').textContent = "The pack's own figures neither confirm nor contradict it. See why below.";
+        $('verdictTitle').textContent = t('vWarn');
+        $('verdictText').textContent = t('vWarnText');
       } else {
         v.className = 'verdict good'; $('verdictDot').textContent = '✓';
         const n = (r.passed || []).length;
-        $('verdictTitle').textContent = n ? (n === 1 ? '1 claim checked: it holds up' : `${n} claims checked: they hold up`) : r.claims.length ? 'No conflicts found' : 'No claims to check';
-        $('verdictText').textContent = n
-          ? "Checked against FSSAI rules and the pack's own ingredient list and nutrition table."
-          : r.claims.length ? 'None of the claims on this pack has a rule we can check yet.' : 'We did not find any front-of-pack claims in these photos.';
+        $('verdictTitle').textContent = n ? t('vGood', n) : r.claims.length ? t('vNone') : t('vNoClaims');
+        $('verdictText').textContent = n ? t('vGoodText') : r.claims.length ? t('vNoneText') : t('vNoClaimsText');
       }
 
+      renderGlance(r);
       renderClaims(r);
       renderFacts(r);
-      renderPortion(r.portion);
-      selectTab('claims');
+      renderPortion(lastPortion ?? r.portion);
+      selectTab(tab);
       show('result');
+    }
+
+    // Sugar, saturated fat and sodium in one serving, as a share of a day's limit: the first thing a shopper asks.
+    function renderGlance(r) {
+      const box = $('glance');
+      box.replaceChildren();
+      const rows = Object.fromEntries((r.nutritionView || []).map((row) => [row.key, row]));
+      const sugar = rows.addedSugars?.percentOfDailyLimit != null ? rows.addedSugars : rows.sugars;
+      const items = [['sugar', sugar], ['satFat', rows.saturates], ['sodium', rows.sodium]].filter(([, row]) => row && row.percentOfDailyLimit != null);
+      if (!items.length) return;
+      const serving = r.nutrition.serving;
+      box.append(el('div', { className: 'glance-head' }, el('h2', { text: t('glanceTitle') }),
+        serving ? el('span', { className: 'small muted', text: t('glanceServing', `${fmt(serving.size)} ${serving.unit}`) }) : null));
+      const grid = el('div', { className: 'glance' });
+      for (const [k, row] of items) {
+        const pct = row.percentOfDailyLimit;
+        const hi = pct > 25;
+        grid.append(el('div', { className: `tile${hi ? ' hi' : ''}` },
+          el('span', { text: t('glanceLabels')[k] }),
+          el('b', { text: `${pct}%` }),
+          el('span', { text: t('glanceOf') }),
+          el('span', { className: `meter${hi ? ' hi' : ''}` }, el('span', { attrs: { style: `width:${Math.min(100, pct)}%` } }))));
+      }
+      box.append(grid);
     }
 
     function renderClaims(r) {
       const panel = $('panel-claims');
       panel.replaceChildren();
+      const note = englishNote();
+      if (note) panel.append(note);
       const flagged = new Set(r.flags.map((f) => f.claimText));
       const close = new Set(r.notSettled.map((n) => n.claimText));
-      const AGAINST_LABELS = { ingredients: "Doesn't match the ingredients", 'nutrition table': "Doesn't match the nutrition table", 'claim wording': 'Wording not allowed' };
+      const against = t('against');
 
       for (const f of r.flags) {
         const card = el('div', { className: 'card claim bad' },
-          el('span', { className: 'pill bad', text: AGAINST_LABELS[f.against] || AGAINST_LABELS.ingredients }),
+          el('span', { className: 'pill bad', text: against[f.against] || against.ingredients }),
           el('p', { className: 'quote', text: `“${f.claimText}”` }),
-          el('p', { text: f.evidence }),
-          el('p', { className: 'rule', text: `Checked against: ${f.clause || 'FSSAI claims rules'}${f.clauseVerified ? '' : ' · citation awaiting legal review'}` }),
+          el('p', { text: f.evidence, attrs: { lang: 'en' } }),
+          el('p', { className: 'rule', text: `${t('checkedAgainst')}: ${f.clause || t('claimRules')}${f.clauseVerified ? '' : ` · ${t('awaitingReview')}`}` }),
         );
-        const box = el('textarea', { className: 'complaint', attrs: { readonly: '', 'aria-label': 'Complaint text' } });
+        const box = el('textarea', { className: 'complaint', attrs: { readonly: '', 'aria-label': t('complaintAria'), lang: 'en' } });
         box.value = f.complaint;
-        const copy = el('button', { className: 'btn-soft', text: 'Copy complaint text', attrs: { type: 'button' } });
+        const copy = el('button', { className: 'btn-soft', text: t('copy'), attrs: { type: 'button' } });
         copy.addEventListener('click', async () => {
           try { await navigator.clipboard.writeText(f.complaint); } catch { box.select(); document.execCommand('copy'); }
-          copy.textContent = 'Copied ✓';
-          setTimeout(() => (copy.textContent = 'Copy complaint text'), 2000);
+          copy.textContent = t('copied');
+          setTimeout(() => (copy.textContent = t('copy')), 2000);
         });
-        const details = el('details', {}, el('summary', { text: 'Report it to FSSAI' }),
-          el('p', { className: 'small muted', text: "Copy this ready-made text, fill in the bracketed parts, and file it in FSSAI's Food Safety Connect app or at foscos.fssai.gov.in/consumergrievance with a photo of the front of the pack and of the part it conflicts with. Nothing is sent from here." }),
+        const details = el('details', {}, el('summary', { text: t('report') }),
+          el('p', { className: 'small muted', text: t('reportText') }),
           copy, box);
         card.append(details);
         panel.append(card);
@@ -688,9 +982,9 @@
 
       for (const n of r.notSettled) {
         panel.append(el('div', { className: n.advisory ? 'card claim' : 'card claim warn' },
-          el('span', { className: n.advisory ? 'pill grey' : 'pill warn', text: n.advisory ? 'FSSAI advice' : "Can't be settled from the label" }),
+          el('span', { className: n.advisory ? 'pill grey' : 'pill warn', text: n.advisory ? t('advice') : t('unsettled') }),
           el('p', { className: 'quote', text: `“${n.claimText}”` }),
-          el('p', { text: n.evidence }),
+          el('p', { text: n.evidence, attrs: { lang: 'en' } }),
         ));
       }
 
@@ -698,22 +992,22 @@
       for (const p of r.passed || []) {
         passed.add(p.claimText);
         panel.append(el('div', { className: 'card claim good' },
-          el('span', { className: 'pill good', text: 'Checked: holds up' }),
+          el('span', { className: 'pill good', text: t('holds') }),
           el('p', { className: 'quote', text: `“${p.claimText}”` }),
-          el('p', { text: p.evidence }),
+          el('p', { text: p.evidence, attrs: { lang: 'en' } }),
         ));
       }
 
       const others = r.claims.filter((c) => !flagged.has(c) && !close.has(c) && !passed.has(c));
       if (others.length) {
         panel.append(el('div', { className: 'card' },
-          el('h3', { text: 'Other claims on the pack' }),
-          el('p', { className: 'small muted', text: 'Not checked: there is no rule for these yet, or they cannot be checked from a label.' }),
+          el('h3', { text: t('otherClaims') }),
+          el('p', { className: 'small muted', text: t('otherClaimsText') }),
           el('div', { className: 'chips' }, ...others.map((c) => el('span', { className: 'chip', text: c }))),
         ));
       }
       if (!r.claims.length) {
-        panel.append(el('div', { className: 'card' }, el('p', { className: 'muted', text: 'No front-of-pack claims were found. Add a clear photo of the front to check them.' })));
+        panel.append(el('div', { className: 'card' }, el('p', { className: 'muted', text: t('noClaims') })));
       }
     }
 
@@ -722,9 +1016,11 @@
     function renderFacts(r) {
       const panel = $('panel-facts');
       panel.replaceChildren();
+      const note = englishNote();
+      if (note) panel.append(note);
       if (!r.nutritionView) {
-        panel.append(el('div', { className: 'card' }, el('h2', { text: 'No nutrition table read' }),
-          el('p', { className: 'muted', text: r.nutrition.note || 'Add a clear photo of the nutrition table to see how much sugar, fat and salt it has.' })));
+        panel.append(el('div', { className: 'card' }, el('h2', { text: t('noTable') }),
+          el('p', { className: 'muted', text: r.nutrition.note || t('noTableText') })));
       }
       const drink = r.nutrition.serving?.unit === 'ml' || r.category === 'dairy_drinks';
       const per = drink ? '100 ml' : '100 g';
@@ -732,77 +1028,76 @@
       if (r.facts && (r.facts.benefits.length || r.facts.cons.length)) {
         const card = el('div', { className: 'card' });
         if (r.facts.benefits.length) {
-          card.append(el('h3', { text: 'The good' }), factList(r.facts.benefits, 'good', '✓'));
+          card.append(el('h3', { text: t('good') }), factList(r.facts.benefits, 'good', '✓'));
         }
         if (r.facts.cons.length) {
           if (r.facts.benefits.length) card.append(el('div', { attrs: { style: 'height:14px' } }));
-          card.append(el('h3', { text: 'Watch out for' }), factList(r.facts.cons, 'bad', '!'));
+          card.append(el('h3', { text: t('watch') }), factList(r.facts.cons, 'bad', '!'));
         }
         panel.append(card);
       }
 
       if (r.facts && r.facts.additives.length) {
         panel.append(el('div', { className: 'card' },
-          el('h3', { text: "What's added to it" }),
-          el('p', { className: 'small muted', text: 'Additives as printed on the pack, and what each kind does.' }),
+          el('h3', { text: t('added') }),
+          el('p', { className: 'small muted', text: t('addedText') }),
           factList(r.facts.additives.map((a) => ({ title: a.printed, text: a.meaning })), 'info', 'i')));
       }
       if (!r.nutritionView) return;
 
-      for (const issue of r.nutrition.issues) panel.append(el('div', { className: 'alert warn small', text: `The label's numbers don't add up: ${issue}` }));
+      for (const issue of r.nutrition.issues) panel.append(el('div', { className: 'alert warn small', text: t('notAddUp', issue) }));
 
       const serving = r.nutrition.serving;
       const table = el('table');
-      const head = el('tr', {}, el('th', { text: 'Nutrient' }), el('th', { text: `Per ${per}` }),
-        el('th', { text: serving ? `Per serving (${fmt(serving.size)} ${serving.unit})` : 'Per serving' }), el('th', { text: 'Daily share' }));
+      const head = el('tr', {}, el('th', { text: t('thNutrient') }), el('th', { text: t('thPer', per) }),
+        el('th', { text: t('thServing', serving ? `${fmt(serving.size)} ${serving.unit}` : '') }), el('th', { text: t('thShare') }));
       table.append(el('thead', {}, head));
       const body = el('tbody');
       const missing = [];
       const subRows = new Set(['sugars', 'addedSugars', 'saturates', 'transFat']);
       const optionalRows = new Set(['transFat', 'cholesterol']); // most packs don't print these, so their absence isn't news
       for (const row of r.nutritionView) {
-        if (row.per100 === null) { if (!optionalRows.has(row.key)) missing.push(row.label); continue; }
-        let share = '';
+        const label = nutrientLabel(row);
+        if (row.per100 === null) { if (!optionalRows.has(row.key)) missing.push(label); continue; }
         let shareNode;
         if (row.percentOfDailyLimit !== null) {
-          share = `${row.percentOfDailyLimit}%`;
           const meter = el('span', { className: `meter${row.percentOfDailyLimit > 25 ? ' hi' : ''}` }, el('span', { attrs: { style: `width:${Math.min(100, row.percentOfDailyLimit)}%` } }));
-          shareNode = el('span', { className: 'bar-cell' }, meter, el('span', { text: share }));
+          shareNode = el('span', { className: 'bar-cell' }, meter, el('span', { text: `${row.percentOfDailyLimit}%` }));
         } else if (row.printedRI !== null) {
           shareNode = el('span', { text: `${row.printedRI}% RI` });
         }
         body.append(el('tr', {},
-          el('td', { className: subRows.has(row.key) ? 'sub' : '', text: subRows.has(row.key) ? `of which ${row.label.toLowerCase()}` : row.label }),
+          el('td', { className: subRows.has(row.key) ? 'sub' : '', text: subRows.has(row.key) ? t('ofWhich', label) : label }),
           el('td', { text: `${fmt(row.per100)} ${row.unit}` }),
           el('td', { text: row.perServing === null ? '–' : `${fmt(row.perServing)} ${row.unit}` }),
           el('td', {}, shareNode || document.createTextNode('–')),
         ));
       }
       table.append(body);
-      const tableCard = el('div', { className: 'card' }, el('h2', { text: 'What one serving gives you' }), table);
-      tableCard.append(el('p', { className: 'small muted', attrs: { style: 'margin-top:10px' }, text: "Daily share is one serving as a share of a general adult daily limit (50 g added sugar, 22 g saturated fat, 2,000 mg sodium). Total sugars are used when added sugars are not printed. \"RI\" is the reference intake printed on the pack." }));
-      if (missing.length) tableCard.append(el('p', { className: 'small muted', text: `Not printed on this pack: ${missing.join(', ')}.` }));
-      if (r.nutrition.note) tableCard.append(el('p', { className: 'small muted', text: r.nutrition.note }));
+      const tableCard = el('div', { className: 'card' }, el('h2', { text: t('servingTitle') }), table);
+      tableCard.append(el('p', { className: 'small muted', attrs: { style: 'margin-top:10px' }, text: t('shareNote') }));
+      if (missing.length) tableCard.append(el('p', { className: 'small muted', text: t('notPrinted', missing.join(', ')) }));
+      if (r.nutrition.note) tableCard.append(el('p', { className: 'small muted', text: r.nutrition.note, attrs: { lang: 'en' } }));
       panel.append(tableCard);
 
       if (r.micronutrients) {
-        const basis = r.micronutrients.basis === 'per_serving' ? 'per serving' : `per ${per}`;
-        panel.append(el('div', { className: 'card' }, el('h3', { text: 'Vitamins and minerals' }),
+        const basis = r.micronutrients.basis === 'per_serving' ? t('perServingWord') : t('perWord', per);
+        panel.append(el('div', { className: 'card' }, el('h3', { text: t('vitamins') }),
           el('div', { className: 'chips' }, ...r.micronutrients.items.map((m) =>
-            el('span', { className: 'chip', text: `${m.name} ${fmt(m.amount)} ${m.unit || ''}${m.percentRI != null ? ` · ${m.percentRI}% RI${m.percentRIBasis === 'per_serving' ? ' per serving' : ''}` : ''}` }))),
-          el('p', { className: 'small muted', attrs: { style: 'margin:8px 0 0' }, text: `As printed, ${basis}.` })));
+            el('span', { className: 'chip', text: `${m.name} ${fmt(m.amount)} ${m.unit || ''}${m.percentRI != null ? ` · ${m.percentRI}% RI${m.percentRIBasis === 'per_serving' ? ` ${t('perServingWord')}` : ''}` : ''}` }))),
+          el('p', { className: 'small muted', attrs: { style: 'margin:8px 0 0' }, text: t('asPrinted', basis) })));
       }
 
       const defs = el('dl', { className: 'defs' });
-      for (const row of r.nutritionView) defs.append(el('dt', { text: row.label }), el('dd', { text: row.definition }));
-      panel.append(el('div', { className: 'card' }, el('details', {}, el('summary', { text: 'What do these words mean?' }), defs)));
+      for (const row of r.nutritionView) defs.append(el('dt', { text: nutrientLabel(row) }), el('dd', { text: row.definition, attrs: { lang: 'en' } }));
+      panel.append(el('div', { className: 'card' }, el('details', {}, el('summary', { text: t('wordsMean') }), defs)));
     }
 
     function factList(items, kind, mark) {
       const ul = el('ul', { className: `facts ${kind}` });
       for (const f of items) {
         ul.append(el('li', {}, el('span', { className: 'ic', text: mark, attrs: { 'aria-hidden': 'true' } }),
-          el('div', {}, el('strong', { text: f.title }), el('div', { className: 'small muted', text: f.text }))));
+          el('div', { attrs: { lang: 'en' } }, el('strong', { text: f.title }), el('div', { className: 'small muted', text: f.text }))));
       }
       return ul;
     }
@@ -811,34 +1106,35 @@
       const out = $('portionOut');
       out.replaceChildren();
       if (!p) return;
-      for (const w of p.allergenWarnings || []) out.append(el('div', { className: 'alert bad', text: `⚠ ${w}` }));
+      for (const w of p.allergenWarnings || []) out.append(el('div', { className: 'alert bad', text: `⚠ ${w}`, attrs: { lang: 'en' } }));
       if (p.status === 'refused') {
         // Asking for age is the normal first state, not an error.
         if (/Add your age/.test(p.reason)) return;
-        out.append(el('div', { className: 'card' }, el('h3', { text: 'No portion suggested' }), el('p', { className: 'muted', text: p.reason }),
-          el('p', { className: 'small muted', text: 'Food Facts are still there for you to read.' })));
+        out.append(el('div', { className: 'card' }, el('h3', { text: t('noPortion') }), el('p', { className: 'muted', text: p.reason, attrs: { lang: 'en' } }),
+          el('p', { className: 'small muted', text: t('factsStill') })));
         return;
       }
       const card = el('div', { className: 'card' });
-      card.append(el('span', { className: 'pill good', text: 'Fits within general daily limits' }), el('p', { className: 'big', attrs: { style: 'margin-top:10px' }, text: p.headline }));
+      card.append(el('span', { className: 'pill good', text: t('fits') }), el('p', { className: 'big', attrs: { style: 'margin-top:10px', lang: 'en' }, text: p.headline }));
       if (p.tips.length) {
-        card.append(el('h3', { text: 'Tips', attrs: { style: 'margin-top:12px' } }));
-        card.append(el('ul', { className: 'small' }, ...p.tips.map((t) => el('li', { text: t }))));
+        card.append(el('h3', { text: t('tipsHead'), attrs: { style: 'margin-top:12px' } }));
+        card.append(el('ul', { className: 'small', attrs: { lang: 'en' } }, ...p.tips.map((s) => el('li', { text: s }))));
       }
-      const t = el('table');
-      t.append(el('thead', {}, el('tr', {}, el('th', { text: 'Nutrient' }), el('th', { text: 'Per serving' }), el('th', { text: `${Math.round(p.allowance * 100)}% of day` }), el('th', { text: 'Servings' }))));
+      const pct = Math.round(p.allowance * 100);
+      const tbl = el('table');
+      tbl.append(el('thead', {}, el('tr', {}, el('th', { text: t('thNutrient') }), el('th', { text: t('thPerServing') }), el('th', { text: t('thDay', pct) }), el('th', { text: t('thServings') }))));
       const body = el('tbody');
       for (const m of p.maths) {
         const u = LIMIT_UNITS[m.limit];
-        const tr = el('tr', {}, el('td', { text: LIMIT_LABELS[m.limit] }), el('td', { text: `${fmt(m.perServing)} ${u}` }),
+        const tr = el('tr', {}, el('td', { text: t('limitLabels')[m.limit] }), el('td', { text: `${fmt(m.perServing)} ${u}` }),
           el('td', { text: `${fmt(m.share)} ${u}` }), el('td', { text: m.servingsAllowed === null || !isFinite(m.servingsAllowed) ? '–' : fmt(m.servingsAllowed) }));
         if (m.limit === p.limiting) tr.style.fontWeight = '700';
         body.append(tr);
       }
-      t.append(body);
-      card.append(el('details', {}, el('summary', { text: 'Show the maths' }),
-        el('p', { className: 'small muted', text: `One food may use up to ${Math.round(p.allowance * 100)}% of a day's limit. Servings = that share ÷ the amount in one serving, rounded down. The smallest number wins.` }), t));
-      card.append(el('p', { className: 'small muted', attrs: { style: 'margin:10px 0 0' }, text: p.note }));
+      tbl.append(body);
+      card.append(el('details', {}, el('summary', { text: t('showMaths') }),
+        el('p', { className: 'small muted', text: t('mathsText', pct) }), tbl));
+      card.append(el('p', { className: 'small muted', attrs: { style: 'margin:10px 0 0', lang: 'en' }, text: p.note }));
       out.append(card);
     }
 
@@ -847,15 +1143,15 @@
       const profile = readProfile();
       saveProfile(profile);
       if (profile.ageYears === undefined) {
-        $('portionOut').replaceChildren(el('div', { className: 'alert grey small', text: 'Add your age to see a portion.' }));
+        $('portionOut').replaceChildren(el('div', { className: 'alert grey small', text: t('addAge') }));
         return;
       }
       if (!lastPack) return;
       $('portionBtn').disabled = true;
       try {
         const data = await audit({ pack: lastPack, profile });
-        if (data.status === 'done') renderPortion(data.report.portion);
-        else $('portionOut').replaceChildren(el('div', { className: 'alert warn', text: data.reason || 'Something went wrong.' }));
+        if (data.status === 'done') { lastPortion = data.report.portion; renderPortion(lastPortion); }
+        else $('portionOut').replaceChildren(el('div', { className: 'alert warn', text: data.reason || t('wentWrong') }));
       } finally {
         $('portionBtn').disabled = false;
       }
@@ -863,26 +1159,27 @@
 
     /* ---------- Tabs ---------- */
     const TABS = ['claims', 'facts', 'portion'];
+    const currentTab = () => TABS.find((tb) => $(`tab-${tb}`).getAttribute('aria-selected') === 'true') || 'claims';
     function selectTab(name) {
-      for (const t of TABS) {
-        const on = t === name;
-        $(`tab-${t}`).setAttribute('aria-selected', String(on));
-        $(`tab-${t}`).tabIndex = on ? 0 : -1;
-        $(`panel-${t}`).hidden = !on;
+      for (const tb of TABS) {
+        const on = tb === name;
+        $(`tab-${tb}`).setAttribute('aria-selected', String(on));
+        $(`tab-${tb}`).tabIndex = on ? 0 : -1;
+        $(`panel-${tb}`).hidden = !on;
       }
     }
-    for (const t of TABS) {
-      $(`tab-${t}`).addEventListener('click', () => selectTab(t));
-      $(`tab-${t}`).addEventListener('keydown', (e) => {
+    for (const tb of TABS) {
+      $(`tab-${tb}`).addEventListener('click', () => selectTab(tb));
+      $(`tab-${tb}`).addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        const next = TABS[(TABS.indexOf(t) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+        const next = TABS[(TABS.indexOf(tb) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
         selectTab(next);
         $(`tab-${next}`).focus();
       });
     }
 
     loadProfile();
-    renderThumbs();
+    applyLanguage();
   </script>
 </body>
 </html>
