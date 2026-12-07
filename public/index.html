@@ -172,6 +172,8 @@
     th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; }
     td.sub { padding-left: 14px; color: var(--muted); }
     .bar-cell { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    /* Narrow phones (320 px): the four-column table fits once the small bar gives way to its % figure. */
+    @media (max-width: 360px) { table { font-size: .82rem; } .bar-cell .meter { display: none; } }
     .meter { width: 40px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
     .meter span { display: block; height: 100%; background: var(--brand); }
     .meter.hi span { background: var(--warn); }
@@ -463,6 +465,10 @@
         searchBtn: 'Search', searching: 'Searching…', noHits: 'No products found. Try fewer words, or the brand name.',
         searchErr: 'The search could not be reached. Please try again.', hitsCount: (n) => `${n} products from Open Food Facts. Tap one for its details.`,
         fromOff: 'From Open Food Facts',
+        notFound: 'Open Food Facts has no product with that barcode. Check the number, or search by name.',
+        searchLimited: 'Too many searches this hour. Please try again later.',
+        noClaimsOff: 'Open Food Facts lists no front-of-pack claims for this record. To check the claims on your pack, take a photo of its front.',
+        noTableOff: 'No nutrition table in this record', noTableTextOff: 'Volunteers have not typed in its nutrition table yet. Take a photo of the table on your pack to see it.',
         overDay: (what) => `${what}: one serving would be more than a whole day's limit. That is rare, so this record may have a typing error. Check the pack.`,
         emptyRecord: 'This record has no nutrition table or ingredient list yet. Try another result, or take photos of the pack.',
         offNote: 'These details were typed in by Open Food Facts volunteers, so they may not match the pack in your hand. To check your own pack, take photos of it.',
@@ -571,6 +577,10 @@
         searchBtn: 'खोजें', searching: 'खोज रहे हैं…', noHits: 'कोई प्रोडक्ट नहीं मिला। कम शब्द, या ब्रांड का नाम लिखकर देखें।',
         searchErr: 'खोज अभी नहीं हो सकी। फिर से कोशिश करें।', hitsCount: (n) => `Open Food Facts से ${n} प्रोडक्ट। जानकारी के लिए किसी एक पर टैप करें।`,
         fromOff: 'Open Food Facts से',
+        notFound: 'Open Food Facts में इस बारकोड का कोई प्रोडक्ट नहीं है। नंबर जाँचें, या नाम से खोजें।',
+        searchLimited: 'इस घंटे बहुत ज़्यादा खोजें हो गईं। थोड़ी देर बाद फिर कोशिश करें।',
+        noClaimsOff: 'Open Food Facts में इस रिकॉर्ड के लिए सामने का कोई दावा दर्ज नहीं है। अपने पैक के दावे जाँचने के लिए उसके सामने की फ़ोटो लें।',
+        noTableOff: 'इस रिकॉर्ड में पोषण तालिका नहीं है', noTableTextOff: 'स्वयंसेवकों ने अभी इसकी पोषण तालिका नहीं भरी है। देखने के लिए अपने पैक की तालिका की फ़ोटो लें।',
         overDay: (what) => `${what}: एक सर्विंग पूरे दिन की सीमा से ज़्यादा होगी। ऐसा कम होता है, इसलिए हो सकता है इस रिकॉर्ड में टाइप की गलती हो। पैक देखें।`,
         emptyRecord: 'इस रिकॉर्ड में अभी पोषण तालिका या सामग्री सूची नहीं है। कोई दूसरा नतीजा चुनें, या पैक की फ़ोटो लें।',
         offNote: 'यह जानकारी Open Food Facts के स्वयंसेवकों ने भरी है, इसलिए हो सकता है यह आपके हाथ वाले पैक से मेल न खाए। अपना पैक जाँचने के लिए उसकी फ़ोटो लें।',
@@ -674,7 +684,10 @@
       return node;
     }
 
+    // Each check in flight has a number; going back cancels it, so a late answer does not pop up over the start screen.
+    let flight = 0;
     function show(id) {
+      if (id !== 'scan' && !history.state?.away) history.pushState({ away: true }, '');
       for (const s of ['scan', 'loading', 'problem', 'result']) { $(s).hidden = s !== id; $(s).classList.toggle('fade', s === id); }
       window.scrollTo({ top: 0 });
     }
@@ -741,7 +754,7 @@
       box.replaceChildren();
       photos.forEach((p, i) => {
         const remove = el('button', { text: '×', attrs: { type: 'button', 'aria-label': t('removePhoto', i + 1) } });
-        remove.addEventListener('click', () => { URL.revokeObjectURL(p.url); photos.splice(i, 1); renderThumbs(); });
+        remove.addEventListener('click', () => { URL.revokeObjectURL(p.url); photos.splice(i, 1); $('photoError').hidden = true; renderThumbs(); });
         box.append(el('div', { className: 'thumb' }, el('img', { attrs: { src: p.url, alt: t('photoAlt', i + 1) } }), el('span', { className: 'n', text: String(i + 1) }), remove));
       });
       for (let i = photos.length; i < MAX_PHOTOS; i++) box.append(el('div', { className: 'slot', text: t('shots')[i], attrs: { 'aria-hidden': 'true' } }));
@@ -900,12 +913,13 @@
     }
 
     async function run(body, fromPhotos) {
+      const mine = ++flight;
       startLoading(fromPhotos);
       try {
         const data = await audit(body);
-        handle(data);
+        if (mine === flight) handle(data);
       } catch (err) {
-        problem(() => ({ title: t('netTitle'), text: t('netText'), action: [t('tryAgain'), backToScan] }));
+        if (mine === flight) problem(() => ({ title: t('netTitle'), text: t('netText'), action: [t('tryAgain'), backToScan] }));
       } finally {
         clearInterval(stepTimer);
       }
@@ -928,6 +942,14 @@
     $('sample').addEventListener('click', () => { isSample = true; fromSearch = null; run({ pack: SAMPLE_PACK, profile: loadProfile() }, false); });
     /* ---------- Product search ---------- */
     let searchMsg = null; // re-drawn on a language switch
+    let searchSeq = 0;
+    // Back on the start screen with a message under the search box, scrolled into view.
+    function searchProblem(say) {
+      if (history.state?.away) history.back();
+      show('scan');
+      setSearchMsg(say);
+      $('searchMsg').scrollIntoView({ block: 'center' });
+    }
     function setSearchMsg(say) {
       searchMsg = say;
       $('searchMsg').hidden = !say;
@@ -941,13 +963,15 @@
       e.preventDefault();
       const q = $('searchBox').value.trim();
       if (!q) return $('searchBox').focus();
+      const mine = ++searchSeq;
       $('hits').replaceChildren();
       // A barcode goes straight to its product.
       if (/^\d{8,14}$/.test(q)) return openProduct(q);
       setSearchMsg(() => t('searching'));
       let data;
       try { data = await getJsonOrError(`/api/search?q=${encodeURIComponent(q)}`); } catch { data = { status: 'error' }; }
-      if (data.status === 'limited') return setSearchMsg(() => data.reason);
+      if (mine !== searchSeq) return;
+      if (data.status === 'limited') return setSearchMsg(() => t('searchLimited'));
       if (data.status !== 'done') return setSearchMsg(() => t('searchErr'));
       if (!data.hits.length) return setSearchMsg(() => t('noHits'));
       setSearchMsg(() => t('hitsCount', data.hits.length));
@@ -961,30 +985,40 @@
       }));
     });
     async function openProduct(code) {
+      const mine = ++flight;
       startLoading(false);
       try {
         const found = await getJsonOrError(`/api/search?code=${encodeURIComponent(code)}`);
+        if (mine !== flight) return;
         if (found.status !== 'done') {
-          show('scan');
-          return setSearchMsg(() => (found.status === 'not_found' || found.status === 'limited' ? found.reason : t('searchErr')));
+          const key = { not_found: 'notFound', limited: 'searchLimited' }[found.status] || 'searchErr';
+          return searchProblem(() => t(key));
         }
-        if (!found.pack.nutrition && !found.pack.ingredients.length) {
-          show('scan');
-          return setSearchMsg(() => t('emptyRecord'));
-        }
+        if (!found.pack.nutrition && !found.pack.ingredients.length) return searchProblem(() => t('emptyRecord'));
+        const data = await audit({ pack: found.pack, profile: loadProfile() });
+        if (mine !== flight) return;
         isSample = false;
         fromSearch = { code };
-        handle(await audit({ pack: found.pack, profile: loadProfile() }));
+        handle(data);
       } catch {
-        show('scan');
-        setSearchMsg(() => t('searchErr'));
+        if (mine === flight) searchProblem(() => t('searchErr'));
       } finally {
         clearInterval(stepTimer);
       }
     }
 
     function clearPhotos() { for (const p of photos) URL.revokeObjectURL(p.url); photos = []; }
-    function backToScan() { $('photoError').hidden = true; renderThumbs(); show('scan'); }
+    function backToScan() {
+      // Leaving a result by a button drops its history entry too, so one back press still leaves the site from the start.
+      if (history.state?.away) history.back();
+      $('photoError').hidden = true; renderThumbs(); show('scan');
+    }
+    window.addEventListener('popstate', () => {
+      if (!$('scan').hidden) return;
+      flight++;
+      clearInterval(stepTimer);
+      $('photoError').hidden = true; renderThumbs(); show('scan');
+    });
     for (const b of document.querySelectorAll('[data-restart]')) {
       b.addEventListener('click', () => { clearPhotos(); $('photoTips').open = false; backToScan(); });
     }
@@ -1034,7 +1068,7 @@
       lastPack = data.pack;
       lastPortion = null;
       const r = data.report;
-      if (r.status === 'unsupported_category' && !(fromSearch && r.nutritionView)) {
+      if (r.status === 'unsupported_category' && !fromSearch) {
         return problem(() => ({ title: t('unsupportedTitle', t('cat')[r.category] || t('thisKind')), text: t('unsupportedText'), action: [t('backToPhotos'), backToScan] }));
       }
       renderResult(r, r.status === 'unsupported_category' ? 'facts' : 'claims');
@@ -1245,7 +1279,7 @@
         ));
       }
       if (!r.claims.length) {
-        panel.append(el('div', { className: 'card' }, el('p', { className: 'muted', text: t('noClaims') })));
+        panel.append(el('div', { className: 'card' }, el('p', { className: 'muted', text: said('noClaims') })));
       }
     }
 
@@ -1257,8 +1291,8 @@
       const note = englishNote();
       if (note) panel.append(note);
       if (!r.nutritionView) {
-        panel.append(el('div', { className: 'card' }, el('h2', { text: t('noTable') }),
-          el('p', { className: 'muted', text: r.nutrition.note || t('noTableText') })));
+        panel.append(el('div', { className: 'card' }, el('h2', { text: said('noTable') }),
+          el('p', { className: 'muted', text: fromSearch ? said('noTableText') : r.nutrition.note || t('noTableText') })));
       }
       const drink = r.nutrition.serving?.unit === 'ml' || r.category === 'dairy_drinks';
       const per = drink ? '100 ml' : '100 g';
@@ -1390,6 +1424,8 @@
         const data = await audit({ pack: lastPack, profile });
         if (data.status === 'done') { lastPortion = data.report.portion; renderPortion(lastPortion); }
         else $('portionOut').replaceChildren(el('div', { className: 'alert warn', text: data.reason || t('wentWrong') }));
+      } catch {
+        $('portionOut').replaceChildren(el('div', { className: 'alert warn', text: t('netText') }));
       } finally {
         $('portionBtn').disabled = false;
       }

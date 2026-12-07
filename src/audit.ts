@@ -66,6 +66,14 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     }
   }
 
+  let portion: PortionResult | null = null;
+  if (opts.profile) {
+    portion =
+      per100g === null
+        ? { status: 'refused', reason: note ?? 'No nutrition table was read from the pack.' }
+        : portionGuidance(per100g, servingG, opts.profile, undefined, { dataIssues: issues, ingredients: pack.ingredients });
+  }
+
   // A category the rules are not set up for: no claim is checked, but what the table says is still shown.
   if (categoryStatus(pack.category) !== 'demo') {
     return {
@@ -81,7 +89,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       facts: buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: pack.nutrition?.micronutrients ?? [] }),
       micronutrients: null,
       nutrition: { per100g, issues, note: note ?? 'This category is not enabled for auditing yet.', serving: servingG === null ? null : { size: servingG, unit: pack.nutrition?.servingUnit ?? 'g' } },
-      portion: null,
+      portion,
     };
   }
 
@@ -98,14 +106,6 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     description: describeFlag(flag),
     complaint: draftComplaint(flag, productName ?? 'this product', licenceNumbers(pack.fssaiLicences)),
   }));
-
-  let portion: PortionResult | null = null;
-  if (opts.profile) {
-    portion =
-      per100g === null
-        ? { status: 'refused', reason: note ?? 'No nutrition table was read from the pack.' }
-        : portionGuidance(per100g, servingG, opts.profile, undefined, { dataIssues: issues, ingredients: pack.ingredients });
-  }
 
   const micros = pack.nutrition?.micronutrients ?? [];
   return {
