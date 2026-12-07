@@ -118,5 +118,6 @@
   "7908006335276|refused": "Was a wrong refusal: two reads of a six-item list differed by one misread letter each (Chhas/Chaas, Paper/Pepper). Fixed in merge.ts (a letter or two in ten may differ when every digit is the same); now merges, no flags.",
   "8904057397651|refused": "Correct, safe refusal. The two reads of the table disagree on energy (99 against 90 kcal per serving); protein, carbohydrate and fat add up to 98.7 kcal, so 90 is the misread, but a figure the reads disagree on is never used.",
   "8906070590125|A HEALTHY DOSE OF FRESHNESS": "Was a judgement call, now reported instead of flagged: a healthy dose of is an idiom (a lot of), not a description of the juice as healthy. Fixed in rules/wording_claims.yaml; a person decides under regulation 8(3).",
-  "4796008920049|refused": "Correct refusal. The ingredient photo (2018) and the nutrition photo (2023) are two editions with different tables."
+  "4796008920049|refused": "Correct refusal. The ingredient photo (2018) and the nutrition photo (2023) are two editions with different tables.",
+  "8901207021220|Something that's good for children should also make them smile. That's why, what your child needs is a unique blend of fruit goodness and irresistible taste. At Réal, we believe that healthy is happy.": "Was a judgement call, now reported instead of flagged: healthy is used as an idea in a brand belief (healthy is happy), not to describe the juice. A person decides under regulation 8(3)."
 }
