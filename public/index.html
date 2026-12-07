@@ -193,6 +193,23 @@
     .glance .meter { width: 100%; margin-top: 6px; }
     .glance-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 0 6px; }
     .glance-head h2 { font-size: 1rem; margin: 0; }
+    /* What 100 g is made of: a donut with a legend giving every amount (colours checked for colour-blind readers). */
+    :root { --part-1: #257de0; --part-2: #f47230; --part-3: #00b894; --part-4: #f2a600; --part-5: #ee7fac; --part-rest: #d5d9d7; } @media (prefers-color-scheme: dark) { :root { --part-1: #338ced; --part-2: #e76624; --part-3: #00a888; --part-4: #d28e05; --part-5: #e24d8b; --part-rest: #4a5451; } }
+    .makeup { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; }
+    .makeup svg { width: 150px; height: 150px; display: block; }
+    .makeup path { stroke: var(--card); stroke-width: 2; transition: opacity .15s; }
+    .makeup.hovering path:not(.on) { opacity: .35; }
+    .makeup .centre-big { font: 700 20px system-ui, sans-serif; fill: var(--ink); }
+    .makeup .centre-small { font: 12px system-ui, sans-serif; fill: var(--muted); }
+    .makeup h2 { font-size: 1rem; margin: 0 0 8px; }
+    .makeup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .makeup li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; font-size: .9rem; padding: 2px 4px; border-radius: 8px; }
+    .makeup li.on { background: var(--info-soft); }
+    .makeup li .sw { width: 12px; height: 12px; border-radius: 4px; }
+    .makeup li b { font-variant-numeric: tabular-nums; }
+    .makeup li small { color: var(--muted); font-weight: 400; }
+    .makeup .note { grid-column: 1 / -1; margin: 0; }
+    @media (max-width: 420px) { .makeup { grid-template-columns: 1fr; justify-items: center; } .makeup > div { width: 100%; } }
   </style>
 </head>
 <body>
@@ -300,6 +317,7 @@
       </div>
       <div class="verdict" id="verdict"><span class="dot" id="verdictDot" aria-hidden="true"></span><div><strong id="verdictTitle"></strong><span id="verdictText" class="small"></span></div></div>
       <div id="glance"></div>
+      <div id="makeup"></div>
 
       <div class="tabs" role="tablist" aria-label="Results">
         <button role="tab" id="tab-claims" aria-controls="panel-claims" aria-selected="true" data-i18n="tabClaims"></button>
@@ -420,6 +438,10 @@
         vNoClaims: 'No claims to check', vNoClaimsText: 'We did not find any front-of-pack claims in these photos.',
         glanceTitle: 'In one serving', glanceServing: (s) => `one serving = ${s}`, glanceOf: "of a day's limit",
         glanceLabels: { sugar: 'Sugar', satFat: 'Saturated fat', sodium: 'Sodium' },
+        makeupTitle: (per) => `What ${per} is made of`,
+        makeupParts: { carbs: 'Carbohydrate', starch: 'Starch and other carbs', sugar: 'Sugar', protein: 'Protein', fat: 'Fat', fibre: 'Fibre', rest: 'Water, salt and the rest' },
+        makeupNote: (per) => `From the nutrition table on the pack: grams of each part in ${per}. The slices show the same amounts.`,
+        makeupAria: (per, list) => `What ${per} is made of: ${list}`,
         glanceNote: 'Share of a general adult daily limit. Amber means more than 25%, the most one food should use.',
         tabClaims: 'Claim Check', tabFacts: 'Food Facts', tabPortion: 'Eat-it-Smart',
         englishNote: '',
@@ -508,6 +530,10 @@
         vNoClaims: 'जाँचने के लिए कोई दावा नहीं', vNoClaimsText: 'इन फ़ोटो में सामने की तरफ़ कोई दावा नहीं मिला।',
         glanceTitle: 'एक सर्विंग में', glanceServing: (s) => `एक सर्विंग = ${s}`, glanceOf: 'दिन की सीमा का',
         glanceLabels: { sugar: 'चीनी', satFat: 'संतृप्त वसा', sodium: 'सोडियम' },
+        makeupTitle: (per) => `${per} में क्या है`,
+        makeupParts: { carbs: 'कार्बोहाइड्रेट', starch: 'स्टार्च और अन्य कार्ब्स', sugar: 'चीनी', protein: 'प्रोटीन', fat: 'वसा', fibre: 'फाइबर', rest: 'पानी, नमक और बाकी' },
+        makeupNote: (per) => `पैक की पोषण तालिका से: ${per} में हर हिस्सा कितने ग्राम है। टुकड़े वही मात्रा दिखाते हैं।`,
+        makeupAria: (per, list) => `${per} में क्या है: ${list}`,
         glanceNote: 'एक वयस्क की सामान्य दैनिक सीमा का हिस्सा। नारंगी रंग का मतलब 25% से ज़्यादा, जो एक खाने के लिए अधिकतम है।',
         tabClaims: 'दावा जाँच', tabFacts: 'पोषण जानकारी', tabPortion: 'कितना खाएँ',
         englishNote: 'प्रमाण, नियमों के हवाले और विवरण अंग्रेज़ी में ही दिखाए गए हैं, क्योंकि वे नियम और पैक के शब्दों को ज्यों का त्यों उद्धृत करते हैं।',
@@ -918,6 +944,7 @@
       }
 
       renderGlance(r);
+      renderMakeup(r);
       renderClaims(r);
       renderFacts(r);
       renderPortion(lastPortion ?? r.portion);
@@ -947,6 +974,76 @@
           el('span', { className: `meter${hi ? ' hi' : ''}` }, el('span', { attrs: { style: `width:${Math.min(100, pct)}%` } }))));
       }
       box.append(grid);
+    }
+
+    // The parts of 100 g by weight, from the pack's own table. Shown only when the figures fit inside 100 g.
+    function renderMakeup(r) {
+      const box = $('makeup');
+      box.replaceChildren();
+      const v = Object.fromEntries((r.nutritionView || []).map((row) => [row.key, row.per100]));
+      const { carbohydrate: carbs, protein, fat } = v;
+      if (carbs == null || protein == null || fat == null) return;
+      const sugar = v.sugars != null && v.sugars <= carbs ? v.sugars : null;
+      const fibre = v.fibre ?? 0;
+      const total = carbs + protein + fat + fibre;
+      // A table that adds up to more than 100 g was misread or misprinted: no chart rather than a wrong one.
+      if (total > 102 || total <= 0) return;
+      const parts = [
+        [sugar == null ? 'carbs' : 'starch', sugar == null ? carbs : carbs - sugar, '--part-1'],
+        ['sugar', sugar ?? 0, '--part-2'],
+        ['protein', protein, '--part-3'],
+        ['fat', fat, '--part-4'],
+        ['fibre', fibre, '--part-5'],
+        ['rest', Math.max(0, 100 - total), '--part-rest'],
+      ].filter(([, g]) => g >= 0.05);
+      const drink = r.nutrition.serving?.unit === 'ml' || r.category === 'dairy_drinks';
+      const per = drink ? '100 ml' : '100 g';
+      const names = t('makeupParts');
+      const sum = parts.reduce((n, [, g]) => n + g, 0);
+      const NS = 'http://www.w3.org/2000/svg';
+      const svgEl = (tag, attrs, text) => {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, val] of Object.entries(attrs)) n.setAttribute(k, val);
+        if (text !== undefined) n.textContent = text;
+        return n;
+      };
+      const svg = svgEl('svg', { viewBox: '0 0 150 150', role: 'img',
+        'aria-label': t('makeupAria', per, parts.map(([k, g]) => `${names[k]} ${fmt(g)} g`).join(', ')) });
+      const [cx, cy, R, r0] = [75, 75, 72, 46];
+      const pt = (a, rad) => `${(cx + rad * Math.cos(a)).toFixed(2)} ${(cy + rad * Math.sin(a)).toFixed(2)}`;
+      const list = el('ul');
+      const items = [];
+      let a0 = -Math.PI / 2;
+      for (const [k, g, colour] of parts) {
+        const a1 = a0 + (g / sum) * 2 * Math.PI;
+        const big = a1 - a0 > Math.PI ? 1 : 0;
+        const top = -Math.PI / 2, bottom = Math.PI / 2;
+        // One part filling the ring is drawn as two halves: an arc cannot start and end at the same point.
+        const d = parts.length === 1
+          ? `M ${pt(top, R)} A ${R} ${R} 0 1 1 ${pt(bottom, R)} A ${R} ${R} 0 1 1 ${pt(top, R)} M ${pt(top, r0)} A ${r0} ${r0} 0 1 0 ${pt(bottom, r0)} A ${r0} ${r0} 0 1 0 ${pt(top, r0)} Z`
+          : `M ${pt(a0, R)} A ${R} ${R} 0 ${big} 1 ${pt(a1, R)} L ${pt(a1, r0)} A ${r0} ${r0} 0 ${big} 0 ${pt(a0, r0)} Z`;
+        const path = svgEl('path', { d, fill: `var(${colour})`, 'fill-rule': 'evenodd' });
+        path.append(svgEl('title', {}, `${names[k]}: ${fmt(g)} g`));
+        svg.append(path);
+        const li = el('li', {},
+          el('span', { className: 'sw', attrs: { style: `background:var(${colour})`, 'aria-hidden': 'true' } }),
+          el('span', { text: names[k] }),
+          el('b', { text: `${fmt(g)} g ` }, el('small', { text: `${Math.round((g / sum) * 100)}%` })));
+        list.append(li);
+        items.push([path, li]);
+        a0 = a1;
+      }
+      svg.append(svgEl('text', { class: 'centre-big', x: 75, y: v.energy != null ? 74 : 81, 'text-anchor': 'middle' }, per));
+      if (v.energy != null) svg.append(svgEl('text', { class: 'centre-small', x: 75, y: 93, 'text-anchor': 'middle' }, `${fmt(v.energy)} kcal`));
+      const wrap = el('div', { className: 'makeup' }, svg,
+        el('div', {}, el('h2', { text: t('makeupTitle', per) }), list),
+        el('p', { className: 'small muted note', text: t('makeupNote', per) }));
+      // Hovering a slice or its legend row picks out both.
+      for (const [path, li] of items) {
+        const on = (yes) => { wrap.classList.toggle('hovering', yes); path.classList.toggle('on', yes); li.classList.toggle('on', yes); };
+        for (const n of [path, li]) { n.addEventListener('mouseenter', () => on(true)); n.addEventListener('mouseleave', () => on(false)); }
+      }
+      box.append(wrap);
     }
 
     function renderClaims(r) {

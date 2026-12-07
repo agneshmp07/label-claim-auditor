@@ -112,6 +112,7 @@ Biscuits, dairy drinks, juices and chips are enabled. Chips were enabled after t
 - [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
 - [x] M8 Hardening: 190 unit tests (148 at M8) and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); GitHub Actions runs the typecheck, tests and eval on every push
+- [x] M12 Hindi claim wording on packs read by the rules (`rules/hindi_claims.yaml`); unknown Hindi is left unchecked, never flagged. A "What 100 g is made of" donut chart on the results page
 - [x] M11 Protein powders enabled after a 134-product photo check
 - [x] M10 Chips enabled; Hindi page; photo tips, a small-photo warning and a retake that keeps the other photos; an "In one serving" strip of sugar, saturated fat and sodium
 - [x] M9 Real-photo check: 1,274 Open Food Facts products read from their label photos; every flag and refusal reviewed against the photos (see above)
