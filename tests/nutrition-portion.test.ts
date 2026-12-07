@@ -71,6 +71,11 @@ describe('checkConsistency', () => {
     );
   });
 
+  it('allows a part just above its whole when rounding explains it (sugars 6.4 g, carbohydrate 6.3 g, a real pack)', () => {
+    expect(checkConsistency(blank({ sugarsG: 6.4, carbsG: 6.3 })).ok).toBe(true);
+    expect(checkConsistency(blank({ sugarsG: 6.5, carbsG: 6.3 })).ok).toBe(false);
+  });
+
   it('skips checks when a value is missing rather than failing', () => {
     expect(checkConsistency(blank({ energyKcal: 600, proteinG: 10 })).ok).toBe(true);
   });

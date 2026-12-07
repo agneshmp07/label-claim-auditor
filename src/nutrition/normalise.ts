@@ -1,4 +1,5 @@
 import { loadReferenceValues } from '../config.js';
+import { roundingMargin } from '../rules/engine.js';
 import type { NutritionPanel } from '../schema.js';
 
 export const NUTRIENTS = [
@@ -65,13 +66,16 @@ export function checkConsistency(
       );
     }
   }
-  if (p.sugarsG !== null && p.carbsG !== null && p.sugarsG > p.carbsG) {
+  // A part above its whole only counts when rounding can't explain it (sugars 6.4 g, carbohydrate 6.3 g can both be 6.35 g, a real pack).
+  const above = (part: number | null, whole: number | null) =>
+    part !== null && whole !== null && part - roundingMargin(part) > whole + roundingMargin(whole) + 1e-9;
+  if (above(p.sugarsG, p.carbsG)) {
     issues.push('Sugars are higher than total carbohydrate.');
   }
-  if (p.addedSugarsG !== null && p.sugarsG !== null && p.addedSugarsG > p.sugarsG) {
+  if (above(p.addedSugarsG, p.sugarsG)) {
     issues.push('Added sugars are higher than total sugars.');
   }
-  if (p.satFatG !== null && p.fatG !== null && p.satFatG > p.fatG) {
+  if (above(p.satFatG, p.fatG)) {
     issues.push('Saturated fat is higher than total fat.');
   }
 

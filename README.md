@@ -85,6 +85,20 @@ RISKS.md                   everything uncertain or assumed
 
 Product data © Open Food Facts contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) (`eval/real/off-packs.json`).
 
+### Real label photos (December 2026)
+
+`npx tsx eval/real/photo-test.ts --extra all` runs the label photos of 1,274 Indian biscuits, milk drinks and juices from Open Food Facts through the same pipeline the website uses (Gemini reads, the rules decide); `npx tsx eval/real/photo-report.ts` writes `eval/real/photo-report.md`. With a paid Gemini key, `PHOTO_WORKERS=4 PHOTO_GAP_MS=0` runs four products at once. Photos and raw results stay local.
+
+| Result | Products |
+|---|---|
+| Read and checked | 1,098 |
+| Read, category not enabled yet (chips, other) | 37 |
+| Asked for a sharper photo | 46 |
+| Refused: photos disagree (mostly different editions of a pack under one barcode) | 28 |
+| No label photos on Open Food Facts | 65 |
+
+Every one of the 25 flags and 74 refusals was checked against the photos by a person (`eval/real/photo-review.json`): 21 flags are correct, 3 can't be confirmed because the claim and the list come from photos taken years apart, 1 comes from two different products filed under one barcode, and none is known to be wrong. The review found and fixed about 20 problems on the way (wrong flags, wrong refusals, one crash), each with a test.
+
 ## Categories
 Biscuits, dairy drinks and juices are enabled. Chips and protein powders are planned and listed in `config/categories.yaml`. Only categories with status `demo` are audited. Enable one at a time, only after its golden cases pass.
 
@@ -97,7 +111,8 @@ Biscuits, dairy drinks and juices are enabled. Chips and protein powders are pla
 - [x] M5 Mobile web page: photo capture, result card with three tabs, retake flow, example pack
 - [x] M6 Complaint helper: drafts only, for the shopper to review and copy. Nothing is sent.
 - [x] M7 Internal-only flag log (`internal/flag-log.jsonl`, git-ignored)
-- [x] M8 Hardening: 148 unit tests and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); GitHub Actions runs the typecheck, tests and eval on every push
+- [x] M8 Hardening: 190 unit tests (148 at M8) and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); GitHub Actions runs the typecheck, tests and eval on every push
+- [x] M9 Real-photo check: 1,274 Open Food Facts products read from their label photos; every flag and refusal reviewed against the photos (see above)
 
 ## Disclaimer
 Gives information to help shoppers read labels. It is not medical or dietary advice, and a flag is not a legal finding.
