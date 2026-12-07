@@ -523,7 +523,13 @@ export function noAddedSugarResults(pack: ExtractedPack, rule: Rule, cfg = loadN
     const src = fromMadeWith ? { ...pack, ingredients: madeWithItems(pack) } : pack;
     const where = fromMadeWith ? 'the pack says it is made with' : 'the ingredient list includes';
     // Sugar alcohols, "sugar-free" ingredients and flavourings named after a sugar are not added sugars.
-    const sugars = namesWith(src, def.sugarIngredients).filter((i) => !notSugar.test(i.name) && !statement.test(i.name));
+    const sugarLike = namesWith(src, def.sugarIngredients).filter((i) => !notSugar.test(i.name) && !statement.test(i.name));
+    // At half the pack or more it is the food itself (a real pack: "Sugarcane Juice (99%)"), not something added to it.
+    const base = sugarLike.filter((i) => i.declaredPercent !== null && i.declaredPercent >= 50);
+    const sugars = sugarLike.filter((i) => !base.includes(i));
+    if (base.length) {
+      c.unsettled(claim.text, `"${claim.text}": ${list(base.map((i) => `${i.name} (${i.declaredPercent}%)`))} is the food itself rather than something added to it, so it is not counted as added sugar. Whether the claim may be made for such a food needs a person to decide.`);
+    }
     if (sugars.length) reasons.push(`${where} ${list(sugars.map((i) => i.name))}`);
     const containing = namesWith(src, def.sugarContainingIngredients).filter((i) => !sugars.includes(i));
     if (containing.length) reasons.push(`${where} ${list(containing.map((i) => i.name))}, which contain sugars`);

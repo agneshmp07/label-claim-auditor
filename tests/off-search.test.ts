@@ -47,6 +47,7 @@ describe('product search (Open Food Facts)', () => {
 
   it('picks the most specific category tag that we know', () => {
     expect(categoryFromTags(['en:snacks', 'en:biscuits-and-cakes', 'en:biscuits'])).toBe('biscuits');
+    expect(categoryFromTags(['en:beverages', 'en:plant-based-beverages', 'en:fruit-based-beverages'])).toBe('fruit-based-beverages');
     expect(categoryFromTags(['en:chocolates'])).toBe('');
     expect(categoryFromTags(undefined)).toBe('');
   });

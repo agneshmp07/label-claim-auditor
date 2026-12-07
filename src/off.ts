@@ -7,7 +7,9 @@ export const UA = 'Unpackt/0.1 (portfolio test)';
 // Open Food Facts category tag -> our category (the eval fetches these four by tag).
 export const CATEGORIES: Record<string, string> = { biscuits: 'biscuits', 'flavoured-milks': 'dairy_drinks', 'dairy-drinks': 'dairy_drinks', 'fruit-juices': 'juices' };
 // Search results carry any tags: these also map to enabled categories. The most specific tag is last in a product's list.
-const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips', crisps: 'chips', 'potato-crisps': 'chips', 'protein-powders': 'protein_powders' };
+const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips', crisps: 'chips', 'potato-crisps': 'chips', 'protein-powders': 'protein_powders',
+  // Fruit drinks and nectars: photos of these are read as juices too, and the fruit-drink rule tells them apart by the pack's own name.
+  'fruit-based-beverages': 'juices', 'fruit-drinks': 'juices', 'juices-and-nectars': 'juices', nectars: 'juices' };
 
 // Open Food Facts label tag -> the claim wording our rules read. Tags not listed are not claims we check.
 export const LABEL_CLAIMS: Record<string, string> = {

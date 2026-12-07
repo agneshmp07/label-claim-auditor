@@ -2,6 +2,7 @@ import { loadYaml } from '../config.js';
 import type { ExtractedPack } from '../schema.js';
 import { parsePercentClaim } from './claimParser.js';
 import { withHindiRead } from './hindi.js';
+import { fruitDrinkResults } from './fruitDrink.js';
 import {
   comparativeResults,
   healthClaimResults,
@@ -139,6 +140,7 @@ const MODULES: Record<string, (pack: ExtractedPack, rule: Rule) => Results> = {
   'restricted-descriptor': (p, r) => scheduleVResults(p, r),
   'prohibited-claims': (p, r) => prohibitedResults(p, r),
   'unqualified-hundred-percent': (p, r) => hundredResults(p, r),
+  'fruit-drink-content': (p, r) => fruitDrinkResults(p, r),
 };
 
 /** The pack's own note that a percentage counts only the flour ("On % flour basis"), not the whole food. */

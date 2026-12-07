@@ -171,3 +171,24 @@ rules:
     sourceUrl: https://fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_16_11_2021.pdf
     effectiveDate: null
     version: 1
+
+  - id: R-FRUIT-DRINK-CONTENT
+    type: fruit-drink-content
+    status: active
+    description: >-
+      A pack that calls itself a fruit drink, fruit beverage or ready-to-serve
+      beverage must declare at least 10 percent fruit juice or pulp (5 percent
+      for lime or lemon). Only percentages printed on the pack are added up;
+      concentrate figures, missing figures and fizzy drinks with 5-10 percent
+      juice are reported, never flagged.
+    clause: "Food Safety and Standards (Food Products Standards and Food Additives) Regulations, 2011, 2.3.10(2)(ii) and 2.3.30(2)(ii)"
+    clauseSource: "Official regulation text, FSSAI Chapter 2.3 Fruit and Vegetable products, Version 3 (07.05.2025), pages 22 and 35-36. Text read from the PDF; awaiting human review."
+    clauseVerified: false
+    sourceUrl: https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_3_Fruit_Vegetable_products.pdf
+    effectiveDate: null
+    version: 1
+    notes: >-
+      The standard measures fruit juice content by mass (m/m); packs print
+      ingredient percentages the same way, so the two are compared directly.
+      2.3.30 3A allows a carbonated drink with 5-10 percent juice (2.5-5 lime
+      or lemon) under the name "carbonated beverages with fruit juice".
