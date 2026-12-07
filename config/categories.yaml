@@ -36,6 +36,9 @@ categories:
   health_drinks:
     status: planned
     notes: Malt, cocoa and nutrition drink powders mixed into milk. Like protein powders, a Schedule I failure on the powder's figures will be reported, never flagged.
+  snacks:
+    status: planned
+    notes: Any packaged snack no other category takes (cakes, popcorn, plain nuts, dried fruit, bars, sweets). Recognised by name; claims checked once tested.
   protein_powders:
     status: demo
     notes: Enabled after the real-photo check of 134 Open Food Facts protein powders (115 read, 6 flags, every one checked against the photos; 11 wrong flags found and fixed first). About 4 in 10 say "health supplement"; secondary sources say those regulations defer to the 2018 claims regulations, which awaits legal review. Schedule I figures on a powder are reported, never flagged.

@@ -19,6 +19,9 @@ const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips
   chocolates: 'chocolates', 'dark-chocolates': 'chocolates', 'milk-chocolates': 'chocolates', 'white-chocolates': 'chocolates',
   'peanut-butters': 'spreads', 'nut-butters': 'spreads', jams: 'spreads', marmalades: 'spreads', 'chocolate-spreads': 'spreads', 'hazelnut-spreads': 'spreads',
   ketchup: 'sauces', 'tomato-sauces': 'sauces', sauces: 'sauces',
+  // The broadest tags: a snack no category above takes. A more specific tag comes later in a product's list, so it wins.
+  snacks: 'snacks', 'sweet-snacks': 'snacks', cakes: 'snacks', popcorn: 'snacks', nuts: 'snacks', 'dried-fruits': 'snacks',
+  'cereal-bars': 'snacks', confectioneries: 'snacks', candies: 'snacks',
   'cocoa-and-chocolate-powders': 'health_drinks', 'malted-milk-powders': 'health_drinks', 'malted-drinks': 'health_drinks',
   // Fruit drinks and nectars: photos of these are read as juices too, and the fruit-drink rule tells them apart by the pack's own name.
   'fruit-based-beverages': 'juices', 'fruit-drinks': 'juices', 'juices-and-nectars': 'juices', nectars: 'juices' };
