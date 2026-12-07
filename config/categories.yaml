@@ -7,11 +7,11 @@ categories:
     status: demo
     notes: Enabled after the Real Activ coconut water test. A declared concentrate percentage is never compared with a juice claim (it measures the concentrate, not the drink), so those claims are "not settled", not flagged.
   chips:
-    status: planned
-    notes: Fewer numeric claims, so fewer deterministic checks.
+    status: demo
+    notes: Enabled after the real-photo check (13 packs, one flag, checked against the photos). Fewer numeric claims, so fewer deterministic checks.
   dairy_drinks:
     status: demo
     notes: Added for the Nescafe Choco Mocha test. Golden cases cover milk claims only. No dairy-specific rules yet.
   protein_powders:
     status: planned
-    notes: May fall under separate FSSAI rules for supplements. Verify before enabling.
+    notes: Kept off. Many are sold as health supplements under the FSS (Health Supplements, Nutraceuticals ...) Regulations, which have their own claim rules that are not encoded here, and no real pack has been checked. Verify before enabling.

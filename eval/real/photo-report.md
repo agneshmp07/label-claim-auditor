@@ -9,8 +9,7 @@ Regenerate with `npx tsx eval/real/photo-test.ts` then `npx tsx eval/real/photo-
 
 | | |
 |---|---|
-| read and audited | 1098 |
-| read, but category "chips" not enabled | 12 |
+| read and audited | 1110 |
 | read, but category "other" not enabled | 25 |
 | refused: invalid | 28 |
 | refused: retake | 46 |
@@ -18,9 +17,9 @@ Regenerate with `npx tsx eval/real/photo-test.ts` then `npx tsx eval/real/photo-
 | Category read as expected | 1098 of 1135 |
 | Claims read from the photos | 3697 |
 | Volunteers' claim tags also read from the photos | 48 of 62 |
-| Flags | 25 (25 reviewed) |
+| Flags | 26 (26 reviewed) |
 | Flags reviewed: Correct per the photos | 1 |
-| Flags reviewed: Correct | 20 |
+| Flags reviewed: Correct | 21 |
 | Flags reviewed: Not a real case | 1 |
 | Flags reviewed: Unconfirmed | 3 |
 | Flags in the typed data that the photo read did not raise | 2 |
@@ -31,15 +30,15 @@ Per 100 g/ml. "Differ" means more than 15% apart (or more than 0.5 g / 5 kcal / 
 
 | Figure | Agree | Differ |
 |---|---|---|
-| energyKcal | 657 | 27 |
-| proteinG | 623 | 21 |
-| carbsG | 620 | 29 |
-| sugarsG | 598 | 34 |
-| fatG | 621 | 22 |
-| satFatG | 527 | 32 |
-| sodiumMg | 479 | 90 |
+| energyKcal | 667 | 27 |
+| proteinG | 633 | 21 |
+| carbsG | 630 | 29 |
+| sugarsG | 608 | 34 |
+| fatG | 631 | 22 |
+| satFatG | 534 | 33 |
+| sodiumMg | 487 | 90 |
 
-<details><summary>Every difference (255)</summary>
+<details><summary>Every difference (256)</summary>
 
 | Product | Figure | Photo read | Typed |
 |---|---|---|---|
@@ -79,6 +78,7 @@ Per 100 g/ml. "Differ" means more than 15% apart (or more than 0.5 g / 5 kcal / 
 | 8901063093089 | sodiumMg | 220 | 0 |
 | 8901063139206 | proteinG | 5 | 2.7 |
 | 8901063142015 | sodiumMg | 368 | 0 |
+| 8901719129230 | satFatG | 16.7 | 25.8 |
 | 8901719135743 | sodiumMg | 281 | 281000 |
 | 8901719135828 | satFatG | 12.1 | 6.1 |
 | 8901928043006 | sodiumMg | 153.29 | 0 |
@@ -380,7 +380,7 @@ Per 100 g/ml. "Differ" means more than 15% apart (or more than 0.5 g / 5 kcal / 
 | 8901764972065 | invalid | More than one photo lists different ingredients. Send one photo of the ingredient list. | Correct refusal. The photos are two different drinks: one lists sugar, the other sweeteners (955, 950) with 0 kcal, the regular and the zero-sugar version under one barcode. |
 | 8902579103170 | retake | Photo 1: The photo is too blurry or cut off to read reliably. Please take a sharper photo of the ingredient list and claims. | NOT YET REVIEWED |
 
-## Flags (25)
+## Flags (26)
 
 ### [8939111450584](https://world.openfoodfacts.org/product/8939111450584) · biscuits
 
@@ -438,6 +438,12 @@ Per 100 g/ml. "Differ" means more than 15% apart (or more than 0.5 g / 5 kcal / 
 - **Claim read from the photo:** "100% ATTA" (R-PCT-CLAIM-CONTRADICTION)
 - **Evidence:** Front claim "100% ATTA" but the ingredient list declares "Wheat Flour (Atta)" at 58.6%.
 - **Review:** Correct. The front prints 100% ATTA with no footnote mark; the list declares wheat flour (atta) at 58.6% (checked on the photo).
+
+### [8906171950019](https://world.openfoodfacts.org/product/8906171950019) · chips
+
+- **Claim read from the photo:** "Low Calorie High Protein" (R-NUTRIENT-CLAIM-THRESHOLDS)
+- **Evidence:** Claim "Low Calorie High Protein" but the pack's own figures give 500 kcal of energy per 100 g. Schedule I (as substituted w.e.f. 26.10.2021) allows "low energy" only with up to 40 kcal of energy per 100 g.
+- **Review:** Correct. The front prints Low Calorie High Protein (checked on the photo) and the table, per 100 g serving, gives 500 kcal, far above the low-energy condition; all three photos are from the same day. The table prints sodium as 510 g, read as 510 mg.
 
 ### [8904422705272](https://world.openfoodfacts.org/product/8904422705272) · biscuits
 

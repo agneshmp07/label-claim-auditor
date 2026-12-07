@@ -29,7 +29,7 @@ describe('auditPack', () => {
   });
 
   it('does not audit a category that is only planned', () => {
-    const report = auditPack(biscuit({ category: 'chips' }));
+    const report = auditPack(biscuit({ category: 'protein_powders' }));
     expect(report.status).toBe('unsupported_category');
     expect(report.flags).toHaveLength(0);
   });
