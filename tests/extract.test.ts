@@ -33,6 +33,13 @@ describe('parseExtraction', () => {
     expect(result.status).toBe('retake');
   });
 
+  it('reads an unknown % column word ("per_serve", a real reply) as unclear instead of failing', () => {
+    const nutrition = { basis: 'per_100g', servingSizeG: 20, energyKcal: 500, proteinG: 7, carbsG: 60, sugarsG: 20, fatG: 25, satFatG: 12, fibreG: null, sodiumMg: 300, addedSugarsG: null, percentRI: { energy: 3 }, percentRIBasis: 'per_serve' };
+    const result = parseExtraction(JSON.stringify({ ...GOOD, nutrition }), 0.7);
+    expect(result.status).toBe('ok');
+    if (result.status === 'ok') expect(result.pack.nutrition?.percentRIBasis).toBeNull();
+  });
+
   it('rejects a reply that breaks the schema', () => {
     const bad = { ...GOOD, ingredients: [{ name: 'Atta', declaredPercent: 140, order: 0 }] };
     expect(() => parseExtraction(JSON.stringify(bad), 0.7)).toThrow(/schema/);
