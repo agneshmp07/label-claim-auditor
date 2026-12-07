@@ -13,6 +13,13 @@ const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips
   'stacked-extruded-potato-crisps': 'chips', 'flavoured-potato-crisps': 'chips',
   'salty-snacks': 'namkeen', namkeen: 'namkeen', 'puffed-salty-snacks': 'namkeen', 'salted-nuts': 'namkeen',
   noodles: 'noodles', 'instant-noodles': 'noodles',
+  // Everyday foods recognised by name; their claims are checked once each category is enabled.
+  'breakfast-cereals': 'breakfast_cereals', mueslis: 'breakfast_cereals', granolas: 'breakfast_cereals', 'corn-flakes': 'breakfast_cereals', 'oat-flakes': 'breakfast_cereals', 'rolled-oats': 'breakfast_cereals',
+  breads: 'breads', rusks: 'breads', 'sliced-breads': 'breads', 'white-breads': 'breads', 'wholemeal-breads': 'breads',
+  chocolates: 'chocolates', 'dark-chocolates': 'chocolates', 'milk-chocolates': 'chocolates', 'white-chocolates': 'chocolates',
+  'peanut-butters': 'spreads', 'nut-butters': 'spreads', jams: 'spreads', marmalades: 'spreads', 'chocolate-spreads': 'spreads', 'hazelnut-spreads': 'spreads',
+  ketchup: 'sauces', 'tomato-sauces': 'sauces', sauces: 'sauces',
+  'cocoa-and-chocolate-powders': 'health_drinks', 'malted-milk-powders': 'health_drinks', 'malted-drinks': 'health_drinks',
   // Fruit drinks and nectars: photos of these are read as juices too, and the fruit-drink rule tells them apart by the pack's own name.
   'fruit-based-beverages': 'juices', 'fruit-drinks': 'juices', 'juices-and-nectars': 'juices', nectars: 'juices' };
 
@@ -82,7 +89,74 @@ export function categoryFromTags(tags: string[] | undefined): string {
   return '';
 }
 
-export interface SearchHit { code: string; name: string; brand: string | null; quantity: string | null; image: string | null }
+export interface SearchHit {
+  code: string; name: string; brand: string | null; quantity: string | null; image: string | null;
+  /** Every pack size found for this product, each its own record ("70 g", "280 g"). The first is this record's. */
+  sizes: { code: string; size: string }[];
+}
+
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Words that say how a product is packed, not which product it is.
+const PACK_WORDS = new Set(['pack', 'pc', 'pcs', 'pouch', 'medium', 'small', 'large', 'family', 'value', 'new', 'extra', 'free', 'rs', 'mrp',
+  'unit', 'combo', 'pet', 'pp', 'jar', 'bottle', 'box', 'of', 'biscuit', 'cookie', 'g', 'gm', 'kg', 'ml', 'l', 'x']);
+const SIZE = /(\d+(?:\.\d+)?)\s*(kg|gms?|grms?|g|ml|ltrs?|l)\b/i;
+
+/** A pack size in one spelling ("70Grm" -> "70 g"), from the quantity or else the name; null when neither gives one. */
+export function packSize(quantity: string | null, name: string): string | null {
+  const m = SIZE.exec(quantity ?? '') ?? SIZE.exec(name);
+  if (!m) return null;
+  const unit = m[2]!.toLowerCase();
+  return `${Number(m[1])} ${unit === 'kg' ? 'kg' : unit === 'ml' ? 'ml' : unit.startsWith('l') ? 'l' : 'g'}`;
+}
+
+/** A name's words once sizes, packing words and plural endings are set aside ("Parle-G" is one word). */
+function nameWords(name: string): string[] {
+  return plain(name)
+    .replace(/(\p{L})-(\p{L})/gu, '$1$2')
+    .replace(/\d+(?:\.\d+)?\s*(?:kg|gms?|grms?|g|ml|ltrs?|l|pcs?|x)?(?![\p{L}])/gu, ' ')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w))
+    .filter((w) => !PACK_WORDS.has(w));
+}
+const brandWordsOf = (brand: string | null) => new Set(plain(brand ?? '').split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+/** The words that name the product, without its brand's own words (unless nothing else is left). */
+function productWords(words: string[], brandWords: Set<string>): string {
+  const own = words.filter((w) => !brandWords.has(w));
+  return [...new Set(own.length ? own : words)].sort().join(' ');
+}
+
+interface Group { hit: SearchHit; maker: string; brandWords: Set<string>; words: string[] }
+
+/**
+ * Records of one product are listed once. They match when they have the same maker (first letters of the brand, so "Nestle"
+ * and "Neslé" agree) and the same product words. Different makers never match, so two brands' "Cheese" stay apart, and a
+ * misspelt name ("Maggie") stays apart too. A record with no brand joins a product whose words it has once that product's
+ * brand words are set aside ("Real masala mixed fruit juice" with no brand, and brand Real's "Masala Mixed Fruit Juice").
+ */
+export function groupRecords(records: Omit<SearchHit, 'sizes'>[]): SearchHit[] {
+  const groups: Group[] = [];
+  for (const r of records) {
+    const words = nameWords(r.name);
+    const brandWords = brandWordsOf(r.brand);
+    const maker = plain(r.brand ?? '').replace(/[^a-z]/g, '').slice(0, 3);
+    const found = groups.find((g) => {
+      if (maker && g.maker && maker !== g.maker) return false;
+      const shared = maker ? brandWords : g.brandWords;
+      return productWords(words, shared) === productWords(g.words, shared);
+    });
+    const size = packSize(r.quantity, r.name);
+    if (!found) {
+      groups.push({ hit: { ...r, sizes: size ? [{ code: r.code, size }] : [] }, maker, brandWords, words });
+      continue;
+    }
+    if (size && !found.hit.sizes.some((s) => s.size === size)) found.hit.sizes.push({ code: r.code, size });
+    found.hit.image ??= r.image;
+    // A brandless product takes the brand of the first branded record that joins it.
+    if (!found.maker && maker) { found.maker = maker; found.brandWords = brandWords; found.hit.brand = r.brand; }
+  }
+  return groups.map((g) => g.hit);
+}
 
 async function offJson(url: string, fetcher: typeof fetch): Promise<any> {
   const res = await fetcher(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10_000) });
@@ -93,8 +167,8 @@ async function offJson(url: string, fetcher: typeof fetch): Promise<any> {
 /** Products sold in India whose name or brand matches the words typed, fullest records first (many are only a photo). */
 export async function searchProducts(query: string, fetcher: typeof fetch = fetch): Promise<SearchHit[]> {
   const q = encodeURIComponent(`${query.replace(/["\\:()]/g, ' ').trim()} countries:"en:india"`);
-  const data = await offJson(`https://search.openfoodfacts.org/search?q=${q}&page_size=12&sort_by=-completeness&fields=code,product_name,brands,quantity,image_front_small_url`, fetcher);
-  return (data.hits ?? [])
+  const data = await offJson(`https://search.openfoodfacts.org/search?q=${q}&page_size=40&sort_by=-completeness&fields=code,product_name,brands,quantity,image_front_small_url`, fetcher);
+  const records: Omit<SearchHit, 'sizes'>[] = (data.hits ?? [])
     .filter((h: any) => h.code && h.product_name)
     .map((h: any) => ({
       code: String(h.code),
@@ -105,6 +179,8 @@ export async function searchProducts(query: string, fetcher: typeof fetch = fetc
       quantity: typeof h.quantity === 'string' && h.quantity.trim() ? h.quantity.trim() : null,
       image: typeof h.image_front_small_url === 'string' ? h.image_front_small_url : null,
     }));
+  // One row per product: the fullest record leads (records come fullest first), the others add their pack sizes.
+  return groupRecords(records).slice(0, 12);
 }
 
 /** One product's record as a pack, or null when Open Food Facts has no such product. */

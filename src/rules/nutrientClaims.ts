@@ -74,6 +74,7 @@ const DRINK_CATEGORIES = new Set(['dairy_drinks', 'juices']);
 // Foods made up before eating: whether Schedule I applies as sold or as prepared is a legal reading we do not have.
 const PREPARED_BEFORE_EATING: Record<string, string> = {
   protein_powders: 'These figures are for the powder, which is mixed with water or milk before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.',
+  health_drinks: 'These figures are for the powder, which is mixed into milk or water before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.',
   noodles: 'These figures are for the noodles as sold, which are cooked in water before eating; whether the Schedule I condition applies to them as sold or as cooked needs a legal reading, so it is not flagged.',
 };
 

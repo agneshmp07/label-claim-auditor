@@ -19,9 +19,40 @@ describe('product search (Open Food Facts)', () => {
       { code: '123', product_name: '' }, // no name: left out
     ] });
     const hits = await searchProducts('good "day"', fetcher);
-    expect(hits).toEqual([{ code: '8901063093478', name: 'Good day', brand: 'britannia', quantity: '75 g', image: 'https://images.example/1.jpg' }]);
+    expect(hits).toEqual([{ code: '8901063093478', name: 'Good day', brand: 'britannia', quantity: '75 g', image: 'https://images.example/1.jpg', sizes: [{ code: '8901063093478', size: '75 g' }] }]);
     // Quotes typed by the shopper can't break the query; the India filter is always added.
     expect(decodeURIComponent(urls[0]!)).toContain('q=good  day countries:"en:india"');
+  });
+
+  it('shows one product once, with its pack sizes, and never merges two makers (real search results)', async () => {
+    const { fetcher } = fakeOff({ hits: [
+      { code: '1', product_name: 'Good Day Cashew Cookies', brands: ['xx:britannia'], quantity: '200 g' },
+      { code: '2', product_name: 'Good Day Cashew Cookies Medium Pack 600g', brands: ['xx:britannia'], quantity: '600 g' },
+      { code: '3', product_name: 'good day cashew cookies', brands: ['xx:britannia'], quantity: '120g' },
+      { code: '4', product_name: 'Good Day cashew cookie', brands: ['xx:britannia'], quantity: '30.2 g' },
+      { code: '5', product_name: 'BRITANNIA Good day  BUTTER COOKIES', brands: ['xx:britannia'], quantity: '52.5 g' },
+      { code: '6', product_name: 'Good Day Butter Cookies (25)', brands: ['xx:britannia'], quantity: '60g' },
+      { code: '7', product_name: 'maggi', brands: ['xx:nestle'], quantity: '70' },
+      { code: '8', product_name: 'Maggi', brands: ['xx:Neslé'] },
+      { code: '9', product_name: 'Maggi Noodles Masala 70Grm Pc', brands: ['xx:maggi'], quantity: '1 unit' },
+      { code: '10', product_name: 'Parle-G gold 75g', brands: ['xx:Parle'], quantity: '50 g' },
+      { code: '11', product_name: 'Parle-G GOLD 1kg', brands: ['xx:Parle'], quantity: '1 Kg' },
+      { code: '12', product_name: 'Amul cheese', brands: ['xx:Amul'], quantity: '200 g' },
+      { code: '13', product_name: 'Cheese', brands: ['xx:Britannia'], quantity: '200 g' },
+      { code: '14', product_name: 'Real Masala Mixed Fruit Juice', brands: ['xx:Real'], quantity: '1L' },
+      { code: '15', product_name: 'Real masala mixed fruit juice 180ml' }, // no brand typed in
+    ] });
+    const hits = await searchProducts('x', fetcher);
+    expect(hits.map((h) => [h.code, h.sizes.map((s) => s.size)])).toEqual([
+      ['1', ['200 g', '600 g', '120 g', '30.2 g']],
+      ['5', ['52.5 g', '60 g']],
+      ['7', []],
+      ['9', ['70 g']],
+      ['10', ['50 g', '1 kg']],
+      ['12', ['200 g']],
+      ['13', ['200 g']],
+      ['14', ['1 l', '180 ml']],
+    ]);
   });
 
   it('turns a product record into a pack in our category', async () => {
@@ -51,7 +82,8 @@ describe('product search (Open Food Facts)', () => {
     expect(categoryFromTags(['en:snacks', 'en:salty-snacks', 'en:Namkeen'])).toBe('namkeen');
     expect(categoryFromTags(['en:salty-snacks', 'en:appetizers', 'en:chips-and-fries'])).toBe('chips-and-fries');
     expect(categoryFromTags(['en:cereals-and-their-products', 'en:pastas', 'en:noodles', 'en:instant-noodles'])).toBe('instant-noodles');
-    expect(categoryFromTags(['en:chocolates'])).toBe('');
+    expect(categoryFromTags(['en:chocolates'])).toBe('chocolates');
+    expect(categoryFromTags(['en:pickles'])).toBe('');
     expect(categoryFromTags(undefined)).toBe('');
   });
 

@@ -18,6 +18,24 @@ categories:
   noodles:
     status: planned
     notes: Instant, cup, hakka and atta noodles. Cooked in water before eating, so like protein powders a Schedule I failure on the figures as sold is reported, never flagged; wording and ingredient claims are checked as usual.
+  breakfast_cereals:
+    status: planned
+    notes: Cornflakes, muesli, granola, oats. Recognised by name; claims checked once tested.
+  breads:
+    status: planned
+    notes: Bread, buns, pav, rusk. Recognised by name; claims checked once tested.
+  chocolates:
+    status: planned
+    notes: Chocolate bars and chocolate sweets. Recognised by name; claims checked once tested.
+  spreads:
+    status: planned
+    notes: Peanut butter, jam, chocolate spread. Recognised by name; claims checked once tested.
+  sauces:
+    status: planned
+    notes: Ketchup and table sauces. Recognised by name; claims checked once tested.
+  health_drinks:
+    status: planned
+    notes: Malt, cocoa and nutrition drink powders mixed into milk. Like protein powders, a Schedule I failure on the powder's figures will be reported, never flagged.
   protein_powders:
     status: demo
     notes: Enabled after the real-photo check of 134 Open Food Facts protein powders (115 read, 6 flags, every one checked against the photos; 11 wrong flags found and fixed first). About 4 in 10 say "health supplement"; secondary sources say those regulations defer to the 2018 claims regulations, which awaits legal review. Schedule I figures on a powder are reported, never flagged.

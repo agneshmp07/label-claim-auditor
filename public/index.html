@@ -84,6 +84,9 @@
     .hits b { display: block; font-size: .95rem; line-height: 1.25; }
     .hits small { color: var(--muted); }
     .hits .go { color: var(--brand); font-weight: 700; }
+    .hits .sizes { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 2px 62px; }
+    .hits .sizes button { all: unset; cursor: pointer; font-size: .8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .hits .sizes button:hover, .hits .sizes button:focus-visible { border-color: var(--brand); color: var(--brand); }
     .search .msg { margin: 10px 2px 0; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
@@ -345,13 +348,16 @@
       </div>
       <div class="verdict" id="verdict" role="status"><span class="dot" id="verdictDot" aria-hidden="true"></span><div class="vbody"><strong id="verdictTitle"></strong><span id="verdictText"></span><div class="tally" id="tally"></div><p class="vsource small" id="offNote" hidden></p></div></div>
 
+      <div id="glance"></div>
+      <div id="makeup"></div>
+
       <div class="tabs" role="tablist" id="tabsBar" aria-label="Results">
         <button role="tab" id="tab-claims" aria-controls="panel-claims" aria-selected="true" data-i18n="tabClaims"></button>
         <button role="tab" id="tab-facts" aria-controls="panel-facts" aria-selected="false" tabindex="-1" data-i18n="tabFacts"></button>
       </div>
 
       <div role="tabpanel" id="panel-claims" aria-labelledby="tab-claims"></div>
-      <div role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden><div id="glance"></div><div id="makeup"></div><div id="factsBody"></div></div>
+      <div role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden><div id="factsBody"></div></div>
       <div class="actions"><button class="btn-soft" data-restart data-i18n="another"></button></div>
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </section>
@@ -415,11 +421,11 @@
         netTitle: 'We could not reach the checker', netText: 'Check your connection and try again.',
         unsupportedTitle: (what) => `We can't check ${what.toLowerCase()} yet`, thisKind: 'this kind of product',
         unsupportedText: 'Right now we check biscuits, milk drinks, juices and fruit drinks, chips, namkeen and protein powders. More categories are coming.',
-        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice or fruit drink', chips: 'Chips', namkeen: 'Namkeen', noodles: 'Noodles', protein_powders: 'Protein powder', other: 'Other' },
+        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice or fruit drink', chips: 'Chips', namkeen: 'Namkeen', noodles: 'Noodles', breakfast_cereals: 'Breakfast cereal', breads: 'Bread', chocolates: 'Chocolate', spreads: 'Spread', sauces: 'Sauce', health_drinks: 'Health drink', protein_powders: 'Protein powder', other: 'Other' },
         yourPack: 'Your pack', examplePack: 'Example pack',
         searchTitle: 'Search a product by name', searchLabel: 'Product name or barcode', searchPh: 'e.g. Good Day, Maggi, Amul Kool',
         searchBtn: 'Search', searching: 'Searching…', noHits: 'No products found. Try fewer words, or the brand name.',
-        searchErr: 'The search could not be reached. Please try again.', hitsCount: (n) => `${n} products from Open Food Facts. Tap one for its details.`,
+        searchErr: 'The search could not be reached. Please try again.', hitsCount: (n) => `${n} products from Open Food Facts. Tap one for its details, or a pack size.`, sizesCount: (n) => `${n} pack sizes`, sizesLabel: (name) => `Pack sizes of ${name}`,
         fromOff: 'From Open Food Facts',
         notFound: 'Open Food Facts has no product with that barcode. Check the number, or search by name.',
         searchLimited: 'Too many searches this hour. Please try again later.',
@@ -518,11 +524,11 @@
         netTitle: 'जाँच सेवा से संपर्क नहीं हो सका', netText: 'अपना इंटरनेट देखें और फिर कोशिश करें।',
         unsupportedTitle: (what) => `${what} की जाँच अभी नहीं हो सकती`, thisKind: 'इस तरह के उत्पाद',
         unsupportedText: 'अभी हम बिस्कुट, दूध वाले पेय, जूस और फ्रूट ड्रिंक, चिप्स, नमकीन और प्रोटीन पाउडर जाँचते हैं। और श्रेणियाँ जल्द आएँगी।',
-        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस या फ्रूट ड्रिंक', chips: 'चिप्स', namkeen: 'नमकीन', noodles: 'नूडल्स', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
+        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस या फ्रूट ड्रिंक', chips: 'चिप्स', namkeen: 'नमकीन', noodles: 'नूडल्स', breakfast_cereals: 'नाश्ते का सीरियल', breads: 'ब्रेड', chocolates: 'चॉकलेट', spreads: 'स्प्रेड', sauces: 'सॉस', health_drinks: 'हेल्थ ड्रिंक', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
         yourPack: 'आपका पैक', examplePack: 'उदाहरण पैक',
         searchTitle: 'नाम से प्रोडक्ट खोजें', searchLabel: 'प्रोडक्ट का नाम या बारकोड', searchPh: 'जैसे Good Day, Maggi, Amul Kool',
         searchBtn: 'खोजें', searching: 'खोज रहे हैं…', noHits: 'कोई प्रोडक्ट नहीं मिला। कम शब्द, या ब्रांड का नाम लिखकर देखें।',
-        searchErr: 'खोज अभी नहीं हो सकी। फिर से कोशिश करें।', hitsCount: (n) => `Open Food Facts से ${n} प्रोडक्ट। जानकारी के लिए किसी एक पर टैप करें।`,
+        searchErr: 'खोज अभी नहीं हो सकी। फिर से कोशिश करें।', hitsCount: (n) => `Open Food Facts से ${n} प्रोडक्ट। जानकारी के लिए किसी एक पर या पैक साइज़ पर टैप करें।`, sizesCount: (n) => `${n} पैक साइज़`, sizesLabel: (name) => `${name} के पैक साइज़`,
         fromOff: 'Open Food Facts से',
         notFound: 'Open Food Facts में इस बारकोड का कोई प्रोडक्ट नहीं है। नंबर जाँचें, या नाम से खोजें।',
         searchLimited: 'इस घंटे बहुत ज़्यादा खोजें हो गईं। थोड़ी देर बाद फिर कोशिश करें।',
@@ -887,11 +893,18 @@
       setSearchMsg(() => t('hitsCount', data.hits.length));
       $('hits').replaceChildren(...data.hits.map((h) => {
         const pic = h.image ? el('img', { attrs: { src: h.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' } }) : el('span', { className: 'noimg', attrs: { 'aria-hidden': 'true' } });
+        const sizes = h.sizes || [];
         const b = el('button', { attrs: { type: 'button' } }, pic,
-          el('span', {}, el('b', { text: h.name }), el('small', { text: [h.brand, h.quantity, h.code].filter(Boolean).join(' · ') })),
+          el('span', {}, el('b', { text: h.name }), el('small', { text: [h.brand, sizes.length > 1 ? t('sizesCount', sizes.length) : sizes[0]?.size || h.quantity].filter(Boolean).join(' · ') })),
           el('span', { className: 'go', text: '›', attrs: { 'aria-hidden': 'true' } }));
         b.addEventListener('click', () => openProduct(h.code));
-        return el('li', {}, b);
+        if (sizes.length < 2) return el('li', {}, b);
+        const row = el('div', { className: 'sizes', attrs: { role: 'group', 'aria-label': t('sizesLabel', h.name) } }, ...sizes.map((z) => {
+          const sb = el('button', { text: z.size, attrs: { type: 'button' } });
+          sb.addEventListener('click', () => openProduct(z.code));
+          return sb;
+        }));
+        return el('li', {}, b, row);
       }));
     });
     async function openProduct(code) {
