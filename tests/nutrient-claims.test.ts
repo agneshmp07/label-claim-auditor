@@ -73,6 +73,12 @@ describe('nutrient content claims (Schedule I)', () => {
     expect(r).toEqual({ flags: [], notSettled: [], passed: ['Low Saturated Fat'] });
   });
 
+  it('reports, never flags, a figure failure on noodles cooked before eating', () => {
+    const r = result(pack(['Low fat'], { fatG: 15 }, { category: 'noodles' }));
+    expect(r.flags).toEqual([]);
+    expect(r.notSettled).toEqual(['Low fat']);
+  });
+
   it('does not read "90% fat-free" as "fat free" (a real pack with 10 g fat)', () => {
     const r = result(pack(['90% FAT-FREE#'], { fatG: 10 }));
     expect(r.flags).toEqual([]);

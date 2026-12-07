@@ -85,8 +85,6 @@
     .hits small { color: var(--muted); }
     .hits .go { color: var(--brand); font-weight: 700; }
     .search .msg { margin: 10px 2px 0; }
-    .offnote { background: var(--info-soft); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; }
-    .offnote a { color: var(--brand); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
     .thumb { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--line); }
@@ -139,13 +137,22 @@
     /* Result */
     .product { margin: 14px 0 4px; }
     .product h1 { margin: 8px 0 0; font-size: 1.6rem; }
-    .verdict { display: flex; gap: 14px; align-items: flex-start; border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; border: 1px solid transparent; }
-    .verdict .dot { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; color: #fff; }
+    .verdict { display: flex; gap: 14px; align-items: flex-start; border-radius: var(--radius); padding: 18px 20px; margin: 14px 0 16px; border: 1px solid transparent; }
+    .verdict .vbody { min-width: 0; }
+    .verdict #verdictText { display: block; margin-top: 4px; font-size: .95rem; }
+    .tally { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tally:empty { display: none; }
+    .tally button { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 650; padding: 5px 11px; border-radius: 999px; background: var(--card); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+    .tally button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .tally .bad::before { background: var(--bad); } .tally .warn::before { background: var(--warn); } .tally .good::before { background: var(--good); }
+    .vsource { margin: 12px 0 0; color: var(--muted); }
+    .vsource a { color: var(--brand); }
+    .verdict .dot { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; color: #fff; }
     .verdict.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 20%, transparent); } .verdict.bad .dot { background: var(--bad); }
     .verdict.good { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 20%, transparent); } .verdict.good .dot { background: var(--good); }
     .verdict.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 20%, transparent); } .verdict.warn .dot { background: var(--warn); }
-    .verdict strong { display: block; font-size: 1.08rem; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 16px; padding: 4px; gap: 4px; position: sticky; top: 8px; z-index: 2; box-shadow: var(--shadow); }
+    .verdict strong { display: block; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 16px; padding: 4px; gap: 4px; position: sticky; top: 8px; z-index: 2; box-shadow: var(--shadow); }
     .tabs button { padding: 10px 4px; border-radius: 12px; background: transparent; color: var(--muted); font-size: .92rem; }
     .tabs button[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); }
     .claim { border-left: 5px solid var(--line); }
@@ -202,7 +209,7 @@
     .glance .tile.hi b { color: var(--warn); }
     .glance .tile span { display: block; font-size: .75rem; color: var(--muted); line-height: 1.3; }
     .glance .meter { width: 100%; margin-top: 6px; }
-    .glance-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 0 6px; }
+    .glance-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 16px 2px 8px; }
     .glance-head h2 { font-size: 1rem; margin: 0; }
     /* What 100 g is made of: a donut with a legend giving every amount (colours checked for colour-blind readers). */
     :root { --part-1: #257de0; --part-2: #f47230; --part-3: #00b894; --part-4: #f2a600; --part-5: #ee7fac; --part-rest: #d5d9d7; } @media (prefers-color-scheme: dark) { :root { --part-1: #338ced; --part-2: #e76624; --part-3: #00a888; --part-4: #d28e05; --part-5: #e24d8b; --part-rest: #4a5451; } }
@@ -336,18 +343,15 @@
         <div class="chips" id="productChips"></div>
         <h1 id="productName"></h1>
       </div>
-      <div class="verdict" id="verdict"><span class="dot" id="verdictDot" aria-hidden="true"></span><div><strong id="verdictTitle"></strong><span id="verdictText" class="small"></span></div></div>
-      <p class="offnote small" id="offNote" hidden></p>
-      <div id="glance"></div>
-      <div id="makeup"></div>
+      <div class="verdict" id="verdict" role="status"><span class="dot" id="verdictDot" aria-hidden="true"></span><div class="vbody"><strong id="verdictTitle"></strong><span id="verdictText"></span><div class="tally" id="tally"></div><p class="vsource small" id="offNote" hidden></p></div></div>
 
-      <div class="tabs" role="tablist" aria-label="Results">
+      <div class="tabs" role="tablist" id="tabsBar" aria-label="Results">
         <button role="tab" id="tab-claims" aria-controls="panel-claims" aria-selected="true" data-i18n="tabClaims"></button>
         <button role="tab" id="tab-facts" aria-controls="panel-facts" aria-selected="false" tabindex="-1" data-i18n="tabFacts"></button>
       </div>
 
       <div role="tabpanel" id="panel-claims" aria-labelledby="tab-claims"></div>
-      <div role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden></div>
+      <div role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden><div id="glance"></div><div id="makeup"></div><div id="factsBody"></div></div>
       <div class="actions"><button class="btn-soft" data-restart data-i18n="another"></button></div>
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </section>
@@ -411,7 +415,7 @@
         netTitle: 'We could not reach the checker', netText: 'Check your connection and try again.',
         unsupportedTitle: (what) => `We can't check ${what.toLowerCase()} yet`, thisKind: 'this kind of product',
         unsupportedText: 'Right now we check biscuits, milk drinks, juices and fruit drinks, chips, namkeen and protein powders. More categories are coming.',
-        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice or fruit drink', chips: 'Chips', namkeen: 'Namkeen', protein_powders: 'Protein powder', other: 'Other' },
+        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice or fruit drink', chips: 'Chips', namkeen: 'Namkeen', noodles: 'Noodles', protein_powders: 'Protein powder', other: 'Other' },
         yourPack: 'Your pack', examplePack: 'Example pack',
         searchTitle: 'Search a product by name', searchLabel: 'Product name or barcode', searchPh: 'e.g. Good Day, Maggi, Amul Kool',
         searchBtn: 'Search', searching: 'Searching…', noHits: 'No products found. Try fewer words, or the brand name.',
@@ -440,6 +444,7 @@
         vGoodTextOff: "Checked against FSSAI rules and this record's ingredient list and nutrition table.",
         vNoneTextOff: 'None of the claims in this record has a rule we can check yet.',
         vNoClaimsTextOff: 'Open Food Facts lists no front-of-pack claims for this record.',
+        tallyBad: (n) => `${n} don't match`, tallyWarn: (n) => `${n} can't tell`, tallyGood: (n) => `${n} hold up`,
         glanceTitle: 'In one serving', glanceServing: (s) => `one serving = ${s}`, glanceOf: "of a day's limit",
         glanceLabels: { sugar: 'Sugar', addedSugar: 'Added sugar', satFat: 'Saturated fat', sodium: 'Sodium' },
         makeupTitle: (per) => `What ${per} is made of`,
@@ -513,7 +518,7 @@
         netTitle: 'जाँच सेवा से संपर्क नहीं हो सका', netText: 'अपना इंटरनेट देखें और फिर कोशिश करें।',
         unsupportedTitle: (what) => `${what} की जाँच अभी नहीं हो सकती`, thisKind: 'इस तरह के उत्पाद',
         unsupportedText: 'अभी हम बिस्कुट, दूध वाले पेय, जूस और फ्रूट ड्रिंक, चिप्स, नमकीन और प्रोटीन पाउडर जाँचते हैं। और श्रेणियाँ जल्द आएँगी।',
-        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस या फ्रूट ड्रिंक', chips: 'चिप्स', namkeen: 'नमकीन', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
+        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस या फ्रूट ड्रिंक', chips: 'चिप्स', namkeen: 'नमकीन', noodles: 'नूडल्स', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
         yourPack: 'आपका पैक', examplePack: 'उदाहरण पैक',
         searchTitle: 'नाम से प्रोडक्ट खोजें', searchLabel: 'प्रोडक्ट का नाम या बारकोड', searchPh: 'जैसे Good Day, Maggi, Amul Kool',
         searchBtn: 'खोजें', searching: 'खोज रहे हैं…', noHits: 'कोई प्रोडक्ट नहीं मिला। कम शब्द, या ब्रांड का नाम लिखकर देखें।',
@@ -542,6 +547,7 @@
         vGoodTextOff: 'FSSAI नियमों और इस रिकॉर्ड की सामग्री सूची व पोषण तालिका से जाँचा गया।',
         vNoneTextOff: 'इस रिकॉर्ड के किसी दावे के लिए अभी जाँचने लायक नियम नहीं है।',
         vNoClaimsTextOff: 'Open Food Facts में इस रिकॉर्ड के लिए सामने की तरफ़ का कोई दावा दर्ज नहीं है।',
+        tallyBad: (n) => `${n} मेल नहीं खाते`, tallyWarn: (n) => `${n} तय नहीं`, tallyGood: (n) => `${n} सही`,
         glanceTitle: 'एक सर्विंग में', glanceServing: (s) => `एक सर्विंग = ${s}`, glanceOf: 'दिन की सीमा का',
         glanceLabels: { sugar: 'चीनी', addedSugar: 'अतिरिक्त चीनी', satFat: 'संतृप्त वसा', sodium: 'सोडियम' },
         makeupTitle: (per) => `${per} में क्या है`,
@@ -1010,6 +1016,16 @@
         $('verdictText').textContent = said(n ? 'vGoodText' : r.claims.length ? 'vNoneText' : 'vNoClaimsText');
       }
 
+      // One count per kind of result; a tap opens the claims and jumps to the first of that kind.
+      const counts = r.status === 'unsupported_category' ? [] : [['bad', r.flags.length, 'tallyBad'], ['warn', r.notSettled.filter((n) => !n.advisory).length, 'tallyWarn'], ['good', (r.passed || []).length, 'tallyGood']];
+      $('tally').replaceChildren(...counts.filter(([, n]) => n).map(([kind, n, key]) => {
+        const b = el('button', { className: kind, text: t(key, n), attrs: { type: 'button' } });
+        b.addEventListener('click', () => { selectTab('claims'); $('panel-claims').querySelector(`.claim.${kind}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        return b;
+      }));
+      // Foods whose claims aren't checked get no empty Claim Check tab: the facts are the result.
+      $('tabsBar').hidden = r.status === 'unsupported_category';
+
       const off = $('offNote');
       off.hidden = !fromSearch;
       if (fromSearch) {
@@ -1191,7 +1207,7 @@
     function fmt(n) { return n === null || n === undefined ? '–' : String(Math.round(n * 10) / 10); }
 
     function renderFacts(r) {
-      const panel = $('panel-facts');
+      const panel = $('factsBody');
       panel.replaceChildren();
       const note = englishNote();
       if (note) panel.append(note);

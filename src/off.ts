@@ -12,6 +12,7 @@ const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips
   'chips-and-fries': 'chips', 'corn-chips': 'chips', 'salty-snacks-made-from-potato': 'chips',
   'stacked-extruded-potato-crisps': 'chips', 'flavoured-potato-crisps': 'chips',
   'salty-snacks': 'namkeen', namkeen: 'namkeen', 'puffed-salty-snacks': 'namkeen', 'salted-nuts': 'namkeen',
+  noodles: 'noodles', 'instant-noodles': 'noodles',
   // Fruit drinks and nectars: photos of these are read as juices too, and the fruit-drink rule tells them apart by the pack's own name.
   'fruit-based-beverages': 'juices', 'fruit-drinks': 'juices', 'juices-and-nectars': 'juices', nectars: 'juices' };
 

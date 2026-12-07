@@ -71,7 +71,11 @@ export interface NutrientClaimsConfig {
 export const loadNutrientClaims = (): NutrientClaimsConfig => loadYaml<NutrientClaimsConfig>('rules/nutrient_claims.yaml');
 
 const DRINK_CATEGORIES = new Set(['dairy_drinks', 'juices']);
-const POWDER_CATEGORIES = new Set(['protein_powders']);
+// Foods made up before eating: whether Schedule I applies as sold or as prepared is a legal reading we do not have.
+const PREPARED_BEFORE_EATING: Record<string, string> = {
+  protein_powders: 'These figures are for the powder, which is mixed with water or milk before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.',
+  noodles: 'These figures are for the noodles as sold, which are cooked in water before eating; whether the Schedule I condition applies to them as sold or as cooked needs a legal reading, so it is not flagged.',
+};
 
 /** Liquids use the per-100 ml limits. A serving printed in ml, or a drink category, means liquid. */
 export function isLiquid(pack: ExtractedPack): boolean {
@@ -394,11 +398,8 @@ export function nutrientClaimResults(pack: ExtractedPack, rule: Rule, cfg = load
   const c = collector(rule);
   const state: State = isLiquid(pack) ? 'liquid' : 'solid';
   const per = state === 'liquid' ? '100 ml' : '100 g';
-  // A powder is mixed before it is eaten or drunk: whether Schedule I applies to the powder or to the food as prepared
-  // is a legal reading we do not have, so a failure on the powder's figures is reported, never flagged.
-  const held = POWDER_CATEGORIES.has(pack.category)
-    ? 'These figures are for the powder, which is mixed with water or milk before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.'
-    : undefined;
+  // A failure on the figures of a food made up before eating is reported, never flagged.
+  const held = PREPARED_BEFORE_EATING[pack.category];
 
   for (const claim of pack.claims) {
     const text = claim.text;

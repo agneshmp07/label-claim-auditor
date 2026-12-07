@@ -50,6 +50,7 @@ describe('product search (Open Food Facts)', () => {
     expect(categoryFromTags(['en:beverages', 'en:plant-based-beverages', 'en:fruit-based-beverages'])).toBe('fruit-based-beverages');
     expect(categoryFromTags(['en:snacks', 'en:salty-snacks', 'en:Namkeen'])).toBe('namkeen');
     expect(categoryFromTags(['en:salty-snacks', 'en:appetizers', 'en:chips-and-fries'])).toBe('chips-and-fries');
+    expect(categoryFromTags(['en:cereals-and-their-products', 'en:pastas', 'en:noodles', 'en:instant-noodles'])).toBe('instant-noodles');
     expect(categoryFromTags(['en:chocolates'])).toBe('');
     expect(categoryFromTags(undefined)).toBe('');
   });
