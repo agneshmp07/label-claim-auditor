@@ -463,6 +463,7 @@
         searchBtn: 'Search', searching: 'Searching…', noHits: 'No products found. Try fewer words, or the brand name.',
         searchErr: 'The search could not be reached. Please try again.', hitsCount: (n) => `${n} products from Open Food Facts. Tap one for its details.`,
         fromOff: 'From Open Food Facts',
+        overDay: (what) => `${what}: one serving would be more than a whole day's limit. That is rare, so this record may have a typing error. Check the pack.`,
         emptyRecord: 'This record has no nutrition table or ingredient list yet. Try another result, or take photos of the pack.',
         offNote: 'These details were typed in by Open Food Facts volunteers, so they may not match the pack in your hand. To check your own pack, take photos of it.',
         offLink: 'See the record on Open Food Facts',
@@ -570,6 +571,7 @@
         searchBtn: 'खोजें', searching: 'खोज रहे हैं…', noHits: 'कोई प्रोडक्ट नहीं मिला। कम शब्द, या ब्रांड का नाम लिखकर देखें।',
         searchErr: 'खोज अभी नहीं हो सकी। फिर से कोशिश करें।', hitsCount: (n) => `Open Food Facts से ${n} प्रोडक्ट। जानकारी के लिए किसी एक पर टैप करें।`,
         fromOff: 'Open Food Facts से',
+        overDay: (what) => `${what}: एक सर्विंग पूरे दिन की सीमा से ज़्यादा होगी। ऐसा कम होता है, इसलिए हो सकता है इस रिकॉर्ड में टाइप की गलती हो। पैक देखें।`,
         emptyRecord: 'इस रिकॉर्ड में अभी पोषण तालिका या सामग्री सूची नहीं है। कोई दूसरा नतीजा चुनें, या पैक की फ़ोटो लें।',
         offNote: 'यह जानकारी Open Food Facts के स्वयंसेवकों ने भरी है, इसलिए हो सकता है यह आपके हाथ वाले पैक से मेल न खाए। अपना पैक जाँचने के लिए उसकी फ़ोटो लें।',
         offLink: 'Open Food Facts पर रिकॉर्ड देखें',
@@ -1109,6 +1111,9 @@
           el('span', { className: `meter${hi ? ' hi' : ''}` }, el('span', { attrs: { style: `width:${Math.min(100, pct)}%` } }))));
       }
       box.append(grid);
+      // More than a whole day's limit in one serving: in a volunteer record, most likely a typing slip (g for mg).
+      const over = items.filter(([, row]) => row.percentOfDailyLimit > 100).map(([k]) => t('glanceLabels')[k]);
+      if (fromSearch && over.length) box.append(el('p', { className: 'alert warn small', text: t('overDay', over.join(', ')) }));
     }
 
     // The parts of 100 g by weight, from the pack's own table. Shown only when the figures fit inside 100 g.
