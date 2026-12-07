@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { runPipeline, MAX_PHOTOS } from './pipeline.js';
 import { MAX_IMAGE_BYTES } from './extract/extractPack.js';
+import { productPack, searchProducts } from './off.js';
 
 const MAX_BODY_BYTES = MAX_PHOTOS * (Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024) + 64 * 1024;
 
@@ -94,6 +95,32 @@ export function createAuditHandler(opts: HandlerOptions) {
       const message = err instanceof Error ? err.message : 'Unexpected error.';
       if (!badInput) console.error('Audit failed:', err);
       send(res, badInput ? 400 : 500, { status: badInput ? 'invalid' : 'error', reason: message });
+    }
+  };
+}
+
+/**
+ * Handles GET /api/search: ?q= lists matching Open Food Facts products, ?code= returns one product as a pack,
+ * which the page then sends to /api/audit like any other pack.
+ */
+export function createSearchHandler(opts: { perHour?: number; fetcher?: typeof fetch } = {}) {
+  const allow = opts.perHour ? hourlyLimiter(opts.perHour) : null;
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    try {
+      if (req.method !== 'GET') return send(res, 405, { status: 'invalid', reason: 'Use GET.' });
+      const url = new URL(req.url ?? '', 'http://localhost');
+      const q = (url.searchParams.get('q') ?? '').trim().slice(0, 80);
+      const code = (url.searchParams.get('code') ?? '').trim();
+      if (!q && !/^\d{6,14}$/.test(code)) return send(res, 400, { status: 'invalid', reason: 'Type a product name, or give a barcode of 6 to 14 digits.' });
+      if (allow && !allow(clientKey(req))) return send(res, 429, { status: 'limited', reason: 'Too many searches this hour. Please try again later.' });
+      if (code) {
+        const found = await productPack(code, opts.fetcher);
+        return found ? send(res, 200, { status: 'done', ...found }) : send(res, 404, { status: 'not_found', reason: 'Open Food Facts has no product with that barcode.' });
+      }
+      return send(res, 200, { status: 'done', hits: await searchProducts(q, opts.fetcher) });
+    } catch (err) {
+      console.error('Search failed:', err);
+      send(res, 502, { status: 'error', reason: 'Open Food Facts could not be reached. Please try again.' });
     }
   };
 }

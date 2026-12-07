@@ -69,6 +69,24 @@
     .pick .btn small { font-weight: 500; font-size: .78rem; opacity: .8; }
     .pick .cam { background: linear-gradient(135deg, var(--brand-2), var(--brand)); color: #fff; box-shadow: 0 6px 18px rgb(15 92 77 / .22); }
     .pick .up { background: var(--brand-soft); color: var(--brand); cursor: pointer; }
+    /* Product search (Open Food Facts) */
+    .search { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 14px; box-shadow: var(--shadow); }
+    .search h2 { font-size: 1rem; margin: 0 0 8px; }
+    .search form { display: flex; gap: 8px; }
+    .search input { flex: 1; min-width: 0; font: inherit; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+    .search input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .search button[type=submit] { width: auto; padding: 11px 18px; font-size: .95rem; }
+    .hits { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+    .hits button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--line); }
+    .hits button:hover, .hits button:focus-visible { background: var(--brand-soft); border-color: var(--brand); }
+    .hits img, .hits .noimg { width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: #fff; }
+    .hits .noimg { background: var(--info-soft); }
+    .hits b { display: block; font-size: .95rem; line-height: 1.25; }
+    .hits small { color: var(--muted); }
+    .hits .go { color: var(--brand); font-weight: 700; }
+    .search .msg { margin: 10px 2px 0; }
+    .offnote { background: var(--info-soft); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; }
+    .offnote a { color: var(--brand); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
     .thumb { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--line); }
@@ -231,6 +249,17 @@
         <div class="badges"><span data-i18n="catBiscuits"></span><span data-i18n="catMilk"></span><span data-i18n="catJuices"></span><span data-i18n="catChips"></span><span data-i18n="catProtein"></span></div>
       </div>
 
+      <section class="search" aria-labelledby="searchTitle">
+        <h2 id="searchTitle" data-i18n="searchTitle"></h2>
+        <form id="searchForm" role="search">
+          <label for="searchBox" class="sr-only" data-i18n="searchLabel"></label>
+          <input id="searchBox" type="search" autocomplete="off" maxlength="80" enterkeyhint="search">
+          <button class="btn-soft" type="submit" data-i18n="searchBtn"></button>
+        </form>
+        <p class="small muted msg" id="searchMsg" role="status" hidden></p>
+        <ul class="hits" id="hits"></ul>
+      </section>
+
       <div class="drop" id="drop">
         <div class="drop-head"><h2 data-i18n="addPhotos"></h2><span class="small muted" id="photoCount"></span></div>
         <div class="pick">
@@ -316,6 +345,7 @@
         <h1 id="productName"></h1>
       </div>
       <div class="verdict" id="verdict"><span class="dot" id="verdictDot" aria-hidden="true"></span><div><strong id="verdictTitle"></strong><span id="verdictText" class="small"></span></div></div>
+      <p class="offnote small" id="offNote" hidden></p>
       <div id="glance"></div>
       <div id="makeup"></div>
 
@@ -429,6 +459,17 @@
         unsupportedText: 'Right now we check biscuits, milk drinks, juices, chips and protein powders. More categories are coming.',
         cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice', chips: 'Chips', protein_powders: 'Protein powder', other: 'Other' },
         yourPack: 'Your pack', examplePack: 'Example pack',
+        searchTitle: 'Search a product by name', searchLabel: 'Product name or barcode', searchPh: 'e.g. Good Day, Maggi, Amul Kool',
+        searchBtn: 'Search', searching: 'Searching…', noHits: 'No products found. Try fewer words, or the brand name.',
+        searchErr: 'The search could not be reached. Please try again.', hitsCount: (n) => `${n} products from Open Food Facts. Tap one for its details.`,
+        fromOff: 'From Open Food Facts',
+        emptyRecord: 'This record has no nutrition table or ingredient list yet. Try another result, or take photos of the pack.',
+        offNote: 'These details were typed in by Open Food Facts volunteers, so they may not match the pack in your hand. To check your own pack, take photos of it.',
+        offLink: 'See the record on Open Food Facts',
+        vBadOff: (n) => (n === 1 ? "1 claim doesn't match this record" : `${n} claims don't match this record`),
+        vBadOffText: 'The record\'s own figures or ingredients, or FSSAI\'s wording rules, say otherwise. Check the pack in your hand before acting on it.',
+        vNotChecked: 'Claims not checked for this kind of food yet',
+        vNotCheckedText: 'Below is what its nutrition table and ingredient list say.',
         vBad: (n) => (n === 1 ? "1 claim doesn't match the label" : `${n} claims don't match the label`),
         vBadText: "The pack's own label, or FSSAI's wording rules, say otherwise. See the evidence below.",
         vWarn: "A claim can't be settled from the label", vWarnText: "The pack's own figures neither confirm nor contradict it. See why below.",
@@ -436,11 +477,15 @@
         vGoodText: "Checked against FSSAI rules and the pack's own ingredient list and nutrition table.",
         vNone: 'No conflicts found', vNoneText: 'None of the claims on this pack has a rule we can check yet.',
         vNoClaims: 'No claims to check', vNoClaimsText: 'We did not find any front-of-pack claims in these photos.',
+        vWarnTextOff: "The record's own figures neither confirm nor contradict it. See why below.",
+        vGoodTextOff: "Checked against FSSAI rules and this record's ingredient list and nutrition table.",
+        vNoneTextOff: 'None of the claims in this record has a rule we can check yet.',
+        vNoClaimsTextOff: 'Open Food Facts lists no front-of-pack claims for this record.',
         glanceTitle: 'In one serving', glanceServing: (s) => `one serving = ${s}`, glanceOf: "of a day's limit",
         glanceLabels: { sugar: 'Sugar', satFat: 'Saturated fat', sodium: 'Sodium' },
         makeupTitle: (per) => `What ${per} is made of`,
         makeupParts: { carbs: 'Carbohydrate', starch: 'Starch and other carbs', sugar: 'Sugar', protein: 'Protein', fat: 'Fat', fibre: 'Fibre', rest: 'Water, salt and the rest' },
-        makeupNote: (per) => `From the nutrition table on the pack: grams of each part in ${per}. The slices show the same amounts.`,
+        makeupNote: (per) => `From the nutrition table: grams of each part in ${per}. The slices show the same amounts.`,
         makeupAria: (per, list) => `What ${per} is made of: ${list}`,
         glanceNote: 'Share of a general adult daily limit. Amber means more than 25%, the most one food should use.',
         tabClaims: 'Claim Check', tabFacts: 'Food Facts', tabPortion: 'Eat-it-Smart',
@@ -521,6 +566,17 @@
         unsupportedText: 'अभी हम बिस्कुट, दूध वाले पेय, जूस, चिप्स और प्रोटीन पाउडर जाँचते हैं। और श्रेणियाँ जल्द आएँगी।',
         cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस', chips: 'चिप्स', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
         yourPack: 'आपका पैक', examplePack: 'उदाहरण पैक',
+        searchTitle: 'नाम से प्रोडक्ट खोजें', searchLabel: 'प्रोडक्ट का नाम या बारकोड', searchPh: 'जैसे Good Day, Maggi, Amul Kool',
+        searchBtn: 'खोजें', searching: 'खोज रहे हैं…', noHits: 'कोई प्रोडक्ट नहीं मिला। कम शब्द, या ब्रांड का नाम लिखकर देखें।',
+        searchErr: 'खोज अभी नहीं हो सकी। फिर से कोशिश करें।', hitsCount: (n) => `Open Food Facts से ${n} प्रोडक्ट। जानकारी के लिए किसी एक पर टैप करें।`,
+        fromOff: 'Open Food Facts से',
+        emptyRecord: 'इस रिकॉर्ड में अभी पोषण तालिका या सामग्री सूची नहीं है। कोई दूसरा नतीजा चुनें, या पैक की फ़ोटो लें।',
+        offNote: 'यह जानकारी Open Food Facts के स्वयंसेवकों ने भरी है, इसलिए हो सकता है यह आपके हाथ वाले पैक से मेल न खाए। अपना पैक जाँचने के लिए उसकी फ़ोटो लें।',
+        offLink: 'Open Food Facts पर रिकॉर्ड देखें',
+        vBadOff: (n) => (n === 1 ? '1 दावा इस रिकॉर्ड से मेल नहीं खाता' : `${n} दावे इस रिकॉर्ड से मेल नहीं खाते`),
+        vBadOffText: 'रिकॉर्ड के अपने आँकड़े या सामग्री, या FSSAI के शब्दों वाले नियम, कुछ और कहते हैं। कुछ करने से पहले अपने हाथ वाला पैक देखें।',
+        vNotChecked: 'इस तरह के खाने के दावे अभी नहीं जाँचे जाते',
+        vNotCheckedText: 'नीचे इसकी पोषण तालिका और सामग्री सूची की जानकारी है।',
         vBad: (n) => (n === 1 ? '1 दावा लेबल से मेल नहीं खाता' : `${n} दावे लेबल से मेल नहीं खाते`),
         vBadText: 'पैक का अपना लेबल, या FSSAI के शब्दों वाले नियम, कुछ और कहते हैं। नीचे प्रमाण देखें।',
         vWarn: 'एक दावा लेबल से तय नहीं हो सकता', vWarnText: 'पैक के अपने आँकड़े न इसकी पुष्टि करते हैं, न खंडन। नीचे कारण देखें।',
@@ -528,11 +584,15 @@
         vGoodText: 'FSSAI नियमों और पैक की अपनी सामग्री सूची व पोषण तालिका से जाँचा गया।',
         vNone: 'कोई टकराव नहीं मिला', vNoneText: 'इस पैक के किसी दावे के लिए अभी जाँचने लायक नियम नहीं है।',
         vNoClaims: 'जाँचने के लिए कोई दावा नहीं', vNoClaimsText: 'इन फ़ोटो में सामने की तरफ़ कोई दावा नहीं मिला।',
+        vWarnTextOff: 'रिकॉर्ड के अपने आँकड़े न इसकी पुष्टि करते हैं, न खंडन। नीचे कारण देखें।',
+        vGoodTextOff: 'FSSAI नियमों और इस रिकॉर्ड की सामग्री सूची व पोषण तालिका से जाँचा गया।',
+        vNoneTextOff: 'इस रिकॉर्ड के किसी दावे के लिए अभी जाँचने लायक नियम नहीं है।',
+        vNoClaimsTextOff: 'Open Food Facts में इस रिकॉर्ड के लिए सामने की तरफ़ का कोई दावा दर्ज नहीं है।',
         glanceTitle: 'एक सर्विंग में', glanceServing: (s) => `एक सर्विंग = ${s}`, glanceOf: 'दिन की सीमा का',
         glanceLabels: { sugar: 'चीनी', satFat: 'संतृप्त वसा', sodium: 'सोडियम' },
         makeupTitle: (per) => `${per} में क्या है`,
         makeupParts: { carbs: 'कार्बोहाइड्रेट', starch: 'स्टार्च और अन्य कार्ब्स', sugar: 'चीनी', protein: 'प्रोटीन', fat: 'वसा', fibre: 'फाइबर', rest: 'पानी, नमक और बाकी' },
-        makeupNote: (per) => `पैक की पोषण तालिका से: ${per} में हर हिस्सा कितने ग्राम है। टुकड़े वही मात्रा दिखाते हैं।`,
+        makeupNote: (per) => `पोषण तालिका से: ${per} में हर हिस्सा कितने ग्राम है। टुकड़े वही मात्रा दिखाते हैं।`,
         makeupAria: (per, list) => `${per} में क्या है: ${list}`,
         glanceNote: 'एक वयस्क की सामान्य दैनिक सीमा का हिस्सा। नारंगी रंग का मतलब 25% से ज़्यादा, जो एक खाने के लिए अधिकतम है।',
         tabClaims: 'दावा जाँच', tabFacts: 'पोषण जानकारी', tabPortion: 'कितना खाएँ',
@@ -596,6 +656,8 @@
 
     let photos = []; // { blob, url, name, edge }: bytes are copied in when added, so a moved or cloud-only file can't break the check later
     let lastPack = null;
+    // Set when the result came from a product search: { code }. Its data is a volunteer record, not the shopper's pack.
+    let fromSearch = null;
     let lastReport = null;
     let lastPortion = null;
     let lastProblem = null; // redraws the problem screen after a language switch
@@ -624,6 +686,8 @@
       $('langBtn').setAttribute('aria-label', lang === 'hi' ? 'Show in English' : 'हिन्दी में दिखाएँ');
       $('tipList').replaceChildren(...t('tips').map((s) => el('li', { text: s })));
       $('age').placeholder = t('agePh');
+      $('searchBox').placeholder = t('searchPh');
+      if (searchMsg) $('searchMsg').textContent = searchMsg();
       $('camFlip').setAttribute('aria-label', t('camFlipAria'));
       $('camShoot').setAttribute('aria-label', t('camShoot'));
       renderThumbs();
@@ -847,6 +911,7 @@
 
     $('check').addEventListener('click', async () => {
       isSample = false;
+      fromSearch = null;
       $('check').disabled = true;
       try {
         const images = await Promise.all(photos.map((p) => toUpload(p)));
@@ -858,7 +923,64 @@
         $('check').disabled = photos.length === 0;
       }
     });
-    $('sample').addEventListener('click', () => { isSample = true; run({ pack: SAMPLE_PACK, profile: loadProfile() }, false); });
+    $('sample').addEventListener('click', () => { isSample = true; fromSearch = null; run({ pack: SAMPLE_PACK, profile: loadProfile() }, false); });
+    /* ---------- Product search ---------- */
+    let searchMsg = null; // re-drawn on a language switch
+    function setSearchMsg(say) {
+      searchMsg = say;
+      $('searchMsg').hidden = !say;
+      $('searchMsg').textContent = say ? say() : '';
+    }
+    async function getJsonOrError(url) {
+      const res = await fetch(url);
+      try { return await res.json(); } catch { return { status: 'error' }; }
+    }
+    $('searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = $('searchBox').value.trim();
+      if (!q) return $('searchBox').focus();
+      $('hits').replaceChildren();
+      // A barcode goes straight to its product.
+      if (/^\d{8,14}$/.test(q)) return openProduct(q);
+      setSearchMsg(() => t('searching'));
+      let data;
+      try { data = await getJsonOrError(`/api/search?q=${encodeURIComponent(q)}`); } catch { data = { status: 'error' }; }
+      if (data.status === 'limited') return setSearchMsg(() => data.reason);
+      if (data.status !== 'done') return setSearchMsg(() => t('searchErr'));
+      if (!data.hits.length) return setSearchMsg(() => t('noHits'));
+      setSearchMsg(() => t('hitsCount', data.hits.length));
+      $('hits').replaceChildren(...data.hits.map((h) => {
+        const pic = h.image ? el('img', { attrs: { src: h.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' } }) : el('span', { className: 'noimg', attrs: { 'aria-hidden': 'true' } });
+        const b = el('button', { attrs: { type: 'button' } }, pic,
+          el('span', {}, el('b', { text: h.name }), el('small', { text: [h.brand, h.quantity, h.code].filter(Boolean).join(' · ') })),
+          el('span', { className: 'go', text: '›', attrs: { 'aria-hidden': 'true' } }));
+        b.addEventListener('click', () => openProduct(h.code));
+        return el('li', {}, b);
+      }));
+    });
+    async function openProduct(code) {
+      startLoading(false);
+      try {
+        const found = await getJsonOrError(`/api/search?code=${encodeURIComponent(code)}`);
+        if (found.status !== 'done') {
+          show('scan');
+          return setSearchMsg(() => (found.status === 'not_found' || found.status === 'limited' ? found.reason : t('searchErr')));
+        }
+        if (!found.pack.nutrition && !found.pack.ingredients.length) {
+          show('scan');
+          return setSearchMsg(() => t('emptyRecord'));
+        }
+        isSample = false;
+        fromSearch = { code };
+        handle(await audit({ pack: found.pack, profile: loadProfile() }));
+      } catch {
+        show('scan');
+        setSearchMsg(() => t('searchErr'));
+      } finally {
+        clearInterval(stepTimer);
+      }
+    }
+
     function clearPhotos() { for (const p of photos) URL.revokeObjectURL(p.url); photos = []; }
     function backToScan() { $('photoError').hidden = true; renderThumbs(); show('scan'); }
     for (const b of document.querySelectorAll('[data-restart]')) {
@@ -910,39 +1032,52 @@
       lastPack = data.pack;
       lastPortion = null;
       const r = data.report;
-      if (r.status === 'unsupported_category') {
+      if (r.status === 'unsupported_category' && !(fromSearch && r.nutritionView)) {
         return problem(() => ({ title: t('unsupportedTitle', t('cat')[r.category] || t('thisKind')), text: t('unsupportedText'), action: [t('backToPhotos'), backToScan] }));
       }
-      renderResult(r);
+      renderResult(r, r.status === 'unsupported_category' ? 'facts' : 'claims');
     }
 
     /* ---------- Result ---------- */
     const nutrientLabel = (row) => t('nutrient')[row.key] || row.label;
     function englishNote() { const s = t('englishNote'); return s ? el('p', { className: 'small muted', attrs: { style: 'margin:4px 2px 0' }, text: s }) : null; }
 
+    // A searched record gets its own wording where the photo wording talks about "the pack" or "these photos".
+    const said = (key) => t(fromSearch && STR.en[`${key}Off`] ? `${key}Off` : key);
     function renderResult(r, tab = 'claims') {
       lastReport = r;
       $('productName').textContent = r.productName || t('yourPack');
       const chips = [el('span', { className: 'pill', text: t('cat')[r.category] || r.category })];
       if (isSample) chips.push(el('span', { className: 'pill grey', text: t('examplePack') }));
+      if (fromSearch) chips.push(el('span', { className: 'pill grey', text: t('fromOff') }));
       $('productChips').replaceChildren(...chips);
 
       const v = $('verdict');
-      if (r.flags.length) {
+      if (r.status === 'unsupported_category') {
+        v.className = 'verdict warn'; $('verdictDot').textContent = 'i';
+        $('verdictTitle').textContent = t('vNotChecked');
+        $('verdictText').textContent = t('vNotCheckedText');
+      } else if (r.flags.length) {
         v.className = 'verdict bad'; $('verdictDot').textContent = '!';
-        $('verdictTitle').textContent = t('vBad', r.flags.length);
-        $('verdictText').textContent = t('vBadText');
+        $('verdictTitle').textContent = fromSearch ? t('vBadOff', r.flags.length) : t('vBad', r.flags.length);
+        $('verdictText').textContent = fromSearch ? t('vBadOffText') : t('vBadText');
       } else if (r.notSettled.some((n) => !n.advisory)) {
         v.className = 'verdict warn'; $('verdictDot').textContent = '~';
         $('verdictTitle').textContent = t('vWarn');
-        $('verdictText').textContent = t('vWarnText');
+        $('verdictText').textContent = said('vWarnText');
       } else {
         v.className = 'verdict good'; $('verdictDot').textContent = '✓';
         const n = (r.passed || []).length;
         $('verdictTitle').textContent = n ? t('vGood', n) : r.claims.length ? t('vNone') : t('vNoClaims');
-        $('verdictText').textContent = n ? t('vGoodText') : r.claims.length ? t('vNoneText') : t('vNoClaimsText');
+        $('verdictText').textContent = said(n ? 'vGoodText' : r.claims.length ? 'vNoneText' : 'vNoClaimsText');
       }
 
+      const off = $('offNote');
+      off.hidden = !fromSearch;
+      if (fromSearch) {
+        off.replaceChildren(el('span', { text: `${t('offNote')} ` }),
+          el('a', { text: t('offLink'), attrs: { href: `https://world.openfoodfacts.org/product/${encodeURIComponent(fromSearch.code)}`, target: '_blank', rel: 'noopener' } }));
+      }
       renderGlance(r);
       renderMakeup(r);
       renderClaims(r);
@@ -1062,6 +1197,7 @@
           el('p', { text: f.evidence, attrs: { lang: 'en' } }),
           el('p', { className: 'rule', text: `${t('checkedAgainst')}: ${f.clause || t('claimRules')}${f.clauseVerified ? '' : ` · ${t('awaitingReview')}`}` }),
         );
+        if (fromSearch) { panel.append(card); continue; }
         const box = el('textarea', { className: 'complaint', attrs: { readonly: '', 'aria-label': t('complaintAria'), lang: 'en' } });
         box.value = f.complaint;
         const copy = el('button', { className: 'btn-soft', text: t('copy'), attrs: { type: 'button' } });

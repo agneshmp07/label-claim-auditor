@@ -46,24 +46,6 @@ export interface AuditReport {
 export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {}): AuditReport {
   const claims = pack.claims.map((c) => c.text);
   const productName = pack.productName ?? null;
-  if (categoryStatus(pack.category) !== 'demo') {
-    return {
-      status: 'unsupported_category',
-      category: pack.category,
-      productName,
-      fssaiLicences: licenceNumbers(pack.fssaiLicences),
-      claims,
-      flags: [],
-      notSettled: [],
-      passed: [],
-      nutritionView: null,
-      facts: null,
-      micronutrients: null,
-      nutrition: { per100g: null, issues: [], note: 'This category is not enabled for auditing yet.', serving: null },
-      portion: null,
-    };
-  }
-
   let per100g: Per100g | null = null;
   let issues: string[] = [];
   let note: string | null = null;
@@ -82,6 +64,25 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
       // Density is assumed to be 1 g/ml, which is close for milk-based drinks.
       note = 'The serving is printed in ml and is treated as grams for portion maths.';
     }
+  }
+
+  // A category the rules are not set up for: no claim is checked, but what the table says is still shown.
+  if (categoryStatus(pack.category) !== 'demo') {
+    return {
+      status: 'unsupported_category',
+      category: pack.category,
+      productName,
+      fssaiLicences: licenceNumbers(pack.fssaiLicences),
+      claims,
+      flags: [],
+      notSettled: [],
+      passed: [],
+      nutritionView: per100g === null ? null : buildNutritionView(per100g, servingG, pack.nutrition?.percentRI),
+      facts: buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: pack.nutrition?.micronutrients ?? [] }),
+      micronutrients: null,
+      nutrition: { per100g, issues, note: note ?? 'This category is not enabled for auditing yet.', serving: servingG === null ? null : { size: servingG, unit: pack.nutrition?.servingUnit ?? 'g' } },
+      portion: null,
+    };
   }
 
   const results = evaluateAll(pack);

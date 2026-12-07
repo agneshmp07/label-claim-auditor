@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { auditPack } from '../src/audit';
+import { categoryFromTags, productPack, searchProducts } from '../src/off';
+
+// A stand-in for Open Food Facts: answers every request with the given JSON, and records the URLs asked for.
+const fakeOff = (body: unknown, status = 200) => {
+  const urls: string[] = [];
+  const fetcher = (async (url: string) => {
+    urls.push(url);
+    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  }) as unknown as typeof fetch;
+  return { fetcher, urls };
+};
+
+describe('product search (Open Food Facts)', () => {
+  it('lists products sold in India, with brand tags made readable', async () => {
+    const { fetcher, urls } = fakeOff({ hits: [
+      { code: '8901063093478', product_name: 'Good day', brands: ['xx:britannia'], quantity: ' 75 g ', image_front_small_url: 'https://images.example/1.jpg' },
+      { code: '123', product_name: '' }, // no name: left out
+    ] });
+    const hits = await searchProducts('good "day"', fetcher);
+    expect(hits).toEqual([{ code: '8901063093478', name: 'Good day', brand: 'britannia', quantity: '75 g', image: 'https://images.example/1.jpg' }]);
+    // Quotes typed by the shopper can't break the query; the India filter is always added.
+    expect(decodeURIComponent(urls[0]!)).toContain('q=good  day countries:"en:india"');
+  });
+
+  it('turns a product record into a pack in our category', async () => {
+    const { fetcher } = fakeOff({ status: 1, product: {
+      code: '1', product_name: 'Classic Salted', brands: 'Acme', categories_tags: ['en:snacks', 'en:salty-snacks', 'en:crisps'],
+      labels_tags: ['en:no-added-msg'], ingredients: [{ text: 'Potato', percent: 60 }, { text: 'Palm oil' }],
+      nutriments: { 'energy-kcal_100g': 540, 'fat_100g': 33, 'sodium_100g': 0.6 }, serving_size: '30 g',
+    } });
+    const found = await productPack('1', fetcher);
+    expect(found?.pack).toMatchObject({ productName: 'Acme Classic Salted', category: 'chips' });
+    expect(found?.pack.claims.map((c) => c.text)).toEqual(['No added MSG']);
+    expect(found?.pack.nutrition).toMatchObject({ energyKcal: 540, sodiumMg: 600, servingSizeG: 30 });
+  });
+
+  it('does not repeat a brand the product name already starts with', async () => {
+    const { fetcher } = fakeOff({ status: 1, product: { code: '2', product_name: 'Maggi Masala Noodles', brands: 'Maggi,Nestle', nutriments: {} } });
+    expect((await productPack('2', fetcher))?.pack.productName).toBe('Maggi Masala Noodles');
+  });
+
+  it('returns null for an unknown barcode', async () => {
+    expect(await productPack('000', fakeOff({ status: 0 }).fetcher)).toBeNull();
+  });
+
+  it('picks the most specific category tag that we know', () => {
+    expect(categoryFromTags(['en:snacks', 'en:biscuits-and-cakes', 'en:biscuits'])).toBe('biscuits');
+    expect(categoryFromTags(['en:chocolates'])).toBe('');
+    expect(categoryFromTags(undefined)).toBe('');
+  });
+
+  it('still shows the nutrition of a food whose claims are not checked', () => {
+    const report = auditPack({
+      productName: 'Choco bar', category: 'other', claims: [{ text: 'Sugar free', location: 'front' }], ingredients: [],
+      nutrition: { basis: 'per_100g', servingSizeG: null, energyKcal: 540, proteinG: 7, carbsG: 55, sugarsG: 45, fatG: 31, satFatG: 18, fibreG: 3, sodiumMg: 60 },
+      ocrConfidence: 1,
+    } as unknown as Parameters<typeof auditPack>[0]);
+    expect(report.status).toBe('unsupported_category');
+    expect(report.flags).toEqual([]);
+    expect(report.nutritionView?.find((r) => r.key === 'sugars')?.per100).toBe(45);
+  });
+});

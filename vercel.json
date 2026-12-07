@@ -4,6 +4,12 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
-    "api/audit.ts": { "maxDuration": 60, "includeFiles": "{rules,config}/**" }
+    "api/audit.ts": {
+      "maxDuration": 60,
+      "includeFiles": "{rules,config}/**"
+    },
+    "api/search.ts": {
+      "maxDuration": 20
+    }
   }
 }
