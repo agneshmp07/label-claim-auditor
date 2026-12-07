@@ -14,6 +14,7 @@
 # The lookbehind before "(zero|no|0" keeps a figure such as "1.0 g fat" from reading as "0 g fat" (a real pack).
 # All matching rows are checked, so "Low fat, high fibre" is two checks. Patterns exclude each other
 # where one wording contains another ("very low sodium" is not also "low sodium").
+# "90% fat free" is not "fat free": the Schedule sets no figure for a percentage claim, so it is not checked (a real pack).
 schedule: Schedule I (as substituted w.e.f. 26.10.2021)
 claims:
   - id: energy-free
@@ -30,7 +31,7 @@ claims:
     max: { solid: 40, liquid: 20 }
   - id: fat-free
     label: fat free
-    patterns: ['(?<!saturated[\s-])(?<!trans[\s-])\bfat[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?fat\b(?![\s-]added)']
+    patterns: ['(?<!saturated[\s-])(?<!trans[\s-])(?<!%[\s-]?)\bfat[\s-]?free\b', '(?<![\d.,])\b(zero|no|0\s?g|0\s?%|without|negligible)[\s-]?fat\b(?![\s-]added)']
     nutrient: fatG
     unit: g
     max: { solid: 0.5, liquid: 0.5 }

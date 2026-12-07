@@ -203,6 +203,13 @@ describe('mergePacks', () => {
     const biscuit = ExtractedPack.parse({ ...front, category: 'biscuits' });
     expect(() => mergePacks([front, biscuit])).toThrow(/disagree on the category/);
   });
+
+  it('reads a bag split between chips and namkeen as one snack, by the larger share', () => {
+    const chips = ExtractedPack.parse({ ...front, category: 'chips' });
+    const namkeen = ExtractedPack.parse({ ...front, category: 'namkeen' });
+    expect(mergePacks([chips, namkeen]).category).toBe('namkeen');
+    expect(mergePacks([chips, namkeen, chips]).category).toBe('chips');
+  });
 });
 
 describe('runPipeline with several photos', () => {

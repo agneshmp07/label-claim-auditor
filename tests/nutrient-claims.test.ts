@@ -73,6 +73,11 @@ describe('nutrient content claims (Schedule I)', () => {
     expect(r).toEqual({ flags: [], notSettled: [], passed: ['Low Saturated Fat'] });
   });
 
+  it('does not read "90% fat-free" as "fat free" (a real pack with 10 g fat)', () => {
+    const r = result(pack(['90% FAT-FREE#'], { fatG: 10 }));
+    expect(r.flags).toEqual([]);
+  });
+
   it('does not read "saturated fat free" as "fat free"', () => {
     const r = result(pack(['Saturated Fat Free'], { satFatG: 0, fatG: 12 }));
     expect(r).toEqual({ flags: [], notSettled: [], passed: ['Saturated Fat Free'] });

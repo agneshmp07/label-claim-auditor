@@ -149,7 +149,12 @@ function mergeOnto(sorted: IngredientEntry[][], overlap: number): IngredientEntr
 export function mergePacks(packs: ExtractedPack[]): ExtractedPack {
   if (packs.length === 0) throw new MergeConflictError('No photos were read.');
 
-  const categories = [...new Set(packs.map((p) => p.category).filter((c) => c !== 'other'))];
+  let categories = [...new Set(packs.map((p) => p.category).filter((c) => c !== 'other'))];
+  // Chips and namkeen are both savoury snacks that no rule tells apart; the photos of one bag often split between them.
+  if (categories.length === 2 && categories.includes('chips') && categories.includes('namkeen')) {
+    const chips = packs.filter((p) => p.category === 'chips').length;
+    categories = [chips > packs.filter((p) => p.category === 'namkeen').length ? 'chips' : 'namkeen'];
+  }
   if (categories.length > 1) {
     throw new MergeConflictError(`The photos disagree on the category: ${categories.join(', ')}.`);
   }

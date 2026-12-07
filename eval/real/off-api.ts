@@ -8,7 +8,9 @@ export async function getJson(url: string): Promise<any> {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(url, { headers: { 'User-Agent': UA } }).catch(() => null);
     if (res?.ok && (res.headers.get('content-type') ?? '').includes('json')) return res.json();
-    if (attempt === 4) throw new Error(`HTTP ${res?.status ?? 'network error'} for ${url}`);
-    await sleep(5000 * attempt);
+    // Open Food Facts answers 429 when called too often: wait a minute, and keep trying a little longer.
+    const limited = res?.status === 429;
+    if (attempt === (limited ? 8 : 4)) throw new Error(`HTTP ${res?.status ?? 'network error'} for ${url}`);
+    await sleep(limited ? 60_000 : 5000 * attempt);
   }
 }

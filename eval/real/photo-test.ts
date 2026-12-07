@@ -3,6 +3,7 @@
 // Run: npx tsx eval/real/photo-test.ts [--extra N]   (--extra adds N products without a claim tag; --extra all for every one)
 //      npx tsx eval/real/photo-test.ts --only protein-powders,protein-shakes   (every product in those OFF categories,
 //      results in photo-results.only.json; set TRY_CATEGORIES=protein_powders to audit a planned category)
+//      npx tsx eval/real/photo-test.ts --codes namkeen=internal/namkeen-codes.txt   (one barcode per line, same results file)
 // Each photo's raw reply is cached by content hash, so a rerun replays reads through the current merge and rules
 // for free; only photos never read before cost an API call.
 // Photos (CC BY-SA, Open Food Facts contributors) and results go to git-ignored files under eval/real/.
@@ -17,7 +18,10 @@ try { process.loadEnvFile(); } catch { /* key from the shell */ }
 
 const DIR = new URL('./', import.meta.url);
 const onlyArg = process.argv.indexOf('--only');
-const only = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : null;
+const codesArg = process.argv.indexOf('--codes');
+// --codes <label>=<file>: these barcodes only, tagged <label> (a category Open Food Facts does not tag cleanly).
+const [codesLabel, codesFile] = codesArg > 0 ? process.argv[codesArg + 1]!.split('=') : [];
+const only = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : codesFile ? [] : null;
 const RESULTS = new URL(only ? './photo-results.only.json' : './photo-results.json', DIR);
 const ROLES = ['front', 'ingredients', 'nutrition'] as const;
 const FIELDS = 'code,product_name,brands,labels_tags,ingredients,nutriments,serving_size,selected_images,images';
@@ -64,6 +68,7 @@ const allCached = (files: URL[]) => files.every((f) => existsSync(f) && cache[ca
 // Which products: every claim-tagged pack, plus an even spread of others if asked.
 const tagged = JSON.parse(readFileSync(new URL('./off-packs.json', DIR), 'utf8')).products as Array<{ code: string; offCategory: string }>;
 const todo = new Map(only ? [] : tagged.map((p) => [p.code, p.offCategory]));
+if (codesFile) for (const c of readFileSync(codesFile, 'utf8').split(/\s+/).filter(Boolean)) todo.set(c, codesLabel!);
 const extraArg = process.argv.indexOf('--extra');
 const extraVal = extraArg > 0 ? process.argv[extraArg + 1] : '0';
 const extra = only || extraVal === 'all' ? Infinity : Number(extraVal);

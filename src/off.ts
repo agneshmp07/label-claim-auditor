@@ -8,6 +8,10 @@ export const UA = 'Unpackt/0.1 (portfolio test)';
 export const CATEGORIES: Record<string, string> = { biscuits: 'biscuits', 'flavoured-milks': 'dairy_drinks', 'dairy-drinks': 'dairy_drinks', 'fruit-juices': 'juices' };
 // Search results carry any tags: these also map to enabled categories. The most specific tag is last in a product's list.
 const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips', crisps: 'chips', 'potato-crisps': 'chips', 'protein-powders': 'protein_powders',
+  // Savoury snacks that are not chips (a chips tag comes later in the list, so it wins). Off on the site until enabled.
+  'chips-and-fries': 'chips', 'corn-chips': 'chips', 'salty-snacks-made-from-potato': 'chips',
+  'stacked-extruded-potato-crisps': 'chips', 'flavoured-potato-crisps': 'chips',
+  'salty-snacks': 'namkeen', namkeen: 'namkeen', 'puffed-salty-snacks': 'namkeen', 'salted-nuts': 'namkeen',
   // Fruit drinks and nectars: photos of these are read as juices too, and the fruit-drink rule tells them apart by the pack's own name.
   'fruit-based-beverages': 'juices', 'fruit-drinks': 'juices', 'juices-and-nectars': 'juices', nectars: 'juices' };
 
@@ -71,7 +75,7 @@ export function toPack(p: Off): ExtractedPack {
 /** Our category for a product's category tags: the most specific tag that maps to one. */
 export function categoryFromTags(tags: string[] | undefined): string {
   for (const tag of [...(tags ?? [])].reverse()) {
-    const key = tag.replace(/^en:/, '');
+    const key = tag.replace(/^en:/, '').toLowerCase();
     if (SEARCH_CATEGORIES[key]) return key;
   }
   return '';

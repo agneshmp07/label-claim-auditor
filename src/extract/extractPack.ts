@@ -22,7 +22,7 @@ Your only job is to READ what is printed. Do not judge, verify or flag any claim
 Return ONLY one JSON object, with no prose, with exactly these keys:
 {
   "productName": string | null, the brand and product name printed on the front,
-  "category": "biscuits" | "dairy_drinks" | "juices" | "chips" | "protein_powders" | "other",
+  "category": "biscuits" | "dairy_drinks" | "juices" | "chips" | "namkeen" | "protein_powders" | "other",
   "claims": [{"text": string, "location": "front" | "back" | "side" | "unknown", "brand": boolean}],
   "ingredients": [{"name": string, "declaredPercent": number | null, "order": integer starting at 0}],
   "nutrition": null or {"basis": "per_100g" | "per_serving", "servingSizeG": number | null, "servingUnit": "g" | "ml", "energyKcal": number | null, "proteinG": number | null, "carbsG": number | null, "sugarsG": number | null, "addedSugarsG": number | null, "fatG": number | null, "satFatG": number | null, "fibreG": number | null, "sodiumMg": number | null, "transFatG": number | null, "cholesterolMg": number | null, "percentRI": null or {"energy": number | null, "fat": number | null, "saturates": number | null, "sugars": number | null, "protein": number | null, "salt": number | null}, "percentRIBasis": "per_100g" | "per_serving" | null, "micronutrients": null or [{"name": string, "amount": number | null, "unit": string, "percentRI": number | null, "percentRIBasis": "per_100g" | "per_serving" | null}]},
@@ -40,6 +40,7 @@ Rules:
 - servingSizeG is the serving size printed on the pack ("1 pack (180 ml)" gives 180). Set servingUnit to "ml" when the printed unit is ml, otherwise "g". Use null if no serving size is printed.
 - micronutrients lists only vitamins and minerals printed in the table (for example Calcium 120 mg), on the same basis as the table. Use null if none are printed.
 - Use null for anything you cannot read clearly. Do not guess numbers.
+- category: "chips" is potato, corn or other chips and crisps; "namkeen" is other savoury snacks such as bhujia, sev, mixture, chivda, dal moth, roasted chana, salted nuts, puffs and khakhra.
 - If the text is blurred, cut off or unreadable, lower ocrConfidence.
 - fssaiLicences lists each 14-digit number printed next to the fssai logo or "Lic. No.", digits only, exactly as printed. Use [] if none is printed or every digit cannot be read.
 - brand is true when the claim text is part of the brand or product name, the logo, a trade mark, or a tagline printed as part of the logo; otherwise false.`;

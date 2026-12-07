@@ -12,6 +12,9 @@ categories:
   dairy_drinks:
     status: demo
     notes: Added for the Nescafe Choco Mocha test. Golden cases cover milk claims only. No dairy-specific rules yet.
+  namkeen:
+    status: demo
+    notes: Bhujia, sev, mixtures, chivda, dal moth, roasted chana, salted nuts, puffs, khakhra. Enabled after 250 Open Food Facts records (0 flags) and the real-photo check of 250 packs (225 read, 13 flags on 10 packs, every one checked against the photos; one wrong "90% fat-free" flag found and fixed first). Checked with the general claim rules. Photos of one bag split between chips and namkeen are read as one snack.
   protein_powders:
     status: demo
     notes: Enabled after the real-photo check of 134 Open Food Facts protein powders (115 read, 6 flags, every one checked against the photos; 11 wrong flags found and fixed first). About 4 in 10 say "health supplement"; secondary sources say those regulations defer to the 2018 claims regulations, which awaits legal review. Schedule I figures on a powder are reported, never flagged.
