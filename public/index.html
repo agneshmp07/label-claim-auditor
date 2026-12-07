@@ -489,7 +489,7 @@
         vNoneTextOff: 'None of the claims in this record has a rule we can check yet.',
         vNoClaimsTextOff: 'Open Food Facts lists no front-of-pack claims for this record.',
         glanceTitle: 'In one serving', glanceServing: (s) => `one serving = ${s}`, glanceOf: "of a day's limit",
-        glanceLabels: { sugar: 'Sugar', satFat: 'Saturated fat', sodium: 'Sodium' },
+        glanceLabels: { sugar: 'Sugar', addedSugar: 'Added sugar', satFat: 'Saturated fat', sodium: 'Sodium' },
         makeupTitle: (per) => `What ${per} is made of`,
         makeupParts: { carbs: 'Carbohydrate', starch: 'Starch and other carbs', sugar: 'Sugar', protein: 'Protein', fat: 'Fat', fibre: 'Fibre', rest: 'Water, salt and the rest' },
         makeupNote: (per) => `From the nutrition table: grams of each part in ${per}. The slices show the same amounts.`,
@@ -601,7 +601,7 @@
         vNoneTextOff: 'इस रिकॉर्ड के किसी दावे के लिए अभी जाँचने लायक नियम नहीं है।',
         vNoClaimsTextOff: 'Open Food Facts में इस रिकॉर्ड के लिए सामने की तरफ़ का कोई दावा दर्ज नहीं है।',
         glanceTitle: 'एक सर्विंग में', glanceServing: (s) => `एक सर्विंग = ${s}`, glanceOf: 'दिन की सीमा का',
-        glanceLabels: { sugar: 'चीनी', satFat: 'संतृप्त वसा', sodium: 'सोडियम' },
+        glanceLabels: { sugar: 'चीनी', addedSugar: 'अतिरिक्त चीनी', satFat: 'संतृप्त वसा', sodium: 'सोडियम' },
         makeupTitle: (per) => `${per} में क्या है`,
         makeupParts: { carbs: 'कार्बोहाइड्रेट', starch: 'स्टार्च और अन्य कार्ब्स', sugar: 'चीनी', protein: 'प्रोटीन', fat: 'वसा', fibre: 'फाइबर', rest: 'पानी, नमक और बाकी' },
         makeupNote: (per) => `पोषण तालिका से: ${per} में हर हिस्सा कितने ग्राम है। टुकड़े वही मात्रा दिखाते हैं।`,
@@ -1128,8 +1128,12 @@
       const box = $('glance');
       box.replaceChildren();
       const rows = Object.fromEntries((r.nutritionView || []).map((row) => [row.key, row]));
-      const sugar = rows.addedSugars?.percentOfDailyLimit != null ? rows.addedSugars : rows.sugars;
-      const items = [['sugar', sugar], ['satFat', rows.saturates], ['sodium', rows.sodium]].filter(([, row]) => row && row.percentOfDailyLimit != null);
+      // The added-sugar figure is used when printed, except when the pack's "no added sugar" claim is flagged:
+      // then that figure is the one in doubt (a real pack prints 0 g added sugar and lists jaggery), so total sugar is shown.
+      const disputed = r.flags.some((f) => f.ruleId === 'R-NO-ADDED-SUGAR');
+      const added = rows.addedSugars?.percentOfDailyLimit != null && !disputed;
+      const sugar = added ? rows.addedSugars : rows.sugars;
+      const items = [[added ? 'addedSugar' : 'sugar', sugar], ['satFat', rows.saturates], ['sodium', rows.sodium]].filter(([, row]) => row && row.percentOfDailyLimit != null);
       if (!items.length) return;
       const serving = r.nutrition.serving;
       box.append(el('div', { className: 'glance-head' }, el('h2', { text: t('glanceTitle') }),

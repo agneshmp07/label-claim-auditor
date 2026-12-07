@@ -117,7 +117,7 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     flags,
     notSettled,
     passed,
-    nutritionView: per100g === null ? null : buildNutritionView(per100g, servingG, pack.nutrition?.percentRI),
+    nutritionView: per100g === null ? null : sugarShareWhenDisputed(buildNutritionView(per100g, servingG, pack.nutrition?.percentRI), flags, per100g, servingG),
     facts: buildFoodFacts(per100g, { isDrink, ingredients: pack.ingredients, micronutrients: micros }),
     micronutrients: pack.nutrition && micros.length > 0 ? { basis: pack.nutrition.basis, items: micros } : null,
     nutrition: {
@@ -128,4 +128,15 @@ export function auditPack(pack: ExtractedPack, opts: { profile?: Profile } = {})
     },
     portion,
   };
+}
+
+/**
+ * The daily sugar limit is for added sugar, so total sugar stands in only when no added-sugar figure is printed.
+ * When the pack's "no added sugar" claim is flagged, its printed added-sugar figure is the one in doubt (a real pack
+ * prints 0 g and lists jaggery): total sugar then gets the day's share too, so the page doesn't show 0%.
+ */
+function sugarShareWhenDisputed(rows: NutritionRow[], flags: Flag[], per100g: Per100g, servingG: number | null): NutritionRow[] {
+  if (!flags.some((f) => f.ruleId === 'R-NO-ADDED-SUGAR') || per100g.addedSugarsG === null) return rows;
+  const standIn = buildNutritionView({ ...per100g, addedSugarsG: null }, servingG, undefined).find((r) => r.key === 'sugars');
+  return rows.map((r) => (r.key === 'sugars' && standIn ? { ...r, percentOfDailyLimit: standIn.percentOfDailyLimit } : r));
 }

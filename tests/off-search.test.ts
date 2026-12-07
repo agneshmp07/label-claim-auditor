@@ -63,4 +63,15 @@ describe('product search (Open Food Facts)', () => {
     expect(report.flags).toEqual([]);
     expect(report.nutritionView?.find((r) => r.key === 'sugars')?.per100).toBe(45);
   });
+
+  it('gives total sugar the day share when a "no added sugar" claim is flagged on a pack printing 0 g added sugar', () => {
+    const report = auditPack({
+      productName: 'Cookie', category: 'biscuits', claims: [{ text: 'No added sugar', location: 'front' }],
+      ingredients: [{ name: 'Wheat flour', declaredPercent: null, order: 0 }, { name: 'Jaggery', declaredPercent: null, order: 1 }],
+      nutrition: { basis: 'per_100g', servingSizeG: 25, energyKcal: 480, proteinG: 7, carbsG: 65, sugarsG: 20, addedSugarsG: 0, fatG: 21, satFatG: 10, fibreG: 3, sodiumMg: 300 },
+      ocrConfidence: 1,
+    } as unknown as Parameters<typeof auditPack>[0], { profile: { ageYears: 30 } } as Parameters<typeof auditPack>[1]);
+    expect(report.flags.map((f) => f.ruleId)).toContain('R-NO-ADDED-SUGAR');
+    expect(report.nutritionView?.find((r) => r.key === 'sugars')?.percentOfDailyLimit).toBeGreaterThan(0);
+  });
 });
