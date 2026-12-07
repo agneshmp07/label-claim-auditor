@@ -145,7 +145,7 @@ export function healthyResults(pack: ExtractedPack, rule: Rule, cfg = loadWordin
     if (re(cfg.healthy.dietPattern).test(text)) {
       c.unsettled(text, `"${text}" relates the food to a healthy diet. Regulation 8(1) allows this only with a statement relating the food to the ICMR Dietary Guidelines for Indians. Check the pack for that statement.`);
     } else if (re(cfg.healthy.lifestylePattern).test(text)) {
-      c.unsettled(text, `"${text}" uses "healthy" about the person, not the food. Regulation 8(3) says a food shall not be presented as if it will by itself impart health; whether this slogan does that needs a person to decide.`);
+      c.unsettled(text, `"${text}" uses "healthy" about the person or as a figure of speech, not to describe the food. Regulation 8(3) says a food shall not be presented as if it will by itself impart health; whether this slogan does that needs a person to decide.`);
     } else if (isBrand(pack, claim, cfg.scheduleV.brandNote)) {
       c.unsettled(text, `"${text}" uses "healthy" as part of the product or brand name. Regulation 8(3) says foods shall not be described as "healthy"; whether a brand name counts needs a person to decide.`);
     } else {

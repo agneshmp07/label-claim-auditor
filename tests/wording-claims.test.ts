@@ -78,6 +78,8 @@ describe('"healthy" (regulation 8)', () => {
     const r = by('R-HEALTHY-DESCRIPTOR', pack(['SNACK WELL LIVE HEALTHY'], BISCUIT));
     expect(r.flags).toEqual([]);
     expect(r.notSettled).toEqual(['SNACK WELL LIVE HEALTHY']);
+    // The idiom "a healthy dose of" (a real juice pack) is reported too.
+    expect(by('R-HEALTHY-DESCRIPTOR', pack(['A HEALTHY DOSE OF FRESHNESS'], BISCUIT))).toMatchObject({ flags: [], notSettled: ['A HEALTHY DOSE OF FRESHNESS'] });
   });
   it('reports "part of a healthy diet" and leaves "healthy immune system" to the health-claim check', () => {
     expect(by('R-HEALTHY-DESCRIPTOR', pack(['Part of a healthy diet'], BISCUIT)).notSettled).toEqual(['Part of a healthy diet']);

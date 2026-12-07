@@ -116,5 +116,7 @@
   "8901262151931|ALL NATURAL": "Correct. ALL NATURAL is printed under the product name (checked on the photo) and the ingredient list is milk and sugar; Schedule V item 1(c) bars calling a food of more than one ingredient natural.",
   "8906059638732|source of calcium": "Correct. The table prints calcium 10% of RDA per 150 ml serving (read twice, same figure), 6.67% per 100 ml; even with rounding (10.5%) it is 7.0%, below the 7.5% per 100 ml source condition for liquids.",
   "7908006335276|refused": "Was a wrong refusal: two reads of a six-item list differed by one misread letter each (Chhas/Chaas, Paper/Pepper). Fixed in merge.ts (a letter or two in ten may differ when every digit is the same); now merges, no flags.",
-  "8904057397651|refused": "Correct, safe refusal. The two reads of the table disagree on energy (99 against 90 kcal per serving); protein, carbohydrate and fat add up to 98.7 kcal, so 90 is the misread, but a figure the reads disagree on is never used."
+  "8904057397651|refused": "Correct, safe refusal. The two reads of the table disagree on energy (99 against 90 kcal per serving); protein, carbohydrate and fat add up to 98.7 kcal, so 90 is the misread, but a figure the reads disagree on is never used.",
+  "8906070590125|A HEALTHY DOSE OF FRESHNESS": "Was a judgement call, now reported instead of flagged: a healthy dose of is an idiom (a lot of), not a description of the juice as healthy. Fixed in rules/wording_claims.yaml; a person decides under regulation 8(3).",
+  "4796008920049|refused": "Correct refusal. The ingredient photo (2018) and the nutrition photo (2023) are two editions with different tables."
 }
