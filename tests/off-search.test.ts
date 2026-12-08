@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { auditPack } from '../src/audit';
 import { categoryFromTags, productPack, searchProducts } from '../src/off';
+import { setDb } from '../src/productDb';
+
+// These tests use a fake Open Food Facts; keep our product copy (data/products.json.gz) out of them.
+setDb(null);
 
 // A stand-in for Open Food Facts: answers every request with the given JSON, and records the URLs asked for.
 const fakeOff = (body: unknown, status = 200) => {
@@ -113,5 +117,26 @@ describe('product search (Open Food Facts)', () => {
     } as unknown as Parameters<typeof auditPack>[0]);
     expect(report.flags.map((f) => f.ruleId)).toContain('R-NO-ADDED-SUGAR');
     expect(report.nutritionView?.find((r) => r.key === 'sugars')?.percentOfDailyLimit).toBeGreaterThan(0);
+  });
+});
+
+describe('our product copy (data/products.json.gz)', () => {
+  const rec = (code: string, name: string, brands: string, completeness: number, quantity: string | null = null) => ({
+    code, product_name: name, brands, offCategory: 'biscuits', labels_tags: ['en:no-added-sugar'], ingredients: [{ text: 'Wheat flour' }],
+    nutriments: { 'energy-kcal_100g': 450 }, quantity, image: null, completeness,
+  });
+  it('answers search and barcode lookup without calling Open Food Facts, fullest record first', async () => {
+    setDb([rec('1', 'Good Day Cashew Cookies', 'Britannia', 0.5, '75 g'), rec('2', 'Good Day Cashew Cookies', 'Britannia', 0.9, '200 g'), rec('3', 'Goodness Bar', 'Other', 1)]);
+    const fetcher = (async () => { throw new Error('should not be called'); }) as any;
+    try {
+      const hits = await searchProducts('good day', fetcher);
+      expect(hits.map((h) => [h.code, h.sizes.length])).toEqual([['2', 2]]); // whole-word starts: Goodness is not Good Day
+      expect((await searchProducts('BRITANNIA cashew', fetcher))[0]?.code).toBe('2');
+      const found = await productPack('1', fetcher);
+      expect(found?.pack.category).toBe('biscuits');
+      expect(found?.pack.claims.map((c) => c.text)).toEqual(['No added sugar']);
+    } finally {
+      setDb(null);
+    }
   });
 });

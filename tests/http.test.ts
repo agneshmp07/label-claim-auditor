@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { hourlyLimiter } from '../src/http';
+import { setDb } from '../src/productDb';
+
+setDb(null); // fake Open Food Facts only
 
 describe('hourlyLimiter', () => {
   it('allows up to the limit per visitor in an hour, then refuses until an hour has passed', () => {

@@ -8,7 +8,7 @@
 // for free; only photos never read before cost an API call.
 // Photos (CC BY-SA, Open Food Facts contributors) and results go to git-ignored files under eval/real/.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { runPipeline } from '../../src/pipeline';
 import { defaultSender, EXTRACTION_PROMPT, GEMINI_MODEL, MAX_IMAGE_BYTES, type Sender } from '../../src/extract/extractPack';
 import { CATEGORIES } from './audit-off';
@@ -37,7 +37,13 @@ type Result = {
 };
 
 const results: Record<string, Result> = existsSync(RESULTS) ? JSON.parse(readFileSync(RESULTS, 'utf8')) : {};
-const save = () => writeFileSync(RESULTS, JSON.stringify(results, null, 1));
+/** Writes a whole file then swaps it in, so a crash or a stopped run never leaves it half-written. */
+const writeSafe = (path: URL, text: string) => {
+  const tmp = new URL(path.href + '.tmp');
+  writeFileSync(tmp, text);
+  renameSync(tmp, path);
+};
+const save = () => writeSafe(RESULTS, JSON.stringify(results, null, 1));
 
 const CACHE = new URL('./photo-cache.json', DIR);
 const cache: Record<string, string> = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
@@ -45,21 +51,22 @@ const cache: Record<string, string> = existsSync(CACHE) ? JSON.parse(readFileSyn
 const hash = (b64: string, prompt = EXTRACTION_PROMPT) => createHash('sha256').update(prompt).update(GEMINI_MODEL).update(b64).digest('hex');
 let apiCalls = 0;
 const live = defaultSender();
-// The full run read every photo with the prompt saved in run-prompt.txt. A later prompt change that only adds a field
-// (the FSSAI licence) replays those reads, so the rules can be retested without reading 1,274 packs again.
-// shortcut: replayed reads lack the new field; delete run-prompt.txt to read everything with the current prompt.
-const RUN_PROMPT_FILE = new URL('./run-prompt.txt', DIR);
-const RUN_PROMPT = existsSync(RUN_PROMPT_FILE) ? readFileSync(RUN_PROMPT_FILE, 'utf8') : null;
+// Earlier runs read photos with the prompts saved in run-prompt*.txt. A later prompt change that only adds a field or a
+// category replays those reads, so the rules can be retested without paying to read thousands of packs again.
+// shortcut: replayed reads lack the new field or category; delete the files to read everything with the current prompt.
+const OLD_PROMPTS = ['./run-prompt.txt', './run-prompt-2.txt'].map((f) => new URL(f, DIR)).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8'));
 const cachedKey = (b64: string, prompt?: string) => {
   const key = hash(b64, prompt);
-  return cache[key] === undefined && !prompt && RUN_PROMPT && cache[hash(b64, RUN_PROMPT)] !== undefined ? hash(b64, RUN_PROMPT) : key;
+  if (cache[key] !== undefined || prompt) return key;
+  for (const old of OLD_PROMPTS) if (cache[hash(b64, old)] !== undefined) return hash(b64, old);
+  return key;
 };
 const cachedSend: Sender = async (image) => {
   const key = cachedKey(image.data, image.prompt);
   if (cache[key] === undefined) {
     apiCalls++;
     cache[key] = await live(image);
-    writeFileSync(CACHE, JSON.stringify(cache));
+    writeSafe(CACHE, JSON.stringify(cache));
   }
   return cache[key]!;
 };

@@ -1,6 +1,7 @@
 // Open Food Facts (open data, ODbL; photos CC BY-SA): product search, and its records turned into a pack the rules read.
 // The data is typed in by volunteers, so a result from it describes the record, not necessarily the pack in a shopper's hand.
 import { ExtractedPack } from './schema.js';
+import { findProduct, searchDb } from './productDb.js';
 
 export const UA = 'Unpackt/0.1 (portfolio test)';
 
@@ -181,6 +182,9 @@ async function offJson(url: string, fetcher: typeof fetch): Promise<any> {
 
 /** Products sold in India whose name or brand matches the words typed, fullest records first (many are only a photo). */
 export async function searchProducts(query: string, fetcher: typeof fetch = fetch): Promise<SearchHit[]> {
+  // Our copy first: no call to Open Food Facts. Only a query it has nothing for goes to the live search.
+  const local = searchDb(query).map((p) => ({ code: p.code, name: p.product_name!, brand: p.brands?.split(',')[0]?.trim() || null, quantity: p.quantity, image: p.image }));
+  if (local.length) return groupRecords(local).slice(0, 12);
   const q = encodeURIComponent(`${query.replace(/["\\:()]/g, ' ').trim()} countries:"en:india"`);
   const data = await offJson(`https://search.openfoodfacts.org/search?q=${q}&page_size=40&sort_by=-completeness&fields=code,product_name,brands,quantity,image_front_small_url`, fetcher);
   const records: Omit<SearchHit, 'sizes'>[] = (data.hits ?? [])
@@ -200,6 +204,8 @@ export async function searchProducts(query: string, fetcher: typeof fetch = fetc
 
 /** One product's record as a pack, or null when Open Food Facts has no such product. */
 export async function productPack(code: string, fetcher: typeof fetch = fetch): Promise<{ pack: ExtractedPack; image: string | null } | null> {
+  const saved = findProduct(code);
+  if (saved) return { pack: toPack(saved), image: saved.image };
   const data = await offJson(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=${PRODUCT_FIELDS}`, fetcher);
   if (data.status !== 1 || !data.product) return null;
   const p = data.product;

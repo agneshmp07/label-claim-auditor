@@ -9,7 +9,8 @@
       "includeFiles": "{rules,config}/**"
     },
     "api/search.ts": {
-      "maxDuration": 20
+      "maxDuration": 20,
+      "includeFiles": "data/**"
     }
   }
 }
