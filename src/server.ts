@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createAuditHandler, createSearchHandler, send } from './http.js';
+import { storeFromEnv } from './shopperReads.js';
 
 // Optional .env (git-ignored) so the key works however the server is started.
 try {
@@ -15,8 +16,8 @@ if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY) {
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 3000);
 const HTML = readFileSync(new URL('../public/index.html', import.meta.url));
-const audit = createAuditHandler({ logFlags: true });
-const search = createSearchHandler();
+const audit = createAuditHandler({ logFlags: true, store: storeFromEnv() });
+const search = createSearchHandler({ store: storeFromEnv() });
 
 const server = createServer((req, res) => {
   if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) return send(res, 200, HTML, 'text/html');

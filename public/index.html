@@ -202,6 +202,13 @@
     .lang { margin-left: 6px; background: var(--card); color: var(--brand); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: .85rem; font-weight: 650; }
     @media (max-width: 420px) { header.bar .tag { display: none; } .lang { margin-left: auto; } }
     details.tips { margin-top: 12px; }
+    .share { margin-top: 12px; }
+    .share > label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+    .share input[type=checkbox] { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+    #shareRow { margin: 8px 0 0 26px; }
+    #shareRow label { display: block; margin-bottom: 4px; }
+    #shareCode { font: inherit; padding: 8px 10px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; width: 15ch; letter-spacing: 0.05em; }
+    #shareHint { margin: 4px 0 0; }
     details.tips summary { display: flex; align-items: center; gap: 8px; }
     ol.tiplist { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
     ol.tiplist li::marker { color: var(--brand); font-weight: 700; }
@@ -285,6 +292,14 @@
           <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i18n="tipsTitle"></span></summary>
           <ol class="tiplist small" id="tipList"></ol>
         </details>
+        <div class="share small">
+          <label><input type="checkbox" id="shareOk"> <span data-i18n="shareOk"></span></label>
+          <div id="shareRow" hidden>
+            <label for="shareCode" data-i18n="shareCodeLabel"></label>
+            <input id="shareCode" inputmode="numeric" autocomplete="off" maxlength="13" pattern="[0-9]{8,13}">
+            <p class="muted" id="shareHint"></p>
+          </div>
+        </div>
       </div>
 
       <div class="actions">
@@ -435,6 +450,14 @@
         emptyRecord: 'This record has no nutrition table or ingredient list yet. Try another result, or take photos of the pack.',
         offNote: 'These details were typed in by Open Food Facts volunteers, so they may not match the pack in your hand. To check your own pack, take photos of it.',
         offLink: 'See the record on Open Food Facts',
+        shareOk: 'Share this read so others who search this barcode can see it. Only what is read from the pack is saved, never your photos.',
+        shareCodeLabel: 'Barcode number (the digits under the bars)',
+        shareFound: 'Read from your photo. Check it matches the pack.', shareType: 'Type the 8 or 13 digits printed under the bars.',
+        shareBad: 'That barcode number does not look right, so this read will not be saved. Check the digits.',
+        savedNote: 'Thank you. This read is now saved under its barcode, so the next person who searches it will see it.',
+        saveFailed: 'Your read could not be saved for others this time. Your result below is not affected.',
+        shopperNote: 'These details were read by our photo reader from a shopper\'s photo of this pack, and nobody has checked them yet. To check your own pack, take photos of it.',
+        fromShopper: "From a shopper's photo",
         vBadOff: (n) => (n === 1 ? "1 claim doesn't match this record" : `${n} claims don't match this record`),
         vBadOffText: 'The record\'s own figures or ingredients, or FSSAI\'s wording rules, say otherwise. Check the pack in your hand before acting on it.',
         vNotChecked: 'Claims not checked for this kind of food yet',
@@ -538,6 +561,14 @@
         emptyRecord: 'इस रिकॉर्ड में अभी पोषण तालिका या सामग्री सूची नहीं है। कोई दूसरा नतीजा चुनें, या पैक की फ़ोटो लें।',
         offNote: 'यह जानकारी Open Food Facts के स्वयंसेवकों ने भरी है, इसलिए हो सकता है यह आपके हाथ वाले पैक से मेल न खाए। अपना पैक जाँचने के लिए उसकी फ़ोटो लें।',
         offLink: 'Open Food Facts पर रिकॉर्ड देखें',
+        shareOk: 'यह जानकारी साझा करें, ताकि यह बारकोड खोजने वाले दूसरे लोग इसे देख सकें। सिर्फ़ पैक से पढ़ी गई जानकारी सहेजी जाती है, आपकी फ़ोटो कभी नहीं।',
+        shareCodeLabel: 'बारकोड नंबर (धारियों के नीचे छपे अंक)',
+        shareFound: 'आपकी फ़ोटो से पढ़ा गया। देख लें कि यह पैक से मेल खाता है।', shareType: 'धारियों के नीचे छपे 8 या 13 अंक लिखें।',
+        shareBad: 'यह बारकोड नंबर सही नहीं लगता, इसलिए यह जानकारी सहेजी नहीं जाएगी। अंक जाँचें।',
+        savedNote: 'धन्यवाद। यह जानकारी अब इसके बारकोड के साथ सहेज ली गई है, ताकि इसे खोजने वाले अगले व्यक्ति को यह दिखे।',
+        saveFailed: 'इस बार आपकी जानकारी दूसरों के लिए सहेजी नहीं जा सकी। नीचे दिया आपका नतीजा इससे प्रभावित नहीं है।',
+        shopperNote: 'यह जानकारी हमारे फ़ोटो रीडर ने किसी ख़रीदार की इस पैक की फ़ोटो से पढ़ी है, और अभी किसी ने इसे जाँचा नहीं है। अपना पैक जाँचने के लिए उसकी फ़ोटो लें।',
+        fromShopper: 'ख़रीदार की फ़ोटो से',
         vBadOff: (n) => (n === 1 ? '1 दावा इस रिकॉर्ड से मेल नहीं खाता' : `${n} दावे इस रिकॉर्ड से मेल नहीं खाते`),
         vBadOffText: 'रिकॉर्ड के अपने आँकड़े या सामग्री, या FSSAI के शब्दों वाले नियम, कुछ और कहते हैं। कुछ करने से पहले अपने हाथ वाला पैक देखें।',
         vNotChecked: 'इस तरह के खाने के दावे अभी नहीं जाँचे जाते',
@@ -614,6 +645,7 @@
     let photos = []; // { blob, url, name, edge }: bytes are copied in when added, so a moved or cloud-only file can't break the check later
     // Set when the result came from a product search: { code }. Its data is a volunteer record, not the shopper's pack.
     let fromSearch = null;
+    let savedRead = null; // 'saved' or 'failed' when the shopper asked to share the last photo read
     let lastReport = null;
     let lastProblem = null; // redraws the problem screen after a language switch
     let isSample = false;
@@ -644,6 +676,7 @@
       $('langBtn').setAttribute('aria-label', lang === 'hi' ? 'Show in English' : 'हिन्दी में दिखाएँ');
       $('tipList').replaceChildren(...t('tips').map((s) => el('li', { text: s })));
       $('searchBox').placeholder = t('searchPh');
+      $('shareHint').textContent = t(shareHint);
       if (searchMsg) $('searchMsg').textContent = searchMsg();
       $('camFlip').setAttribute('aria-label', t('camFlipAria'));
       $('camShoot').setAttribute('aria-label', t('camShoot'));
@@ -658,6 +691,32 @@
       try { localStorage.setItem(LANG_KEY, lang); } catch { /* private mode: fine */ }
       applyLanguage();
     });
+
+    /* ---------- Sharing a read ---------- */
+    function validBarcode(code) {
+      if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+      const d = [...code].map(Number);
+      const check = d.pop();
+      const sum = d.reverse().reduce((s, n, i) => s + n * (i % 2 === 0 ? 3 : 1), 0);
+      return (10 - (sum % 10)) % 10 === check;
+    }
+    let shareHint = 'shareType';
+    function setShareHint(key) { shareHint = key; $('shareHint').textContent = t(key); $('shareHint').style.color = key === 'shareBad' ? 'var(--bad)' : ''; }
+    $('shareOk').addEventListener('change', () => { $('shareRow').hidden = !$('shareOk').checked; if ($('shareOk').checked && !$('shareCode').value) setShareHint('shareType'); });
+    $('shareCode').addEventListener('input', () => {
+      const v = $('shareCode').value.replace(/\D/g, '');
+      $('shareCode').value = v;
+      setShareHint(v.length >= 8 && !validBarcode(v) && (v.length === 8 || v.length >= 12) ? 'shareBad' : 'shareType');
+    });
+    // Phones with a built-in barcode reader (most Android browsers) fill the number in from the photos.
+    async function readBarcode(blob) {
+      if (!('BarcodeDetector' in window) || $('shareCode').value) return;
+      try {
+        const found = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(await createImageBitmap(blob));
+        const code = found.map((b) => b.rawValue).find(validBarcode);
+        if (code && !$('shareCode').value) { $('shareCode').value = code; setShareHint('shareFound'); }
+      } catch { /* no reader or no barcode in this photo: the shopper can type it */ }
+    }
 
     /* ---------- Photos ---------- */
     async function addFiles(list) {
@@ -684,6 +743,7 @@
           continue;
         }
         photos.push({ blob, url: URL.createObjectURL(blob), name: file.name, edge });
+        readBarcode(blob);
       }
       if (problems.length) showPhotoError(() => problems.map((say) => say()).join(' '));
       renderThumbs();
@@ -700,6 +760,8 @@
         box.append(el('div', { className: 'thumb' }, el('img', { attrs: { src: p.url, alt: t('photoAlt', i + 1) } }), el('span', { className: 'n', text: String(i + 1) }), remove));
       });
       for (let i = photos.length; i < MAX_PHOTOS; i++) box.append(el('div', { className: 'slot', text: t('shots')[i], attrs: { 'aria-hidden': 'true' } }));
+      // A barcode belongs to the photos it came with: no photos, no barcode, so it can't be saved against the next pack.
+      if (photos.length === 0) { $('shareCode').value = ''; setShareHint('shareType'); }
       $('photoCount').textContent = t('photoCount', photos.length);
       $('check').disabled = photos.length === 0;
       $('check').textContent = photos.length > 1 ? t('checkN', photos.length) : t('check');
@@ -833,6 +895,7 @@
       startLoading(fromPhotos);
       try {
         const data = await audit(body);
+        savedRead = body.share && data.status === 'done' ? (data.saved ? 'saved' : 'failed') : null;
         if (mine === flight) handle(data);
       } catch (err) {
         if (mine === flight) problem(() => ({ title: t('netTitle'), text: t('netText'), action: [t('tryAgain'), backToScan] }));
@@ -847,7 +910,8 @@
       $('check').disabled = true;
       try {
         const images = await Promise.all(photos.map((p) => toUpload(p)));
-        await run({ images }, true);
+        const code = $('shareCode').value;
+        await run($('shareOk').checked && validBarcode(code) ? { images, share: code } : { images }, true);
       } catch (err) {
         show('scan');
         showPhotoError(() => err.message);
@@ -921,7 +985,8 @@
         const data = await audit({ pack: found.pack });
         if (mine !== flight) return;
         isSample = false;
-        fromSearch = { code };
+        fromSearch = { code, source: found.source === 'shopper' ? 'shopper' : 'off' };
+        savedRead = null;
         handle(data);
       } catch {
         if (mine === flight) searchProblem(() => t('searchErr'));
@@ -930,7 +995,7 @@
       }
     }
 
-    function clearPhotos() { for (const p of photos) URL.revokeObjectURL(p.url); photos = []; }
+    function clearPhotos() { for (const p of photos) URL.revokeObjectURL(p.url); photos = []; renderThumbs(); }
     function backToScan() {
       // Leaving a result by a button drops its history entry too, so one back press still leaves the site from the start.
       if (history.state?.away) history.back();
@@ -1000,13 +1065,13 @@
     function englishNote() { const s = t('englishNote'); return s ? el('p', { className: 'small muted', attrs: { style: 'margin:4px 2px 0' }, text: s }) : null; }
 
     // A searched record gets its own wording where the photo wording talks about "the pack" or "these photos".
-    const said = (key) => t(fromSearch && STR.en[`${key}Off`] ? `${key}Off` : key);
+    const said = (key) => t(fromSearch?.source === 'off' && STR.en[`${key}Off`] ? `${key}Off` : key);
     function renderResult(r, tab = 'claims') {
       lastReport = r;
       $('productName').textContent = r.productName || t('yourPack');
       const chips = [el('span', { className: 'pill', text: t('cat')[r.category] || r.category })];
       if (isSample) chips.push(el('span', { className: 'pill grey', text: t('examplePack') }));
-      if (fromSearch) chips.push(el('span', { className: 'pill grey', text: t('fromOff') }));
+      if (fromSearch) chips.push(el('span', { className: 'pill grey', text: t(fromSearch.source === 'shopper' ? 'fromShopper' : 'fromOff') }));
       $('productChips').replaceChildren(...chips);
 
       const v = $('verdict');
@@ -1040,8 +1105,10 @@
       $('tabsBar').hidden = r.status === 'unsupported_category';
 
       const off = $('offNote');
-      off.hidden = !fromSearch;
-      if (fromSearch) {
+      off.hidden = !fromSearch && !savedRead;
+      if (fromSearch?.source === 'shopper') off.textContent = t('shopperNote');
+      else if (!fromSearch && savedRead) off.textContent = t(savedRead === 'saved' ? 'savedNote' : 'saveFailed');
+      else if (fromSearch) {
         off.replaceChildren(el('span', { text: `${t('offNote')} ` }),
           el('a', { text: t('offLink'), attrs: { href: `https://world.openfoodfacts.org/product/${encodeURIComponent(fromSearch.code)}`, target: '_blank', rel: 'noopener' } }));
       }

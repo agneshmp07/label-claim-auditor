@@ -2,12 +2,15 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { runPipeline, MAX_PHOTOS } from './pipeline.js';
 import { MAX_IMAGE_BYTES } from './extract/extractPack.js';
 import { productPack, searchProducts } from './off.js';
+import { findRead, saveRead, validBarcode, type Store } from './shopperReads.js';
 
 const MAX_BODY_BYTES = MAX_PHOTOS * (Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024) + 64 * 1024;
 
 interface AuditBody {
   images?: Array<{ imageBase64?: string; mediaType?: string }>;
   pack?: unknown;
+  /** Barcode to save this photo read under, sent only when the shopper ticks the consent box. */
+  share?: string;
 }
 
 export interface HandlerOptions {
@@ -15,6 +18,8 @@ export interface HandlerOptions {
   logFlags: boolean;
   /** Photo checks allowed per visitor per hour, so a public copy can't run through the API key. Unset: no limit. */
   photoChecksPerHour?: number;
+  /** Where consented photo reads are saved. Unset: nothing is saved. */
+  store?: Store | null;
 }
 
 export function send(res: ServerResponse, status: number, body: unknown, type = 'application/json') {
@@ -87,7 +92,19 @@ export function createAuditHandler(opts: HandlerOptions) {
       }
       const input = images.length > 0 ? { images } : { pack: body.pack };
       const result = await runPipeline(input, opts.logFlags ? {} : { log: () => {} });
-      return send(res, result.status === 'done' ? 200 : 422, result);
+      if (result.status !== 'done') return send(res, 422, result);
+      // Only fresh photo reads are saved: a pack sent as JSON never went through the photo reader.
+      const code = typeof body.share === 'string' ? body.share.trim() : '';
+      let saved = false;
+      if (opts.store && images.length > 0 && validBarcode(code)) {
+        try {
+          await saveRead(opts.store, code, result.pack);
+          saved = true;
+        } catch (err) {
+          console.error('Saving the read failed:', err); // the shopper still gets their result
+        }
+      }
+      return send(res, 200, { ...result, saved });
     } catch (err) {
       // Bad JSON or a bad image is the caller's fault (400). Anything else is ours (500).
       const badInput = err instanceof SyntaxError || (err instanceof Error && /Unsupported image|Image must|too large/.test(err.message));
@@ -102,7 +119,7 @@ export function createAuditHandler(opts: HandlerOptions) {
  * Handles GET /api/search: ?q= lists matching Open Food Facts products, ?code= returns one product as a pack,
  * which the page then sends to /api/audit like any other pack.
  */
-export function createSearchHandler(opts: { perHour?: number; fetcher?: typeof fetch } = {}) {
+export function createSearchHandler(opts: { perHour?: number; fetcher?: typeof fetch; store?: Store | null } = {}) {
   const allow = opts.perHour ? hourlyLimiter(opts.perHour) : null;
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
@@ -114,7 +131,13 @@ export function createSearchHandler(opts: { perHour?: number; fetcher?: typeof f
       if (allow && !allow(clientKey(req))) return send(res, 429, { status: 'limited', reason: 'Too many searches this hour. Please try again later.' });
       if (code) {
         const found = await productPack(code, opts.fetcher);
-        return found ? send(res, 200, { status: 'done', ...found }) : send(res, 404, { status: 'not_found', reason: 'Open Food Facts has no product with that barcode.' });
+        const usable = found && (found.pack.nutrition || found.pack.ingredients.length > 0);
+        // Open Food Facts first; a shopper's saved read fills in when it has no usable record.
+        if (!usable && opts.store) {
+          const pack = await findRead(opts.store, code).catch((err) => (console.error('Lookup of saved reads failed:', err), null));
+          if (pack) return send(res, 200, { status: 'done', pack, image: null, source: 'shopper' });
+        }
+        return found ? send(res, 200, { status: 'done', ...found, source: 'off' }) : send(res, 404, { status: 'not_found', reason: 'Open Food Facts has no product with that barcode.' });
       }
       return send(res, 200, { status: 'done', hits: await searchProducts(q, opts.fetcher) });
     } catch (err) {

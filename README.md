@@ -33,6 +33,13 @@ GEMINI_API_KEY=your-key-here
 ```
 Without a key the page still works with its built-in example pack.
 
+Optional: to save shoppers' photo reads by barcode (only when they tick the consent box), create a Supabase project, run `docs/supabase.sql` in its SQL editor, and set these in `.env` and in Vercel:
+```
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-secret-key
+```
+Without them nothing is saved (a shopper who ticked the box is told so), and lookups use Open Food Facts only.
+
 ## Run it
 ```bash
 npm run serve                          # web page at http://127.0.0.1:3000 (phone-friendly)
@@ -112,6 +119,7 @@ Biscuits, dairy drinks, juices and chips are enabled. Chips were enabled after t
 - [x] M8 Hardening: 190 unit tests (148 at M8) and 41 golden cases (two from real packs) pass with no false flags; 56 real Indian packs from Open Food Facts checked and every flag reviewed (eval/real/report.md); GitHub Actions runs the typecheck, tests and eval on every push
 - [x] M13 Product search by name or barcode (Open Food Facts), fullest records first; any food shows its nutrition, the five categories also get the claim check
 - [x] M17 Search lists each product once with its pack sizes (records of one product share a maker and the same name words once sizes, packing words and plurals are set aside; a record with no brand joins a matching product; two makers never merge). Serving shares and the "What 100 g is made of" chart are back under the verdict. Breakfast cereals, bread, chocolates, spreads, sauces and health drinks are recognised by name but not yet checked: free check of 1,660 Open Food Facts records gave 6 flags, to be checked on photos first
+- [x] M18 Shared reads: a shopper can tick a box to save their photo read under the pack's barcode (typed, or read from the photo by the phone's own barcode reader where the browser has one; the check digit is verified on both sides). A barcode search uses Open Food Facts first and falls back to a saved read, labelled "From a shopper's photo" and "nobody has checked them yet". Only the read is saved, never the photos. Stored in Supabase (`docs/supabase.sql`); off when it isn't configured
 - [x] M16 Verdict-first results: one verdict card with a count of claims that don't match, can't be settled or hold up (tap to jump), the record's source folded into it, nutrition moved into Food Facts, and no empty Claim Check tab for foods we don't check. Noodles recognised but not yet checked (260 Open Food Facts records: 5 with claims, 0 flags; a photo test comes first)
 - [x] M15 Namkeen: 225 real packs read from photos, 13 flags, all confirmed on the photos; "90% fat-free" no longer read as "fat free"; chips and namkeen photos of one bag merge
 - [x] M14 Fruit drinks: a pack that calls itself a fruit drink, fruit beverage or ready-to-serve beverage must declare at least 10% fruit (5% lime or lemon), FSSAI 2.3.10 / 2.3.30. Replayed on 54 real fruit-drink photos: 0 flags, 13 meet it, 41 cannot be settled from the label (mostly concentrate figures). Searched fruit drinks open as juices
