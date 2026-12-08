@@ -41,7 +41,15 @@ const results: Record<string, Result> = existsSync(RESULTS) ? JSON.parse(readFil
 const writeSafe = (path: URL, text: string) => {
   const tmp = new URL(path.href + '.tmp');
   writeFileSync(tmp, text);
-  renameSync(tmp, path);
+  // Windows refuses the swap (EPERM, EBUSY) while OneDrive or a virus scanner has the file open: wait and try again.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return renameSync(tmp, path);
+    } catch (err) {
+      if (attempt === 20 || !['EPERM', 'EBUSY', 'EACCES'].includes((err as NodeJS.ErrnoException).code ?? '')) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250 * attempt);
+    }
+  }
 };
 const save = () => writeSafe(RESULTS, JSON.stringify(results, null, 1));
 
