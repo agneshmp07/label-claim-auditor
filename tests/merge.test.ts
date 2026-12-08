@@ -210,6 +210,15 @@ describe('mergePacks', () => {
     expect(mergePacks([chips, namkeen]).category).toBe('namkeen');
     expect(mergePacks([chips, namkeen, chips]).category).toBe('chips');
   });
+
+  it('reads a fruit drink split between juice and soft drink as juice on a tie (a real overnight-run refusal)', () => {
+    const juice = ExtractedPack.parse({ ...front, category: 'juices' });
+    const soft = ExtractedPack.parse({ ...front, category: 'soft_drinks' });
+    expect(mergePacks([juice, soft]).category).toBe('juices');
+    expect(mergePacks([soft, juice, soft]).category).toBe('soft_drinks');
+    // Kinds that are not neighbours still disagree.
+    expect(() => mergePacks([juice, ExtractedPack.parse({ ...front, category: 'biscuits' })])).toThrow(/disagree/);
+  });
 });
 
 describe('runPipeline with several photos', () => {

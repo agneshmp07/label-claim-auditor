@@ -146,14 +146,25 @@ function mergeOnto(sorted: IngredientEntry[][], overlap: number): IngredientEntr
  * Claims are pooled. Ingredients and nutrition come from the fullest read, checked against every other read.
  * Two photos that disagree on the same thing are an error, never silently merged.
  */
+const NEIGHBOURS: Array<[string, string]> = [
+  ['chips', 'namkeen'],
+  ['soft_drinks', 'juices'],
+  ['dairy', 'dairy_drinks'],
+  ['dairy', 'ice_creams'],
+  ['pasta', 'noodles'],
+];
+
 export function mergePacks(packs: ExtractedPack[]): ExtractedPack {
   if (packs.length === 0) throw new MergeConflictError('No photos were read.');
 
   let categories = [...new Set(packs.map((p) => p.category).filter((c) => c !== 'other'))];
-  // Chips and namkeen are both savoury snacks that no rule tells apart; the photos of one bag often split between them.
-  if (categories.length === 2 && categories.includes('chips') && categories.includes('namkeen')) {
-    const chips = packs.filter((p) => p.category === 'chips').length;
-    categories = [chips > packs.filter((p) => p.category === 'namkeen').length ? 'chips' : 'namkeen'];
+  // Neighbouring kinds the photos of one pack often split between: the larger share wins, a tie goes to the second.
+  // Chips and namkeen are both savoury snacks no rule tells apart; a fruit drink reads as juice or soft drink (the
+  // fruit-drink rule then decides by the pack's own name); a flavoured milk as dairy or milk drink.
+  const pair = categories.length === 2 && NEIGHBOURS.find(([a, b]) => categories.includes(a) && categories.includes(b));
+  if (pair) {
+    const count = (c: string) => packs.filter((p) => p.category === c).length;
+    categories = [count(pair[0]) > count(pair[1]) ? pair[0] : pair[1]];
   }
   if (categories.length > 1) {
     throw new MergeConflictError(`The photos disagree on the category: ${categories.join(', ')}.`);
