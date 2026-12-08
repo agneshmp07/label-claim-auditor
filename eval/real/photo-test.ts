@@ -183,7 +183,8 @@ let next = 0;
 await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (next < entries.length) {
     const i = next++;
-    await checkProduct(entries[i]![0], entries[i]![1], i + 1);
+    // One product failing (deleted from Open Food Facts, a network error) must not stop the run: the retry pass tries it again.
+    await checkProduct(entries[i]![0], entries[i]![1], i + 1).catch((err) => console.log(`${i + 1}/${todo.size} ${entries[i]![0]} error (${String(err?.message ?? err).slice(0, 120)})`));
   }
 }));
 console.log('finished');

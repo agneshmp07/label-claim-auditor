@@ -10,7 +10,9 @@ export async function getJson(url: string): Promise<any> {
     if (res?.ok && (res.headers.get('content-type') ?? '').includes('json')) return res.json();
     // Open Food Facts answers 429 when called too often: wait a minute, and keep trying a little longer.
     const limited = res?.status === 429;
-    if (attempt === (limited ? 8 : 4)) throw new Error(`HTTP ${res?.status ?? 'network error'} for ${url}`);
+    // 404 and the like won't change on a retry: fail at once instead of waiting 30 seconds.
+    const final = res !== null && res.status >= 400 && res.status < 500 && !limited;
+    if (final || attempt === (limited ? 8 : 4)) throw new Error(`HTTP ${res?.status ?? 'network error'} for ${url}`);
     await sleep(limited ? 60_000 : 5000 * attempt);
   }
 }
