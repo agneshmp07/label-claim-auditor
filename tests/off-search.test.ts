@@ -83,6 +83,11 @@ describe('product search (Open Food Facts)', () => {
     expect(categoryFromTags(['en:salty-snacks', 'en:appetizers', 'en:chips-and-fries'])).toBe('chips-and-fries');
     expect(categoryFromTags(['en:cereals-and-their-products', 'en:pastas', 'en:noodles', 'en:instant-noodles'])).toBe('instant-noodles');
     expect(categoryFromTags(['en:chocolates'])).toBe('chocolates');
+    // Staples: the most specific tag wins, so butter is dairy, ghee is oil and ghee, and peanut butter stays a spread.
+    expect(categoryFromTags(['en:dairies', 'en:fats', 'en:animal-fats', 'en:butters'])).toBe('butters');
+    expect(categoryFromTags(['en:dairies', 'en:fats', 'en:ghee'])).toBe('ghee');
+    expect(categoryFromTags(['en:spreads', 'en:nut-butters', 'en:peanut-butters'])).toBe('peanut-butters');
+    expect(categoryFromTags(['en:beverages', 'en:hot-beverages', 'en:teas', 'en:green-teas'])).toBe('green-teas');
     expect(categoryFromTags(['en:pickles'])).toBe('');
     expect(categoryFromTags(undefined)).toBe('');
   });

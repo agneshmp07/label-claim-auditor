@@ -533,7 +533,8 @@ export function noAddedSugarResults(pack: ExtractedPack, rule: Rule, cfg = loadN
       c.unsettled(claim.text, `"${claim.text}": ${list(base.map((i) => `${i.name} (${i.declaredPercent}%)`))} is the food itself rather than something added to it, so it is not counted as added sugar. Whether the claim may be made for such a food needs a person to decide.`);
     }
     if (sugars.length) reasons.push(`${where} ${list(sugars.map((i) => i.name))}`);
-    const containing = namesWith(src, def.sugarContainingIngredients).filter((i) => !sugars.includes(i));
+    // A flavouring named after a sweet food ("flavouring substances (kulfi, condensed milk)") is not that food.
+    const containing = namesWith(src, def.sugarContainingIngredients).filter((i) => !sugars.includes(i) && !notSugar.test(i.name));
     if (containing.length) reasons.push(`${where} ${list(containing.map((i) => i.name))}, which contain sugars`);
     const substitutes = namesWith(src, def.sugarSubstituteIngredients).filter((i) => !sugars.includes(i) && !containing.includes(i));
     if (substitutes.length) reasons.push(`${where} ${list(substitutes.map((i) => i.name))}, which contain sugars that stand in for added sugar`);

@@ -39,6 +39,33 @@ categories:
   snacks:
     status: planned
     notes: Any packaged snack no other category takes (cakes, popcorn, plain nuts, dried fruit, bars, sweets). Recognised by name; claims checked once tested.
+  dairy:
+    status: planned
+    notes: Curd, yoghurt, paneer, cheese, butter, cream, plain milk (flavoured milk is dairy_drinks). Recognised by name; claims checked once tested.
+  ice_creams:
+    status: planned
+    notes: Ice creams and frozen desserts. Recognised by name; claims checked once tested.
+  oils_ghee:
+    status: planned
+    notes: Cooking oils, vanaspati and ghee. Fat and cholesterol claims are common here; recognised by name; claims checked once tested.
+  spices:
+    status: planned
+    notes: Spices and masala mixes. Eaten in small amounts, so per-100 g nutrient claims need care. Recognised by name; claims checked once tested.
+  tea_coffee:
+    status: planned
+    notes: Tea leaves, tea bags, instant and ground coffee. Made up in water or milk before drinking, like protein powders. Recognised by name; claims checked once tested.
+  pasta:
+    status: planned
+    notes: Pasta, macaroni and vermicelli (noodles are their own category). Recognised by name; claims checked once tested.
+  flours:
+    status: planned
+    notes: Atta, besan, maida and other flours. Recognised by name; claims checked once tested.
+  ready_meals:
+    status: planned
+    notes: Frozen foods and ready-to-eat or ready-to-cook meals. Recognised by name; claims checked once tested.
+  soft_drinks:
+    status: planned
+    notes: Colas, sodas, energy drinks and iced teas (juices and fruit drinks are their own category). Recognised by name; claims checked once tested.
   protein_powders:
     status: demo
     notes: Enabled after the real-photo check of 134 Open Food Facts protein powders (115 read, 6 flags, every one checked against the photos; 11 wrong flags found and fixed first). About 4 in 10 say "health supplement"; secondary sources say those regulations defer to the 2018 claims regulations, which awaits legal review. Schedule I figures on a powder are reported, never flagged.

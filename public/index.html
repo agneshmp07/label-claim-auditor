@@ -292,7 +292,7 @@
           <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i18n="tipsTitle"></span></summary>
           <ol class="tiplist small" id="tipList"></ol>
         </details>
-        <div class="share small">
+        <div class="share small" id="shareBox" hidden>
           <label><input type="checkbox" id="shareOk"> <span data-i18n="shareOk"></span></label>
           <div id="shareRow" hidden>
             <label for="shareCode" data-i18n="shareCodeLabel"></label>
@@ -436,7 +436,7 @@
         netTitle: 'We could not reach the checker', netText: 'Check your connection and try again.',
         unsupportedTitle: (what) => `We can't check ${what.toLowerCase()} yet`, thisKind: 'this kind of product',
         unsupportedText: 'Right now we check biscuits, milk drinks, juices and fruit drinks, chips, namkeen and protein powders. More categories are coming.',
-        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice or fruit drink', chips: 'Chips', namkeen: 'Namkeen', noodles: 'Noodles', breakfast_cereals: 'Breakfast cereal', breads: 'Bread', chocolates: 'Chocolate', spreads: 'Spread', sauces: 'Sauce', health_drinks: 'Health drink', snacks: 'Snack', protein_powders: 'Protein powder', other: 'Other' },
+        cat: { biscuits: 'Biscuits', dairy_drinks: 'Milk drink', juices: 'Juice or fruit drink', chips: 'Chips', namkeen: 'Namkeen', noodles: 'Noodles', breakfast_cereals: 'Breakfast cereal', breads: 'Bread', chocolates: 'Chocolate', spreads: 'Spread', sauces: 'Sauce', health_drinks: 'Health drink', snacks: 'Snack', dairy: 'Dairy', ice_creams: 'Ice cream', oils_ghee: 'Oil or ghee', spices: 'Spice or masala', tea_coffee: 'Tea or coffee', pasta: 'Pasta', flours: 'Atta or flour', ready_meals: 'Ready meal or frozen food', soft_drinks: 'Soft drink', protein_powders: 'Protein powder', other: 'Other' },
         yourPack: 'Your pack', examplePack: 'Example pack',
         searchTitle: 'Search a product by name', searchLabel: 'Product name or barcode', searchPh: 'e.g. Good Day, Maggi, Amul Kool',
         searchBtn: 'Search', searching: 'Searching…', noHits: 'No products found. Try fewer words, or the brand name.',
@@ -547,7 +547,7 @@
         netTitle: 'जाँच सेवा से संपर्क नहीं हो सका', netText: 'अपना इंटरनेट देखें और फिर कोशिश करें।',
         unsupportedTitle: (what) => `${what} की जाँच अभी नहीं हो सकती`, thisKind: 'इस तरह के उत्पाद',
         unsupportedText: 'अभी हम बिस्कुट, दूध वाले पेय, जूस और फ्रूट ड्रिंक, चिप्स, नमकीन और प्रोटीन पाउडर जाँचते हैं। और श्रेणियाँ जल्द आएँगी।',
-        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस या फ्रूट ड्रिंक', chips: 'चिप्स', namkeen: 'नमकीन', noodles: 'नूडल्स', breakfast_cereals: 'नाश्ते का सीरियल', breads: 'ब्रेड', chocolates: 'चॉकलेट', spreads: 'स्प्रेड', sauces: 'सॉस', health_drinks: 'हेल्थ ड्रिंक', snacks: 'स्नैक', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
+        cat: { biscuits: 'बिस्कुट', dairy_drinks: 'दूध वाला पेय', juices: 'जूस या फ्रूट ड्रिंक', chips: 'चिप्स', namkeen: 'नमकीन', noodles: 'नूडल्स', breakfast_cereals: 'नाश्ते का सीरियल', breads: 'ब्रेड', chocolates: 'चॉकलेट', spreads: 'स्प्रेड', sauces: 'सॉस', health_drinks: 'हेल्थ ड्रिंक', snacks: 'स्नैक', dairy: 'डेयरी', ice_creams: 'आइसक्रीम', oils_ghee: 'तेल या घी', spices: 'मसाला', tea_coffee: 'चाय या कॉफ़ी', pasta: 'पास्ता', flours: 'आटा या बेसन', ready_meals: 'रेडी मील या फ़्रोज़न फ़ूड', soft_drinks: 'सॉफ़्ट ड्रिंक', protein_powders: 'प्रोटीन पाउडर', other: 'अन्य' },
         yourPack: 'आपका पैक', examplePack: 'उदाहरण पैक',
         searchTitle: 'नाम से प्रोडक्ट खोजें', searchLabel: 'प्रोडक्ट का नाम या बारकोड', searchPh: 'जैसे Good Day, Maggi, Amul Kool',
         searchBtn: 'खोजें', searching: 'खोज रहे हैं…', noHits: 'कोई प्रोडक्ट नहीं मिला। कम शब्द, या ब्रांड का नाम लिखकर देखें।',
@@ -708,6 +708,7 @@
       $('shareCode').value = v;
       setShareHint(v.length >= 8 && !validBarcode(v) && (v.length === 8 || v.length >= 12) ? 'shareBad' : 'shareType');
     });
+    fetch('/api/audit').then((r) => r.json()).then((d) => { $('shareBox').hidden = !d.sharing; }).catch(() => {});
     // Phones with a built-in barcode reader (most Android browsers) fill the number in from the photos.
     async function readBarcode(blob) {
       if (!('BarcodeDetector' in window) || $('shareCode').value) return;

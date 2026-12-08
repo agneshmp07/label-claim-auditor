@@ -77,6 +77,8 @@ export function createAuditHandler(opts: HandlerOptions) {
   const allow = opts.photoChecksPerHour ? hourlyLimiter(opts.photoChecksPerHour) : null;
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
+      // GET tells the page whether shared reads are switched on, so it shows the consent box only then.
+      if (req.method === 'GET') return send(res, 200, { status: 'ok', sharing: Boolean(opts.store) });
       if (req.method !== 'POST') return send(res, 405, { status: 'invalid', reason: 'Use POST.' });
       const body = JSON.parse(await readBody(req)) as AuditBody;
       if (body.images !== undefined && !Array.isArray(body.images)) {

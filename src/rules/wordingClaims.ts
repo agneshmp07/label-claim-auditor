@@ -116,7 +116,8 @@ export function additiveResults(pack: ExtractedPack, rule: Rule, cfg = loadWordi
         const byIns =
           nums.some((n) => def.ins?.includes(n)) || (def.insRange !== undefined && nums.some((n) => n >= def.insRange![0] && n <= def.insRange![1]));
         // An ingredient that only says the class is absent ("preservative free milk") doesn't count.
-        const negated = /\b(no|free|without)\b/i.test(i.name) && !byIns;
+        // "Contains no added colour, MSG, or preservatives" split at its commas leaves "or preservatives": still a negation.
+        const negated = (/\b(no|free|without)\b/i.test(i.name) || /^\s*n?or\b/i.test(i.name)) && !byIns;
         return !negated && (re(def.words).test(i.name) || byIns);
       });
       if (hits.length) {

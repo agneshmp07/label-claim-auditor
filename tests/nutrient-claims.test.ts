@@ -208,6 +208,12 @@ describe('comparative claims (regulation 5(4), 5(5))', () => {
 });
 
 describe('no added sugar (regulation 6(1))', () => {
+  it('does not take FOS, a fibre, or a flavouring named after condensed milk as sugar (a real kulfi pack)', () => {
+    const p = pack(['No added sugar'], null, { ingredients: ['Water', 'Milk Solids', 'Sweetener (Maltitol)', 'Fructose Oligo Saccharide', 'Contains added artificial flavouring substances (Kulfi, Condensed Milk, Rose)'] });
+    expect(result(p).flags).toEqual([]);
+    expect(result(pack(['No added sugar'], null, { ingredients: ['Milk', 'Fructose'] })).flags).toEqual(['No added sugar']);
+  });
+
   it('reads the pack own "made with" line when no ingredient list was read (a real pack listed jaggery only there)', () => {
     const p = pack(['NO ADDED SUGAR', 'Made with Jowar Millet, Coconut, Pure Butter, Natural Jaggery, Whole Wheat, Milk, Salt and nothing else!'], null, { ingredients: [] });
     expect(result(p).flags).toEqual(['NO ADDED SUGAR']);

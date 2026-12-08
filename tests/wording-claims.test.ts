@@ -53,6 +53,9 @@ describe('no added additives (regulation 6(3))', () => {
     expect(by('R-NO-ADDED-ADDITIVES', pack(['No preservatives'], ['Mango pulp', 'Preservative (INS 211)'])).flags).toEqual(['No preservatives']);
     expect(by('R-NO-ADDED-ADDITIVES', pack(['No preservatives'], ['Mango pulp', 'Sodium benzoate (211)'])).flags).toEqual(['No preservatives']);
   });
+  it('does not take the tail of a "contains no colour, MSG, or preservatives" line as a preservative (a real spice pack)', () => {
+    expect(by('R-NO-ADDED-ADDITIVES', pack(['No preservatives'], ['Cardamom. Contains No Added Colour', 'MSG', 'or Preservatives'])).flags).toEqual([]);
+  });
   it('passes when none is listed, and says what the label cannot show', () => {
     const r = by('R-NO-ADDED-ADDITIVES', pack(['No preservatives'], ['Milk', 'Stabiliser (INS 407)']));
     expect(r.passed).toEqual(['No preservatives']);

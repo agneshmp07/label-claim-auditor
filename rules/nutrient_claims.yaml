@@ -217,7 +217,7 @@ noAddedSugar:
   # Could be (iii) or (iv), depending on use the label does not show: reported, not flagged.
   uncertainIngredients: ['dates', 'raisins', 'dried fruit', 'malt extract', 'enzyme', 'enzymes', 'amylase']
   # Not sugars: sugar alcohols (polyols), sugar-free or lactose-free ingredients, and flavourings
-  # named after a sugar ("honey flavour").
-  notSugar: '\bsugar[\s-]?(alcohols?|free)\b|\blactose[\s-]?free\b|\bunsweetened\b|\bnon[\s-]?sugar\b|\bflavou?r(ing|ed)?s?\b'
+  # named after a sugar ("honey flavour"), and fructo-oligosaccharide (FOS), a dietary fibre whose name contains "fructose".
+  notSugar: '\bsugar[\s-]?(alcohols?|free)\b|\blactose[\s-]?free\b|\bunsweetened\b|\bnon[\s-]?sugar\b|\bflavou?r(ing|ed)?s?\b|\bfructo(se)?[\s-]?oligo[\s-]?sacchar|\boligofructose\b'
   # 6(1)(b): where sugars are naturally present, the label must also say this.
   naturalSugarsStatement: '\bnaturally[\s-]occur+ing[\s-]sugars?\b'

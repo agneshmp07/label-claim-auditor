@@ -19,6 +19,16 @@ const SEARCH_CATEGORIES: Record<string, string> = { ...CATEGORIES, chips: 'chips
   chocolates: 'chocolates', 'dark-chocolates': 'chocolates', 'milk-chocolates': 'chocolates', 'white-chocolates': 'chocolates',
   'peanut-butters': 'spreads', 'nut-butters': 'spreads', jams: 'spreads', marmalades: 'spreads', 'chocolate-spreads': 'spreads', 'hazelnut-spreads': 'spreads',
   ketchup: 'sauces', 'tomato-sauces': 'sauces', sauces: 'sauces',
+  // Everyday staples and drinks: broad tags first; a more specific tag later in a product's list wins (butter is dairy, not oil).
+  dairies: 'dairy', milks: 'dairy', yogurts: 'dairy', 'fermented-milk-products': 'dairy', cheeses: 'dairy', paneer: 'dairy', creams: 'dairy', butters: 'dairy',
+  'ice-creams': 'ice_creams', 'frozen-desserts': 'ice_creams', 'ice-creams-and-sorbets': 'ice_creams',
+  fats: 'oils_ghee', 'vegetable-oils': 'oils_ghee', 'vegetable-fats': 'oils_ghee', ghee: 'oils_ghee', 'clarified-butters': 'oils_ghee',
+  spices: 'spices', 'spice-mixes': 'spices', 'mixed-spices': 'spices', masalas: 'spices',
+  teas: 'tea_coffee', 'tea-bags': 'tea_coffee', 'green-teas': 'tea_coffee', 'black-teas': 'tea_coffee', coffees: 'tea_coffee', 'instant-coffees': 'tea_coffee',
+  pastas: 'pasta', vermicelli: 'pasta', macaroni: 'pasta',
+  flours: 'flours', 'cereal-flours': 'flours', 'wheat-flours': 'flours', 'whole-wheat-flours': 'flours',
+  'frozen-foods': 'ready_meals', meals: 'ready_meals', 'prepared-meals': 'ready_meals', 'ready-to-eat-meals': 'ready_meals',
+  'soft-drinks': 'soft_drinks', 'carbonated-drinks': 'soft_drinks', sodas: 'soft_drinks', 'energy-drinks': 'soft_drinks', 'iced-teas': 'soft_drinks',
   // The broadest tags: a snack no category above takes. A more specific tag comes later in a product's list, so it wins.
   snacks: 'snacks', 'sweet-snacks': 'snacks', cakes: 'snacks', popcorn: 'snacks', nuts: 'snacks', 'dried-fruits': 'snacks',
   'cereal-bars': 'snacks', confectioneries: 'snacks', candies: 'snacks',
