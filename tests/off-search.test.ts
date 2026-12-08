@@ -86,6 +86,7 @@ describe('product search (Open Food Facts)', () => {
     // Staples: the most specific tag wins, so butter is dairy, ghee is oil and ghee, and peanut butter stays a spread.
     expect(categoryFromTags(['en:dairies', 'en:fats', 'en:animal-fats', 'en:butters'])).toBe('butters');
     expect(categoryFromTags(['en:dairies', 'en:fats', 'en:ghee'])).toBe('ghee');
+    expect(categoryFromTags(['en:dairies', 'en:fats', 'en:milkfat', 'en:butters'], 'amul cow ghee')).toBe('ghee'); // a real record
     expect(categoryFromTags(['en:spreads', 'en:nut-butters', 'en:peanut-butters'])).toBe('peanut-butters');
     expect(categoryFromTags(['en:beverages', 'en:hot-beverages', 'en:teas', 'en:green-teas'])).toBe('green-teas');
     expect(categoryFromTags(['en:pickles'])).toBe('');

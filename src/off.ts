@@ -94,7 +94,9 @@ export function toPack(p: Off): ExtractedPack {
 }
 
 /** Our category for a product's category tags: the most specific tag that maps to one. */
-export function categoryFromTags(tags: string[] | undefined): string {
+export function categoryFromTags(tags: string[] | undefined, name?: string): string {
+  // Open Food Facts files ghee under butters; the product's own name says which it is.
+  if (/ghee/i.test(name ?? '')) return 'ghee';
   for (const tag of [...(tags ?? [])].reverse()) {
     const key = tag.replace(/^en:/, '').toLowerCase();
     if (SEARCH_CATEGORIES[key]) return key;
@@ -201,5 +203,5 @@ export async function productPack(code: string, fetcher: typeof fetch = fetch): 
   const data = await offJson(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=${PRODUCT_FIELDS}`, fetcher);
   if (data.status !== 1 || !data.product) return null;
   const p = data.product;
-  return { pack: toPack(trim(p, categoryFromTags(p.categories_tags))), image: typeof p.image_front_small_url === 'string' ? p.image_front_small_url : null };
+  return { pack: toPack(trim(p, categoryFromTags(p.categories_tags, p.product_name))), image: typeof p.image_front_small_url === 'string' ? p.image_front_small_url : null };
 }
