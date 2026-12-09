@@ -10,7 +10,7 @@
     },
     "api/search.ts": {
       "maxDuration": 20,
-      "includeFiles": "data/**"
+      "includeFiles": "{data,config}/**"
     }
   }
 }
