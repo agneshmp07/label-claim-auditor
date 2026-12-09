@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { auditPack } from '../src/audit';
 import { categoryFromTags, productPack, searchProducts } from '../src/off';
-import { setDb } from '../src/productDb';
+import { searchDb, setDb } from '../src/productDb';
 
 // These tests use a fake Open Food Facts; keep our product copy (data/products.json.gz) out of them.
 setDb(null);
@@ -135,6 +135,14 @@ describe('our product copy (data/products.json.gz)', () => {
       const found = await productPack('1', fetcher);
       expect(found?.pack.category).toBe('biscuits');
       expect(found?.pack.claims.map((c) => c.text)).toEqual(['No added sugar']);
+    } finally {
+      setDb(null);
+    }
+  });
+  it('lists products of a category the site checks before the rest ("maggi": noodles before ketchup)', async () => {
+    setDb([{ ...rec('1', 'Maggi Tomato Ketchup', 'Maggi', 1), offCategory: 'sauces' }, { ...rec('2', 'Maggi Masala Crunch', 'Maggi', 0.5), offCategory: 'chips' }]);
+    try {
+      expect(searchDb('maggi').map((p) => p.code)).toEqual(['2', '1']);
     } finally {
       setDb(null);
     }

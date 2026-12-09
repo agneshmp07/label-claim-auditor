@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { categoryStatus } from './config.js';
 import type { Off } from './off.js';
 
 export type DbProduct = Off & { quantity: string | null; image: string | null; completeness: number };
@@ -38,15 +39,21 @@ export function findProduct(code: string): DbProduct | null {
   return loadDb()?.byCode.get(code) ?? null;
 }
 
-/** Products whose name or brand contains every word typed (as a word start), fullest records first. */
+/**
+ * Products whose name or brand contains every word typed (as a word start). Products of a category the site
+ * checks come first ("maggi" lists the noodles before the ketchup), then the fullest records.
+ */
 export function searchDb(query: string, limit = 40): DbProduct[] {
   const d = loadDb();
   const words = plain(query).split(' ').filter(Boolean);
   if (!d || words.length === 0) return [];
   const tests = words.map((w) => new RegExp(`(^| )${w}`));
-  const out: DbProduct[] = [];
-  for (let i = 0; i < d.list.length && out.length < limit; i++) {
-    if (tests.every((t) => t.test(d.text[i]!))) out.push(d.list[i]!);
+  const checked = new Map<string, boolean>();
+  const isChecked = (c: string) => checked.get(c) ?? checked.set(c, categoryStatus(c) === 'demo').get(c)!;
+  const known: DbProduct[] = [];
+  const other: DbProduct[] = [];
+  for (let i = 0; i < d.list.length && known.length < limit; i++) {
+    if (tests.every((t) => t.test(d.text[i]!))) (isChecked(d.list[i]!.offCategory) ? known : other).push(d.list[i]!);
   }
-  return out;
+  return [...known, ...other].slice(0, limit);
 }
