@@ -78,6 +78,7 @@ const PREPARED_BEFORE_EATING: Record<string, string> = {
   protein_powders: 'These figures are for the powder, which is mixed with water or milk before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.',
   health_drinks: 'These figures are for the powder, which is mixed into milk or water before use; whether the Schedule I condition applies to the powder or to the drink as prepared needs a legal reading, so it is not flagged.',
   noodles: 'These figures are for the noodles as sold, which are cooked in water before eating; whether the Schedule I condition applies to them as sold or as cooked needs a legal reading, so it is not flagged.',
+  pasta: 'These figures are for the pasta as sold, which is cooked in water before eating; whether the Schedule I condition applies to it as sold or as cooked needs a legal reading, so it is not flagged.',
 };
 
 /** Liquids use the per-100 ml limits. A serving printed in ml, or a drink category, means liquid. */

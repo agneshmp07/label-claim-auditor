@@ -16,8 +16,8 @@ categories:
     status: demo
     notes: Bhujia, sev, mixtures, chivda, dal moth, roasted chana, salted nuts, puffs, khakhra. Enabled after 250 Open Food Facts records (0 flags) and the real-photo check of 250 packs (225 read, 13 flags on 10 packs, every one checked against the photos; one wrong "90% fat-free" flag found and fixed first). Checked with the general claim rules. Photos of one bag split between chips and namkeen are read as one snack.
   noodles:
-    status: planned
-    notes: Instant, cup, hakka and atta noodles. Cooked in water before eating, so like protein powders a Schedule I failure on the figures as sold is reported, never flagged; wording and ingredient claims are checked as usual.
+    status: demo
+    notes: Instant, cup, hakka and atta noodles. Cooked in water before eating, so like protein powders a Schedule I failure on the figures as sold is reported, never flagged; wording and ingredient claims are checked as usual. Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   breakfast_cereals:
     status: planned
     notes: Cornflakes, muesli, granola, oats. Recognised by name; claims checked once tested.
@@ -25,8 +25,8 @@ categories:
     status: planned
     notes: Bread, buns, pav, rusk. Recognised by name; claims checked once tested.
   chocolates:
-    status: planned
-    notes: Chocolate bars and chocolate sweets. Recognised by name; claims checked once tested.
+    status: demo
+    notes: Chocolate bars and chocolate sweets. Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   spreads:
     status: planned
     notes: Peanut butter, jam, chocolate spread. Recognised by name; claims checked once tested.
@@ -37,35 +37,35 @@ categories:
     status: planned
     notes: Malt, cocoa and nutrition drink powders mixed into milk. Like protein powders, a Schedule I failure on the powder's figures will be reported, never flagged.
   snacks:
-    status: planned
-    notes: Any packaged snack no other category takes (cakes, popcorn, plain nuts, dried fruit, bars, sweets). Recognised by name; claims checked once tested.
+    status: demo
+    notes: Any packaged snack no other category takes (cakes, popcorn, plain nuts, dried fruit, bars, sweets). Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   dairy:
     status: planned
-    notes: Curd, yoghurt, paneer, cheese, butter, cream, plain milk (flavoured milk is dairy_drinks). Recognised by name; claims checked once tested.
+    notes: Held back on 9 Dec 2026, as the photo check found two wrong flags ("pure milk cheese" read as "pure milk"; a US %Daily Value read as the Indian RDA). Curd, yoghurt, paneer, cheese, butter, cream, plain milk (flavoured milk is dairy_drinks). Recognised by name; claims checked once tested.
   ice_creams:
-    status: planned
-    notes: Ice creams and frozen desserts. Recognised by name; claims checked once tested.
+    status: demo
+    notes: Ice creams and frozen desserts. Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   oils_ghee:
     status: planned
-    notes: Cooking oils, vanaspati and ghee. Fat and cholesterol claims are common here; recognised by name; claims checked once tested.
+    notes: Held back on 9 Dec 2026, as an ayurvedic medicine filed as an oil was flagged twice; medicines need to be refused first. Cooking oils, vanaspati and ghee. Fat and cholesterol claims are common here; recognised by name; claims checked once tested.
   spices:
     status: planned
-    notes: Spices and masala mixes. Eaten in small amounts, so per-100 g nutrient claims need care. Recognised by name; claims checked once tested.
+    notes: Held back on 9 Dec 2026, as a brand name ("Healthy & Tasty") was flagged as a claim. Spices and masala mixes. Eaten in small amounts, so per-100 g nutrient claims need care. Recognised by name; claims checked once tested.
   tea_coffee:
     status: planned
-    notes: Tea leaves, tea bags, instant and ground coffee. Made up in water or milk before drinking, like protein powders. Recognised by name; claims checked once tested.
+    notes: Held back on 9 Dec 2026, as "pure, highest grade tea leaves" (about one ingredient) was flagged. Tea leaves, tea bags, instant and ground coffee. Made up in water or milk before drinking, like protein powders. Recognised by name; claims checked once tested.
   pasta:
-    status: planned
-    notes: Pasta, macaroni and vermicelli (noodles are their own category). Recognised by name; claims checked once tested.
+    status: demo
+    notes: Pasta, macaroni and vermicelli (noodles are their own category). Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   flours:
-    status: planned
-    notes: Atta, besan, maida and other flours. Recognised by name; claims checked once tested.
+    status: demo
+    notes: Atta, besan, maida and other flours. Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   ready_meals:
-    status: planned
-    notes: Frozen foods and ready-to-eat or ready-to-cook meals. Recognised by name; claims checked once tested.
+    status: demo
+    notes: Frozen foods and ready-to-eat or ready-to-cook meals. Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   soft_drinks:
-    status: planned
-    notes: Colas, sodas, energy drinks and iced teas (juices and fruit drinks are their own category). Recognised by name; claims checked once tested.
+    status: demo
+    notes: Colas, sodas, energy drinks and iced teas (juices and fruit drinks are their own category). Enabled 9 Dec 2026 after the overnight real-photo run; every flag raised was checked against the pack photos (none found wrong).
   protein_powders:
     status: demo
     notes: Enabled after the real-photo check of 134 Open Food Facts protein powders (115 read, 6 flags, every one checked against the photos; 11 wrong flags found and fixed first). About 4 in 10 say "health supplement"; secondary sources say those regulations defer to the 2018 claims regulations, which awaits legal review. Schedule I figures on a powder are reported, never flagged.
