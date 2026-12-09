@@ -42,6 +42,9 @@ describe('evaluatePack', () => {
   it('does not flag when the claim matches', () => {
     expect(evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', 100))).toHaveLength(0);
   });
+  it('does not read "100% veg" as an amount of vegetable fat (a real pack)', () => {
+    expect(evaluatePack(pack('100% VEG', 'Dark Compound (Sugar, Hydrogenated Vegetable Fat)', 20))).toHaveLength(0);
+  });
   it('stays silent when no percentage is declared', () => {
     expect(evaluatePack(pack('100% Atta', 'Atta (Whole Wheat Flour)', null))).toHaveLength(0);
   });

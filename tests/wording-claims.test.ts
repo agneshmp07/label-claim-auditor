@@ -95,6 +95,17 @@ describe('"healthy" (regulation 8)', () => {
     const r = by('R-HEALTHY-DESCRIPTOR', pack(['Zinc supports a healthy immune system'], BISCUIT));
     expect([...r.flags, ...r.notSettled]).toEqual([]);
   });
+  it('reports, not flags, healthy cows, soil, family or life, and a "healthy, balanced diet" line (real packs)', () => {
+    for (const t of ['Healthy cows in stress-free environment', 'Double Toned Milk for healthy family', 'Switch to a healthy life', 'HEALTHY CONSCIOUS LIVING']) {
+      expect(by('R-HEALTHY-DESCRIPTOR', pack([t], BISCUIT))).toMatchObject({ flags: [], notSettled: [t] });
+    }
+    const diet = 'A HEALTHY, BALANCED DIET ALONG WITH REGULAR EXERCISE IS KEY TO PHYSICAL AND MENTAL WELLBEING.';
+    expect(by('R-HEALTHY-DESCRIPTOR', pack([diet], BISCUIT))).toMatchObject({ flags: [], notSettled: [diet] });
+  });
+  it('treats the brand-name disclaimer ("does not represent its true nature") as a brand note', () => {
+    const t = 'Disclaimer : "Healthy Life Lite" used as prefix with the product name & does not represent its true nature.';
+    expect(by('R-HEALTHY-DESCRIPTOR', pack([t], BISCUIT)).flags).toEqual([]);
+  });
   it('reports, not flags, "healthy" in the product name', () => {
     expect(by('R-HEALTHY-DESCRIPTOR', pack(['Healthy Bites'], BISCUIT, 'Healthy Bites Multigrain')).flags).toEqual([]);
   });

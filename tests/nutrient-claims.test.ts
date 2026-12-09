@@ -207,6 +207,28 @@ describe('comparative claims (regulation 5(4), 5(5))', () => {
   });
 });
 
+describe('wordings that are not the claim they look like (real packs)', () => {
+  it('does not read "no sugar alcohols" as sugar free', () => {
+    expect(result(pack(['no sugar alcohols'], { sugarsG: 20 })).flags).toEqual([]);
+    expect(result(pack(['No sugar'], { sugarsG: 20 })).flags).toEqual(['No sugar']);
+  });
+  it('reports, not flags, "low fat cream" and "low fat paneer", which are dairy standard names', () => {
+    const r = result(pack(['Low Fat Cream'], { fatG: 25 }, { category: 'dairy', ingredients: ['Milk fat'] }));
+    expect(r).toMatchObject({ flags: [], notSettled: ['Low Fat Cream'] });
+    expect(result(pack(['LOW FAT PANEER'], { fatG: 9 }, { category: 'dairy' })).flags).toEqual([]);
+    expect(result(pack(['LOW FAT'], { fatG: 9 }, { category: 'dairy' })).flags).toEqual(['LOW FAT']);
+  });
+  it('does not take low-lactose milk as a contradiction of "lactose free"', () => {
+    const p = pack(['LACTOSE FREE'], null, { category: 'dairy', ingredients: ['Low Lactose Full Cream Milk'] });
+    expect(result(p).flags).toEqual([]);
+    expect(result(pack(['LACTOSE FREE'], null, { category: 'dairy', ingredients: ['Milk', 'Lactose'] })).flags).toEqual(['LACTOSE FREE']);
+  });
+  it('does not take a "No Added Sugar" compound as added sugar', () => {
+    const p = pack(['ZERO ADDED SUGAR'], null, { ingredients: ['Oats', 'Dark Compound No Added Sugar (Maltitol, Cocoa Solids)'] });
+    expect(result(p).flags).toEqual([]);
+  });
+});
+
 describe('no added sugar (regulation 6(1))', () => {
   it('does not take FOS, a fibre, or a flavouring named after condensed milk as sugar (a real kulfi pack)', () => {
     const p = pack(['No added sugar'], null, { ingredients: ['Water', 'Milk Solids', 'Sweetener (Maltitol)', 'Fructose Oligo Saccharide', 'Contains added artificial flavouring substances (Kulfi, Condensed Milk, Rose)'] });

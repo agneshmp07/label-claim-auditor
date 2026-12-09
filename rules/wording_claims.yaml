@@ -72,7 +72,7 @@ additives:
 # statement relating the food to the ICMR dietary guidelines.
 healthy:
   pattern: '\bhealthy\b'
-  dietPattern: '\b(part\s+of\s+(a\s+)?)?healthy[\s-]((and[\s-])?(active|balanced)[\s-])?(diet|lifestyle|eating|living|habits?|breakfast|meal)\b'
+  dietPattern: '\b(part\s+of\s+(a\s+)?)?healthy[\s,-]+((and[\s-])?(active|balanced)[\s,-]+)?(diet|lifestyle|eating|living|habits?|breakfast|meal)\b'
   # "as part of a varied balanced diet and healthy active lifestyle" (a real pack): healthy is about the lifestyle.
   # "healthy" about a body function is a health claim (regulation 7, Schedule IV item 7 "Zinc supports a
   # healthy immune system"), not a description of the food.
@@ -80,8 +80,10 @@ healthy:
   # presents the food as imparting health (regulation 8(3)) needs a person, so it is reported, never flagged.
   # Also the idiom "a healthy dose of" (a lot of), as in "A HEALTHY DOSE OF FRESHNESS" on a real juice pack,
   # and "healthy" as an idea ("we believe that healthy is happy", a real juice pack).
+  # Also the family, the farm or the future ("Healthy cows in stress-free environment", "healthy soil of our farms",
+  # "Switch to a healthy life", all real packs).
   # Also "healthy" describing people ("RDA ... for Healthy Indian Adults", printed under a real protein powder's table).
-  lifestylePattern: '\b(live|living|stay|staying|be|keep|feel|eat|eating)\s+healthy\b|\bhealthy\s+dose\s+of\b|\bhealthy\s+is\b|\bhealthy\s+(indian\s+)?(adults?|individuals?|people|persons?|children|kids|men|women)\b'
+  lifestylePattern: '\b(live|living|stay|staying|be|keep|feel|eat|eating)\s+healthy\b|\bhealthy\s+dose\s+of\b|\bhealthy\s+is\b|\bhealthy\s+(indian\s+)?(adults?|individuals?|people|persons?|children|kids|men|women|famil(y|ies)|you|life|lives|tomorrow|future|cows?|animals?|soil|farms?)\b|\bhealthy\s+conscious\b|\bhealthy\s+कल'
   bodyPattern: '\bhealthy[\s-](immune|heart|bones?|skin|hair|gut|digestion|digestive|growth|development|brain|eyes?|vision|teeth|muscles?|blood|nerves?|nervous|metabolism)'
 
 # Regulation 9(2) and Schedule V.
@@ -115,7 +117,7 @@ scheduleV:
     - pattern: '\boriginal\b'
       text: 'Schedule V, item 6 allows "original" only for a formulation whose origin can be traced and that has stayed essentially unchanged, with no replacement of major ingredients.'
   # Words that mark a line as a brand note, not a claim ("Real is only a trademark").
-  brandNote: '\btrade[\s-]?mark\b|\bbrand[\s-]name\b|®|™'
+  brandNote: '\btrade[\s-]?mark\b|\bbrand[\s-]name\b|®|™|\bdoes\s+not\s+represent\s+its\s+true\s+nature\b'
 
 # Regulation 10(1) and 10(2): prohibited claims.
 prohibited:

@@ -23,6 +23,8 @@ interface ClaimDef {
   patterns: string[];
   /** Schedule II synonyms that can also be plain statements: a failing figure is reported, not flagged. */
   softPatterns?: string[];
+  /** Wording that may be a standard product name ("low fat paneer"): reported, never flagged. */
+  standardNames?: string;
   nutrient: NutrientField;
   unit: string;
   max?: ByState;
@@ -408,6 +410,10 @@ export function nutrientClaimResults(pack: ExtractedPack, rule: Rule, cfg = load
     const said = text.replace(/\bnot\s+a\s+significant\s+source\s+of\b[^.;]*/gi, '');
     for (const def of cfg.claims) {
       const strong = matchesAny(def.patterns, said);
+      if (strong && def.standardNames && re(def.standardNames).test(said)) {
+        c.unsettled(text, `"${text}": "${def.label}" here may be part of a product name defined in FSSAI's food product standards, not a nutrient claim. ${cfg.schedule} sets limits for "${def.label}" as a claim; whether they apply to a standard product name needs a person to decide.`);
+        continue;
+      }
       if (!strong && !matchesAny(def.softPatterns, said)) continue;
       const verdicts = defVerdicts(pack, def, state, per);
       if (verdicts) settle(c, text, def.label, cfg.schedule, verdicts, !strong, undefined, held);
